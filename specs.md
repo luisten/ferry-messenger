@@ -67,7 +67,8 @@ With an account stored, the app opens on the inbox.
   grey disc, never its name's initial), name, time ("9:41", "Yesterday", weekday, date), two-line preview
   ("You: …", "You sent a reel by @author", media symbols; a story reply or reaction shows what was sent after the
   story's symbol; in groups the sender's first name, "Theo: …", or no name
-  when the thread doesn't name them, never an ID), "typing…", unread dot. Swipe left or
+  when the thread doesn't name them, never an ID), "typing…", "Draft: …" (what the composer holds: its text, else
+  "2 photos"; typing wins), unread dot. Swipe left or
   long-press: Archive. Swipe right or long-press: Mark as Unread on a read chat (the dot and the counts, VoiceOver
   "marked unread"), Mark as Read on one marked so; opening it reads it. This iPhone only, like Archive: Instagram's
   web API has no request for it (2026-11-12), so Instagram's apps still show it read, and opening it sends no "Seen".
@@ -168,7 +169,9 @@ recipient, no groups.
   confirmation, removed for everyone), Delete (a failed send that never reached Instagram). Double-tap = ❤️. **Swipe left** on any message (ours too, not in a request, a tombstone or one still sending) to reply: the row follows the finger with the reply arrow coming in from the edge, a haptic at 60 pt says it will fire, and letting go past it opens the reply bar (VoiceOver: a "Reply" action). A vertical drag stays the thread's scroll.
 - **Composer:** account avatar (tap: "This chat belongs to X. Replies always come from this account."), "Message as
   X", counter from 900 characters, Send off past 1000. Reply and edit modes show a bar with ✕. With the field empty
-  the mic sits where Send is.
+  the mic sits where Send is. Everything in it (text, reply, edit, attachments, a request's "Reply instead") stays
+  when the chat or the app is left, until it's sent, cleared or the app is quit (`AppModel.composers`, memory only;
+  Remove Account drops the account's).
 - **Photos and videos:** `+` opens a menu, Take Photo or Video (iOS's own camera, full screen; what it takes waits
   above the field like a picked item) and Choose from Library (the photo picker: up to 10 images and videos, in the
   order picked); without a camera (the simulator) it opens the picker straight away. Copied

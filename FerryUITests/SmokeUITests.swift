@@ -227,6 +227,38 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["composer.attachment"].waitForExistence(timeout: 3))  // one left: the single bar
     }
 
+    /// Text typed and a photo pasted, then back to the inbox: the row says "Draft: …", and the chat opens with both
+    /// still in the composer (issue #29). Demo data: nothing is sent and nothing reaches Instagram.
+    @MainActor
+    func testLeavingAChatKeepsItsDraft() throws {
+        let app = launch()
+        try openReadChat(app, named: "Jonas Berg,")
+        UIPasteboard.general.image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 30)).image {
+            UIColor.systemTeal.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 40, height: 30))
+        }
+        defer { UIPasteboard.general.items = [] }
+        let field = app.descendants(matching: .any)["composer.field"]
+        field.tap()
+        field.typeText("See you at six")
+        let paste = app.buttons["composer.paste"]
+        XCTAssertTrue(paste.waitForExistence(timeout: 5))
+        paste.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["composer.attachment"].waitForExistence(timeout: 10))
+
+        let back = app.navigationBars.buttons.firstMatch
+        back.tap()  // with the keyboard up, the first tap may only put it away
+        let row = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Jonas Berg,'")).firstMatch
+        if !row.waitForExistence(timeout: 2) { back.tap() }
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("Draft: See you at six"), row.label)
+
+        row.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertEqual(field.value as? String, "See you at six")
+        XCTAssertTrue(app.descendants(matching: .any)["composer.attachment"].exists)
+    }
+
     /// Hold a read chat: Mark as Unread gives it the dot (this device only); opening it reads it again.
     @MainActor
     func testMarkAsUnreadFromTheInbox() throws {

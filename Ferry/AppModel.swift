@@ -85,6 +85,10 @@ final class AppModel {
     /// to it (`RoomMoved`).
     private var drafts: [String: Room] = [:]
     @ObservationIgnored private var movedRooms: [String: String] = [:]
+    /// What each chat's composer holds while it isn't sent (text, reply, edit, attachments), by room ID: kept when the
+    /// chat is left or the app goes to the background, never written to disk, so quitting the app drops it.
+    /// `ThreadView` drops a chat's entry once it's empty.
+    var composers: [String: ComposerDraft] = [:]
     /// Media on its way, by transaction ID, kept until Instagram's echo names its link (the file is filed there, so our
     /// own photo, video or voice note opens without a download).
     @ObservationIgnored private var sending: [String: OutgoingMedia] = [:]
@@ -203,6 +207,10 @@ final class AppModel {
         statuses[id] = nil
         running.remove(id)
         loaded.remove(id)
+        for (roomID, composer) in composers where room(roomID)?.bridge?.receiver == id {
+            composer.discard()
+            composers[roomID] = nil
+        }
         rooms = rooms.filter { $0.value.bridge?.receiver != id }
         identities[id] = nil
         AccountIdentity.save(identities)
