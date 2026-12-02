@@ -80,7 +80,9 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   release workflow trusts only the `RELEASE_SIGNERS` repository variable): never sign or push a tag on their behalf.
   **Pull requests go to `rc`, never `main`:** `main` holds releases only and takes `rc` (a merge commit, never a
   squash) or a `hotfix/…` branch; the version goes up in the first pull request into `rc` after a release, and CI
-  tags each push to `rc` `vX.Y-rc.N` (docs/DEVELOPMENT.md "Releases").
+  tags each push to `rc` `vX.Y-rc.N` (docs/DEVELOPMENT.md "Releases"). The signed tag's `release.yml` also uploads the
+  App Store build with an App Store Connect API key (the `app-store` environment). **Never upload with Xcode's Apple ID
+  from a session** (`-exportArchive` without `-authenticationKey…`): it fails and logs the user out of Xcode (twice).
 - **Licence: AGPL-3.0** ([LICENSE](LICENSE)), because the app links mautrix's AGPL-3.0 library.
 
 **Code**

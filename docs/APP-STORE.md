@@ -187,8 +187,23 @@ accounts, a thread with photos and reactions, the group, requests, Accounts, wel
 
 ### Build and upload
 
-**On the Mac Mini's screen (Screen Sharing), never over SSH:** each attempt to sign or upload over SSH logged the
-developer account out of Xcode (2026-11-23), and the upload failed anyway (`exportArchive Failed to Use Accounts`).
+**Automatic:** the signed tag's release workflow uploads the App Store build (`release.yml`'s `app-store` job, after
+the GitHub release); then add the version in App Store Connect, pick the build once it's processed, and submit it.
+It archives unsigned and signs at export with an **App Store Connect API key**, so Apple signs with the team's
+cloud-managed distribution certificate: no certificate on the runner, no Apple ID. An unsigned archive records no team
+("No Team Found in Archive"), so the export options get `teamID`. Tried from the Mac Mini, whose keychain has no
+distribution certificate, on 2026-12-02 (1.9, build 202612021220, unused). If the job fails, re-run it alone.
+
+**Once:** a Team Key (App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys; its
+`.p8` downloads only once, and lives at `~/.appstoreconnect/private_keys/AuthKey_<Key ID>.p8` on the Mac Mini, mode
+600). In GitHub, Settings → Environments → `app-store`, deployment limited to tags `v*`: the secrets `ASC_KEY_P8` (the
+file's contents), `ASC_KEY_ID` and `ASC_ISSUER_ID`, and the variable `DEVELOPMENT_TEAM` (the team ID).
+
+**By hand,** the fallback, **on the Mac Mini's screen (Screen Sharing):** Xcode's own upload signs in as the Apple ID,
+which works only from Xcode's window. Over SSH (2026-11-23), and from a Claude Code session on the Mac's own desktop
+(2026-12-02), it failed with `exportArchive Failed to Use Accounts` and logged the account out of Xcode. The same
+upload with the API key (`-authenticationKeyPath`, `-authenticationKeyID`, `-authenticationKeyIssuerID`, as in
+`release.yml`) works from anywhere.
 
 1. `git pull` on `main`, then `core/build.sh` (a Terminal over SSH is fine for this: nothing is signed).
 2. `Config/Local.xcconfig` gives `FERRY_BUNDLE_PREFIX = com.luisten` and the team ID. For the build, also set
@@ -205,9 +220,7 @@ developer account out of Xcode (2026-11-23), and the upload failed anyway (`expo
    automatic. The first one made the team's Apple Distribution certificate.
 4. Apple processes the build (5–30 minutes, an email); then it can be picked on the version page.
 
-The first upload: 1.8 (202611231324), 2026-11-23. For uploads with no screen at all (CI), an App Store Connect API key
-(Users and Access → Integrations → Team Keys, role App Manager) passed to `xcodebuild` with `-authenticationKeyPath`,
-`-authenticationKeyID` and `-authenticationKeyIssuerID`, and `scripts/ExportOptions-AppStore.plist` for the export.
+The first upload: 1.8 (202611231324), 2026-11-23; 1.9 (202612021131) the same way, 2026-12-02.
 
 ## Risks
 
