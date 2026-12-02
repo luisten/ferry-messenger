@@ -1,7 +1,7 @@
 # Follow-ups and code smells
 
 What's left to do, found along the way. The numbers are stable: code, CLAUDE.md and the Android repo cite them as
-"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (65). Items 1–58 were
+"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (69). Items 1–58 were
 collected for Ferry (on its Matrix server); those that only applied to the server and its bridge are gone, and their
 text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a day to 2 days, **L** more.
 
@@ -9,7 +9,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 
 | # | What | Why it matters | Suggested fix | Effort |
 |---|---|---|---|---|
-| 7 | `AppModel.swift` (827 lines) holds accounts, connections, every thread action, media sends, requests, archive, N1 | Every feature edits it; hardest file to review | Split along its `MARK`s into `AppModel+Thread.swift`, `+Media`, `+Requests` extensions (no new types) | M |
+| 7 | `AppModel.swift` (930 lines) holds accounts, connections, every thread action, media sends, requests, archive, N1 | Every feature edits it; hardest file to review | Split along its `MARK`s into `AppModel+Thread.swift`, `+Media`, `+Requests` extensions (no new types) | M |
 | 8 | `ThreadView.swift` (1339 lines), `InboxView.swift` (748) | Long files mixing several screens' parts | Move `Composer`, `RequestBar`, `RecoveryBar` (already separate structs) to their own file; same for Inbox's `FolderView`/`RequestRow` | S |
 | 14 | Status colours have no Increase Contrast variants; a few icons and strokes still use system `.secondary` | DESIGN §11 | Add high-contrast variants in `Tokens.swift`; icons need 3:1 | S |
 | 15 | `.gitignore` has no root `/*.png` rule | A screenshot saved at the repo root could be committed, with real accounts in it | Add `/*.png` | S |
@@ -31,6 +31,8 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 59 | A reaction pill's tap target is its 24 pt capsule | DESIGN §11 asks 44 pt for reaction pills | A `contentShape` with a negative inset around `ReactionPills` | S |
 | 60 | In dark mode a group pill's faces nearly vanish: their grey and their 1.5 pt `reactionBackground` ring match the dark pill | A stack reads as loose letters | A ring in a colour that contrasts with the pill in both appearances | S |
 | 62 | A group pill wider than the screen (about 5 emoji with faces) still runs off it | Rare: about 15 people reacting | Past the available width, fall back to DM-style counts ("❤ 3") | S |
+| 65 | The story viewer opens with the cover's own slide, not growing out of the picture (DESIGN M3), and at the largest text sizes the time doesn't move under the name | Polish the design sheet draws | `.navigationTransition(.zoom)` from the ringed picture (each place needs a `matchedTransitionSource`); a `ViewThatFits` in the viewer's header | S |
+| 67 | Stories, in the engine: an item skipped and watched later isn't sent as seen (only items past Instagram's seen time are, `StorySeen`), and a group member we have no chat with can't be replied to | We're missing from that item's viewers; no reply field there | Check live whether a "seen" for an older item moves Instagram's seen time back, then send those too; try the reply's `recipient_users` form (no thread yet) between the dummies | S |
 
 ## Open: needs a live check
 
@@ -42,6 +44,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 26 | Deleting a request: whether the requester sees "Seen" | The engine doesn't mark the chat read before `IGDeleteThread`, but Instagram's side is untested | Check once with a real request (#6) | S |
 | 51 | The player's failed state for a **share** (Try Again beside Open in Instagram) never seen on screen | Built in design v3, seen only for a plain video | Look once by hand with `FERRY_DEBUG_PLAYER_FAILS=1` on a reel | S |
 | 54 | Not yet recorded on a phone: the launch screen's white status bar (`UIStatusBarStyleLightContent`, DESIGN §18.2 "verify on device"), the icon among real wallpapers, Low Power Mode holding Welcome still (unit-tested rule; the simulator has no Low Power switch) | Device-only behaviour | One cold launch on the iPhone in light and dark; Welcome with Low Power on | S |
+| 66 | Stories as built (1.10) have only run on the made-up data and on the live run's captures: the requests are the ones proven on 2026-12-02, but the app itself hasn't asked Instagram | The ring in a real inbox, opening a story, "seen" turning the ring grey, a like, a reply (its echo replacing the local text bubble with the story's card), a video item, the close-friends star, and "Load video" on a shared story through the new query | A story on one dummy (the user posts it), then the other dummy in the `com.example.ferry-messenger` build with `FERRY_DEBUG_CAPTURE`: about 2 launches, 2 story reads, and 4 writes (2 "seen", a like, a reply); count them (C6) | S |
 
 ## Deferred by decision
 
@@ -53,6 +56,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 28 | Not built: mute, pin, message search, new groups (DESIGN T1, I1) | — | Pick from here when wanted | — |
 | 31 | Moving a chat to Primary or General from the app (DESIGN I1/I3) | Only Instagram moves chats; the app follows | Capture Instagram's web request for it first | M |
 | 32 | "Business" or "Creator" in Accounts (DESIGN §4.4) | Accounts says "Professional · Primary and General"; Instagram's viewer says nothing finer | Find a field that tells them apart (e.g. `is_business_account`) in a capture | S |
+| 68 | Stories and the App Store: the listing and the review notes describe a DM app ([APP-STORE.md](APP-STORE.md)), and PRIVACY.md doesn't say that a person sees who viewed their story; the Android app gets the rings and rules with `core/` but has no viewer ([PLAN-android §7b](PLAN-android.md)) | 1.10 shows stories of the people you chat with | Before 1.10 goes to review: a line in the description and the review notes, and one in PRIVACY.md; the viewer on Android when its pin moves | S |
 
 ## Closed (kept so their numbers resolve)
 

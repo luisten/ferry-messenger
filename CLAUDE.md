@@ -15,6 +15,8 @@ and signed releases: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); the README is f
 and so is [CHANGELOG.md](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)): a user-visible
 change adds a line under Unreleased.
 Feasibility, numbers and push results: [docs/spikes/2026-10-16-on-device.md](docs/spikes/2026-10-16-on-device.md).
+Stories of the people you chat with (1.10): [docs/spikes/2026-11-26-stories.md](docs/spikes/2026-11-26-stories.md) and
+the design sheet [docs/design/mockups-v4-stories.html](docs/design/mockups-v4-stories.html).
 [docs/DECISIONS.md](docs/DECISIONS.md) (D1–D19 Ferry's, those superseded marked so; D20 on this app's),
 [docs/FOLLOWUPS.md](docs/FOLLOWUPS.md) (cite its items as "FOLLOWUPS #N") and
 [docs/design/DESIGN.md](docs/design/DESIGN.md) (both apps' design; its `[bridge]` tags are the engine's job now) came
@@ -28,7 +30,7 @@ SIM=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)
 t() { xcodebuild -project Ferry.xcodeproj -scheme Ferry -destination id=$SIM \
   -derivedDataPath ~/Library/Developer/Xcode/DerivedData/FerryMessenger \
   -parallel-testing-enabled NO -collect-test-diagnostics never "$@"; }
-t test -only-testing:FerryTests              # 306 unit tests, ~4 s
+t test -only-testing:FerryTests              # 316 unit tests, ~4 s
 (cd core && go test ./...)                    # core/chat on P0's captures; -update in ./chat rewrites the golden files
 t test -only-testing:FerryUITests            # UI tests on made-up data (live ones opt-in: docs/DEVELOPMENT.md)
 t build-for-testing                           # all 3 targets
@@ -67,7 +69,10 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   load per account, then the rest of the inbox page by page), send, search. Opening a chat with unread incoming
   messages is one ("Seen"), so is each typing burst. Count them (C6, Commands) and report them. The engine decides
   them (`core/chat/rules.go`, stage 2): "Seen" (`IGMarkRead`) only when the chat is unread, typing at most once per
-  20 s, neither ever in a request; a chat opened is read again at most every 30 s.
+  20 s, neither ever in a request; a chat opened is read again at most every 30 s. **Stories** (1.10,
+  `core/chat/stories.go`): the rings cost nothing; opening one is a read; each item on screen for about a second is a
+  write the other person sees (this account in the item's viewers, which can't be taken back), and so are a like and a
+  reply. A check needs a story that's up (they last 24 hours): ask the user for one first.
 - **Remove Account** forgets the account here (Keychain, client, chats) and tells Instagram nothing; adding it back
   takes a new login by the user. Never remove an account without the user, and never a real one. A3's re-login must
   finish as the same account (`AppModel.connect(cookies:reloginID:)` refuses another and stops a stranger's client).
@@ -118,13 +123,28 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   accounts stand in for the Keychain's and never connect, identities in memory only; screenshots and the UI tests),
   every send and upload blocked (`FERRY_DEBUG_BLOCK_SENDS`), a voice file standing in for the microphone
   (`FERRY_DEBUG_VOICE_FILE`), stand-in accounts in the toolbar stack only (`FERRY_DEBUG_STACK_EXTRA`), failing
-  playback (`FERRY_DEBUG_PLAYER_FAILS`), a newer release and the profile's expiry in Accounts (`FERRY_DEBUG_LATEST`,
+  playback (`FERRY_DEBUG_PLAYER_FAILS`), how a made-up story opens (`FERRY_DEBUG_STORY=ended|offline|failed|noreplies`,
+  `…_STORY_VIDEO=<host .mp4>` for a video item, `…_STORY_SECONDS=<n>` for how long a photo stays), a newer release and the profile's expiry in Accounts (`FERRY_DEBUG_LATEST`,
   `FERRY_DEBUG_EXPIRY`), the fixture capture (`FERRY_DEBUG_CAPTURE`) and a session Instagram ends for
   one launch (`FERRY_DEBUG_ENDED_SESSION`: a broken `sessionid`, never saved; Instagram wouldn't let the dummies' new
   web sessions be removed from "Where you're logged in").
   **Fixture rooms (`!debug-…`) never reach Instagram:** the engine refuses a room it didn't make (E4),
   `AppModel.hasThread` skips them (and New Message drafts) and `AppModel.checkSend` refuses them. A new Instagram call
   for a room takes its room ID and goes through `checkSend`; DEBUG's send block is the engine's (`blocked`).
+- **Stories (design v4, 1.10): a ring is a story, never an account.** The engine says whose story is up, new or seen
+  (`Stories` updates, by account then user: `AppModel.stories`, `storyRing(of:in:)`), and decides everything that's
+  asked of Instagram (`core/chat/stories.go`: never in a request, one read per open, "seen" once per item and only
+  past Instagram's seen time, a like or a reply counts as seen); the app's clock only ends a ring after its 24 hours.
+  `Story.swift` is the pure half (ring, sizes, bars, words; `StoryTests`), `StoryViews.swift` the ring
+  (`.storyRing(_:size:)`, drawn outside the frame), `StoryButton` (a ringed picture that opens the story) and
+  `.storyHost()` (the viewer's cover: one on the navigation stack, one on `PersonCard`'s sheet, so it closes back to
+  where it opened), `StoryViewer.swift` the viewer. Rings show on a person's picture in a chat they're part of (inbox
+  rows, the name bubble, the start block, Chat Info, member rows, the person card, group faces), never on a group's
+  own picture, in a request, in search, or on your own pictures. In the inbox the ringed picture is a second target
+  inside the row's `NavigationLink` (a `Button` with its own style; the row's hold and swipes still work on it). The
+  notice ("… will see that you viewed it") shows once ever (`Story.noticeShown`), before anything is fetched. The
+  star's green is `StoryColor.closeFriends`, for the star only. The demo has made-up stories (Noor new, Jonas for
+  close friends, Elena seen; Maya and Theo in the group) that open on three drawn photos and send nothing.
 - **Groups (FOLLOWUPS #24):** sender labels only where `BridgeInfo.roomType == .group`, never on our own (`@me`) messages:
   `Timeline.layout(_:isGroup:)` sets `Row.groupSender` (name on the first of a run, avatar on the last, a tombstone
   neither). Names are `.inkSecondary`, never an account colour. Who a user is: `Room.displayName` = member event name
@@ -233,6 +253,25 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   `reactionLogLine`), and counts toward unread, inbox order and the preview; ours are left out; a removal redacts it.
   `Timeline.reduce` drops it, so it's never a row (Android's must too: [PLAN-android §7b](docs/PLAN-android.md)). A
   live reaction's ID is its `log_message_id`, which a read gives its log entry: find a reaction by ID *and* type.
+- **Stories** (live 2026-12-02, `ig_stories_tamo`; [the spike](docs/spikes/2026-11-26-stories.md)): every person in a
+  mailbox page or a thread read carries `latest_reel_media`, `latest_besties_reel_media` and
+  `reel_media_seen_timestamp` (Unix seconds; 0 and null without a story), per viewer, whether or not we follow them.
+  The ring is Instagram's own rule: no ring without a latest, seen when the seen time has reached it, else new, and
+  for close friends while the besties time is past the seen time too (it can stay under a newer ordinary story).
+  Instagram keeps **one seen time per story, not one per item**, and no live event tells of a story: the ring is as
+  fresh as the last read. A person's reel ID is their Instagram user `id` (the mailbox's `pk` is empty). The library's
+  `FetchReel` (`GET /api/v1/feed/reels_media`) answers 500, six times with its retries, so stories are read with the
+  web's `PolarisStoriesV3ReelPageStandaloneQuery` (items oldest first; `seen`; per item `has_liked`, `can_reply`,
+  `audience: "besties"`), and "Load video" on a shared story uses it too. "Seen" is `PolarisAPIReelSeenMutation` with
+  the item's `pk` (the REST form answers 404); Instagram's copies show it 4 to 8 s later, so the engine never lets its
+  seen time go back. A like (`usePolarisStoryLikesLikeMutation`, `…Unlike…`) isn't a message and doesn't mark the item
+  seen, so the engine sends "seen" after it. A reply (`IGDirectStoryShareReplyMutation`, the thread's `id`, an
+  offline threading ID) comes back over the socket as a `MONTAGE_SHARE_XMA` new message with that ID, which clears the
+  local echo; in that live copy `eyebrow_text` is null and the link's IDs aren't the story's. `can_reply` follows the
+  account's "Allow message replies", so it's the same on every item and can change between two reads. The five
+  document IDs are pinned in `core/cmd/igcore/main.go` (read from Instagram's public scripts): a stale one shows as
+  that request failing. They go through the library's `MakeGraphQLRequest`, which sends a request again after a
+  network failure, a 5xx or a 429, up to five times with the same payload.
 - **Archive** is this device's (`UserDefaults` `archived`, room ID → ms), read as the room's `u.archived` tag; Instagram
   isn't told. So is **Mark as Unread** (`markedUnread`, the `u.unread` tag, `Room.isMarkedUnread`, cleared by
   `AppModel.markRead`): the web API has no request for it. The logged-in inbox's 410 scripts (2026-11-12) have only
@@ -359,6 +398,11 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
 - **An outer `.accessibilityIdentifier` replaces the inner one of a single-element view:** `MessageRow` tags every
   media card `thread.media`, so `media.reel` / `media.video` never reach XCUITest. Find a ready video by label
   (`ENDSWITH 'Double-tap to play.'`) and take the hittable one; offscreen rows are in the tree too, unhittable.
+  A container's does the same to its buttons' (the story notice's "View Story" couldn't be found, 2026-12-03): put
+  `.accessibilityElement(children: .contain)` before the container's identifier.
+- **An inbox row is one accessibility element**, so XCUITest can't find the ringed picture inside it: tap it by
+  where it is (`picture(of:)` in the UI tests). A story's photo moves on after 5 s, which races a test's taps:
+  `FERRY_DEBUG_STORY_SECONDS=60`.
 - **`ToolbarItem.sharedBackgroundVisibility(.hidden)` works on iOS 26.4** (design v3): the account stack and the
   thread header get no system capsule or padding behind their own `.glassEffect(.regular.interactive(), in: .capsule)`
   (80 × 44 pt for two accounts, 116 for three or more). Without it, expect about 20 pt more width.

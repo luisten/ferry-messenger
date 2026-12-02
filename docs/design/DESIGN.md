@@ -3,7 +3,8 @@
 Version 1, 2026-10-12; inbox v2 2026-10-14 (D14, [`mockups-v2.html`](mockups-v2.html)); v3 2026-10-15: renamed
 **Ferry** (D15, formerly "IG Messenger"), app icon and launch screen (§18), account stack without overlap, a design pass
 ([`mockups-v3.html`](mockups-v3.html)); round 2 the same day: the icon in colour (the user's decision), the launch screen
-to match, and a new Welcome.
+to match, and a new Welcome. v4 2026-12-02: stories of the people you chat with, and no ring on your own pictures
+([`mockups-v4-stories.html`](mockups-v4-stories.html), built in 1.10).
 Target: iPhone, portrait, **iOS 26+** (Liquid Glass), SwiftUI. The Android app follows it too.
 Companion file: [`mockups.html`](mockups.html). Open it in a browser; the toggle at the top switches light and dark.
 
@@ -33,6 +34,7 @@ Tags used throughout:
    color in the UI belongs to one of your Instagram accounts: its badge, its tag, and **your sent bubbles**.
    Media content and status glyphs are the exceptions, and status always carries a glyph as well as a color. The
    brand's sea (§0.8) is scenery, not UI: it appears only in the app icon, the launch screen and the Welcome picture.
+   One more exception, the user's (v4): a small green star for a close-friends story (§3.8), and nothing else green.
 2. **Every account has a mark.** Name + color + a one-character mark (`S`, `P`, an emoji). Color is never shown
    without the mark or the name, so the system works for color-blind users and VoiceOver.
 3. **Threads are locked to their account.** The engine makes one room per IG account per conversation
@@ -55,6 +57,11 @@ Tags used throughout:
    picture. Everything you read or tap stays monochrome, so color in the UI still means "account". *(v3, D15; round 2:
    the user chose a coloured icon, replacing "the icon is monochrome".)*
 
+9. **A ring means a story, never an account.** A ring around a picture says that person has a story up: solid ink for
+   new, thin grey for seen. Your own pictures never have one; the mark says whose they are (§3.6 rule 8). A ringed
+   picture opens the story, one person's at a time. *(v4, 1.10; your pictures used to wear a ring in the account's
+   colour.)*
+
 ---
 
 ## 1. Principles
@@ -67,7 +74,8 @@ Tags used throughout:
 3. **Show identity only when it tells accounts apart.** In the "All" scope every row carries a mark. In a single
    account scope the marks disappear, because the whole screen already wears that account's color and name.
 4. **Messages, not media feeds.** No autoplay, no "next reel", no Explore. A shared reel opens alone and closes back
-   to the conversation. This carries over the PoC's anti-doomscroll value.
+   to the conversation. This carries over the PoC's anti-doomscroll value. Stories keep to it: one person's story at a
+   time, only of people you chat with; no tray, no next person. *(v4.)*
 5. **Learn account facts from data, not from UI shape.** The PoC showed that Instagram varies its UI per account.
    Folders and account type appear only when the bridge reports them.
 6. **Every failure names the account, the cause and the fix.** "Studio is signed out. Log in again." Never a bare
@@ -113,6 +121,9 @@ flowchart TD
   T1 -->|reel or video| M1[Full-screen player]
   T1 -->|photo| M2[Photo viewer]
   T1 -->|title| T3[Chat info]
+  I1 -->|ringed picture| M3[Story viewer]
+  T1 -->|ringed picture, or the menu| M3
+  T3 -->|ringed picture, or a member's card| M3
 ```
 
 ### 2.2 Containers
@@ -122,7 +133,7 @@ flowchart TD
 | Root | One `NavigationStack` with Inbox as root. **No tab bar**: the app has one job. | `NavigationStack(path:)` |
 | Push | Thread, Requests, General, Archived, Chat info | `navigationDestination` |
 | Sheet | Accounts (own stack), New message, Re-login, Connect | `.sheet`, detents `[.medium, .large]` where noted |
-| Full screen | Onboarding (first run), reel/video player, photo viewer | `.fullScreenCover` + zoom transition |
+| Full screen | Onboarding (first run), reel/video player, photo viewer, story viewer | `.fullScreenCover` + zoom transition |
 | In place | Search (bottom field, iOS 26 placement) | `.searchable` |
 
 ### 2.3 Screen index
@@ -147,6 +158,7 @@ flowchart TD
 | T3 | Chat info | v1 (minimal) |
 | M1 | Reel / video player | v1 |
 | M2 | Photo viewer | v1 |
+| M3 | Story viewer | v4 (1.10): reached from I1, I3, I4, T1, T3 and the person card |
 | A1 | Accounts | v1 |
 | A2 | Account detail | v1 |
 | A3 | Re-login sheet | v1 |
@@ -192,6 +204,8 @@ Identity is stored on this phone, keyed by the account's Instagram ID (`UserDefa
 | Your bubbles | Filled with the account color, white text | The strongest signal while typing and reading. |
 | Composer | AccountAvatar inside the field + placeholder "Message as Studio" + send button in account color | Tap the avatar for an explanation popover. No switcher. |
 | Player | AccountTag in the footer: "Shared by Maya · S Studio" | You know which account a reply will come from. |
+| Story viewer (M3) | The reply field: your AccountAvatar with its mark and "Reply as **Studio**"; "Replying as Studio" above it while typing; "Viewing as Studio" where there's no field; send button in the account color | On screen the whole time: after the notice it's the only thing that says which account will be seen. Nothing with one account. |
+| Story notice | Your AccountAvatar with its mark, and the account's name and handle in the text | Once ever, before anything is fetched. |
 | New message | Required "From" picker of AccountTags before the recipient field | Search runs as that account (`IGSearch`), so the choice comes first. |
 | Notifications | Title = contact, subtitle = "to Studio" | iOS cannot badge a sender avatar with our mark; the subtitle carries the account. |
 | Accounts | AccountAvatar + name + handle + status | Edit name, color and mark in Account detail. |
@@ -256,7 +270,8 @@ accessibility sizes). Position: mark center at 84% of the host's width and heigh
 1. No two accounts share a color or a mark. The picker enforces it.
 2. Color is never alone. Every colored element shows the mark or the name.
 3. Never color anything that is not your account: no colored group-member names, no colored unread dots, no
-   colored chrome. Group sender names use secondary gray.
+   colored chrome. Group sender names use secondary gray. The one exception is the close-friends star (§3.8), kept
+   to that one small shape. *(v4.)*
 4. A thread's account comes from the bridge and never changes. The composer API takes a thread, not an account.
 5. Same person on two accounts stays as two threads. **We do not merge chats** (Beeper does; it is what forces its
    composer switcher).
@@ -266,6 +281,8 @@ accessibility sizes). Position: mark center at 84% of the host's width and heigh
    the composer placeholder ("Message as Personal"), so the model is already learned when a second account arrives.
    *(v4: was the scope bar and row marks only.)*
 7. Never overlap two of your own accounts' avatars (principle 9). Side by side with a gap, or a count. *(v3.)*
+8. A ring is a story; a mark is an account. No picture of yours has a ring, and a picture carries one badge at the
+   bottom right: its account's mark, or (in the toolbar stack) its status in the mark's place. *(v4.)*
 
 ### 3.7 VoiceOver
 
@@ -274,6 +291,68 @@ accessibility sizes). Position: mark center at 84% of the host's width and heigh
 - Scope chip: "Studio, 3 unread, button, selected."
 - Composer field label: "Message, sending as Studio, at marlo.studio."
 - Composer avatar: "Sending as Studio. Double-tap for details."
+- Stories (v4). "New", "seen" and "for close friends" are always words; nothing depends on a shade.
+  - Inbox row: "Maya Chen, via Studio account, unread, new story, sent a reel, 9:41." Seen: "…, story seen, …".
+    Close friends: "…, new story for close friends, …". The row stays one element and opens the chat; the story is its
+    action "View story as Studio" (one account: "View story").
+  - A picture that opens a story (name bubble, start of a chat, Chat Info, person card): "Maya Chen's story, new.
+    Button." ("…, new, for close friends", "…, seen"), hint "Opens it as Studio. Maya will see that you viewed it."
+    (one account: "Opens it. …"). Then the name: "Maya Chen, Studio account. Button." hint "Shows chat info".
+  - A face beside a group message: "Maya Chen, new story. Button." hint "Shows who they are" (it opens the card).
+  - The viewer (M3): it opens on the item, "Maya Chen's story, photo, 2 of 4, 3 hours ago" (", for close friends"),
+    with Next and Previous as actions; then real Previous, Pause and Next buttons. "Like. Button." hint "Maya will see
+    that Studio liked this." / "Liked. Button, selected." hint "Double-tap to remove your like." Field: "Reply to
+    Maya's story, sending as Studio." Send: "Send reply as Studio." After sending, "Reply sent to Maya." or "Reply not
+    sent." is announced. With VoiceOver or Switch Control on, nothing moves on by itself.
+
+### 3.8 The story ring (v4)
+
+Stories of the people you chat with: nobody else's, and never your own. Instagram says who has one up, new or seen, with
+every inbox page and every chat it sends, so the ring costs no request and is as fresh as the last time the inbox
+loaded or the chat was opened. A story lasts 24 hours; the app's own clock ends its ring.
+
+| Look | Drawn as | When |
+|---|---|---|
+| None | The picture alone | No story |
+| New | A solid ring in the label color (`.primary`) | Something Instagram doesn't have as seen by this chat's account |
+| New, for close friends | The same ring, with a green star on a disc of the surface color at the top right (centre at 84% / 16% of the picture, mirroring the mark) | A close-friends item you haven't seen |
+| Seen | A thin ring in `inkSecondary`, no star | You've seen up to the newest item |
+
+| Picture | Where | Gap | New line | Seen line | Across, new / seen | Star disc |
+|---|---|---|---|---|---|---|
+| 28 | Name bubble; faces beside group messages | 1.5 | 2 | 1 | 35 / 33 | 13 |
+| 36 | A group's member list | 1.5 | 2 | 1 | 43 / 41 | 14 |
+| 52 | Inbox row | 2 | 2 | 1 | 60 / 58 | 18 |
+| 64 | Start of a chat | 2.5 | 3 | 1.5 | 75 / 72 | 20 |
+| 88 | Chat Info | 3 | 3 | 1.5 | 100 / 97 | 24 |
+| 120 | Person card | 3 | 3.5 | 1.5 | 133 / 129 | 30 |
+
+The ring is drawn outside the picture's frame, so nothing moves when a story goes up; only the name bubble's picture
+sits 2 pt further in (8 pt from the edge). The star is about four fifths of its disc.
+
+**Where.** Wherever a person's picture appears in a chat they're part of: inbox rows (General and Archived too), the
+name bubble, the start of a chat, Chat Info, a group's members, their card, and beside their messages. Never the
+group's own picture, a request (watching tells them you were there, and a request promises they can't tell you've read
+it), search results, New Message, or your own pictures.
+
+**The tap.** A ringed picture opens the story; everything else does what it did.
+
+| Place | A tap on the picture | The rest |
+|---|---|---|
+| Inbox, General, Archived | Opens the story as the row's account: the target is the ring, a 60 pt circle; only the picture dims; sliding off cancels | Opens the chat. A hold or a swipe anywhere, picture included, is the row's |
+| Name bubble (T1) | Opens the story: a 44 pt circle on the bubble's rounded end | The name opens Chat Info |
+| Start of a chat, Chat Info's big picture | Opens the story | |
+| A group's faces and member rows | Opens the person's card, as before | The card has "View Story" |
+| Person card | "View Story" (and the picture), with "Opens as [S Studio]" under it | |
+| T1's ⋯ menu | "View Story" on top, "as Studio" under it, while a story is up | For Switch Control, keyboards and anyone who'd rather not aim at the picture |
+
+Seen rings are buttons too: opening a story again tells them nothing new. A mistaken tap costs a view once the item
+has been up for about a second; ✕ or a swipe before that sends nothing.
+
+**The green.** `StoryColor.closeFriends` (§8.1) colors the star and nothing else: never a ring, text, a button, a tint
+or a filled badge; only while new; one star, top right. It is built the opposite way round from a mark (green on
+plain, not white on a colored disc), so on a Moss or Teal account's chat the two are still a star at the top and a
+letter at the bottom.
 
 ---
 
@@ -509,7 +588,8 @@ Ferry's sign-in to its Matrix server. Ferry Messenger has no server, so there's 
 - **Requests card:** §4.2, first list row, only while new requests wait.
 - **Chat rows (List, plain style):**
   - Unread dot (10 pt, primary label color) in the leading gutter.
-  - Avatar 52 pt (groups: two overlapping 36 pt avatars). AccountMark in All scope.
+  - Avatar 52 pt (groups: two overlapping 36 pt avatars). AccountMark in All scope. A person's story ring (§3.8,
+    v4): the ringed picture is a second target in the row and opens the story (M3); never in search results.
   - Line 1: name (`.headline`), time trailing (`.subheadline`, secondary; primary when unread).
   - Line 2–3: preview (`.subheadline`, secondary, 2 lines; primary when unread). Previews: "You: …", "Sent a reel by
     @tidepool.films", "Photo", "Voice message · 0:14", "Draft: …", "typing…" (italic, secondary).
@@ -548,12 +628,12 @@ Ferry's sign-in to its Matrix server. Ferry Messenger has no server, so there's 
 
 ### I3. General
 
-Same layout as I1's list, scoped. No "Move to Primary": moving chats is done in Instagram (specs.md). Empty: "Nothing in General" /
+Same layout as I1's list, scoped, story rings included. No "Move to Primary": moving chats is done in Instagram (specs.md). Empty: "Nothing in General" /
 "On Instagram, business and creator accounts can move chats here."
 
 ### I4. Archived
 
-Same rows as I1 (marks shown in All scope). Swipe action Unarchive. Empty: "No archived chats" / "Archived chats come
+Same rows as I1 (marks shown in All scope, story rings too). Swipe action Unarchive. Empty: "No archived chats" / "Archived chats come
 back when there's a new message."
 
 ### I5. Search
@@ -586,15 +666,18 @@ back when there's a new message."
     (`.subheadline.weight(.semibold)`) over a small AccountTag "S Studio", name only (the handle is in Chat Info and
     the composer popover). Where it doesn't fit (large text) the tag falls back to the mark and the name's first word,
     then the mark alone. *(v2, D14: the handle truncated the name. v3: on glass, because media scrolling under a bare
-    header made the tag unreadable.)*
-  - Trailing: menu (ellipsis): Mute, Search in Chat, Open in Instagram, Chat Info.
+    header made the tag unreadable.)* With one account there's no tag: the name stands alone (§3.6 rule 6). While
+    the person has a story up, the picture has its ring (§3.8), sits 8 pt from the edge, and is its own target: a
+    44 pt circle that opens the story, while the name still opens T3. *(v4.)*
+  - Trailing: menu (ellipsis): View Story (while one is up; "as Studio" under it), Mute, Search in Chat, Open in
+    Instagram, Chat Info.
 - **Background:** system background + account wash behind the toolbar. The list uses
   `.scrollEdgeEffectStyle(.hard, for: .top)`, so photos and colored bubbles don't show through behind the header. *(v3.)*
 - **Message list:** `ScrollView` + `LazyVStack`, `.defaultScrollAnchor(.bottom)`. Components in §6.
 - **Start block** (when the history reaches the chat's beginning): a 64 pt avatar (groups without a photo:
   `person.2.fill` on `tertiarySystemFill`), the name in `.title3.weight(.semibold)`, "@handle" or "4 members" in
   `.footnote`, the AccountTag, with 22 pt above and 20 pt below. It's content, not a second header. *(v3: in short group
-  threads the old header read as a doubled title.)*
+  threads the old header read as a doubled title.)* The picture carries the person's story ring and opens it. *(v4.)*
 - **Typing indicator:** incoming bubble with three dots.
 - **Scroll-to-bottom button:** glass circle with chevron.down + count of new messages, bottom-right above the composer.
 - **Composer:** §6.9.
@@ -621,6 +704,10 @@ back when there's a new message."
 Inset grouped list: big avatar, name, `@handle`, then `LabeledContent("Account") { AccountTag }` (and
 `LabeledContent("Folder", value: "General")` when it applies; v3, was "In [tag]"). Rows: Open in Instagram, Mute, Search in Chat,
 Shared media (grid of photos, videos and reels, stock `LazyVGrid`), Delete Chat. Groups: member list (read-only).
+*(v4)* The big picture carries the person's story ring and opens the story. In a group, each member's picture carries
+theirs (never "You"); a tap opens their card as before: 120 pt picture with the ring, name, @handle, **View Story**
+(prominent, in the account's color) over "Opens as [S Studio] · Maya will see that you viewed it." (two or more
+accounts), then Open in Instagram. The viewer opens over the card and closes back to it.
 
 ### M1. Reel / video player
 
@@ -649,6 +736,55 @@ Shared media (grid of photos, videos and reels, stock `LazyVGrid`), Delete Chat.
   for shares, "Open in Instagram" as glass capsules; **no scrubber or times** until a duration exists; v3).
 - **Haptics:** `.impact(.soft)` when the drag passes the dismiss threshold; `.impact(.light)` on react.
 - **Plain videos** (not shares) use the same player without the author row and caption.
+
+### M3. Story viewer *(v4, 1.10)*
+
+One person's story, full screen, then back to where it was opened: the chat, the inbox, or the person's card. The
+player's sibling: black, the same glass buttons, close at the top left, swipe down or up to leave. No next person, no
+tray.
+
+- **Top:** one bar per item (2.5 pt, white on 38% white) where the player has its grabber; then close (44 pt glass
+  circle), the person's 32 pt picture, name, "· 3h", and on a close-friends item the green star alone beside the time
+  (no words, nothing on the bars). A video adds the sound button at the top right. "· Paused" while the keyboard is up.
+- **Bottom:** the reply field (48 pt glass capsule) and the heart (48 pt), 10 pt apart.
+  - Two or more accounts: your picture with its mark and "Reply as **Studio**" in the field, at all times. While
+    typing, "Replying as Studio" on the line above it, the send button in the account's color, and the heart steps
+    aside. One account: "Reply to Maya…" and nothing names an account.
+  - A reply is a message: it's sent from the chat's account and lands in the chat as the story with your words under
+    it (§6.7). It shows for a moment as your bubble above the field, at 60% with "Sending…", then "Sent · it's in your
+    chat with Maya" for two seconds; a failure stays as "Not sent. Tap to retry.". Text only: no quick emoji
+    reactions (one tap there would message someone), no sharing onward, no stickers answered.
+  - The heart is plain ink: a white outline on dark glass, or a black heart on a white disc. A like isn't a message,
+    and it can be taken back. A light haptic, no burst.
+  - No field when replies are off ("Viewing as Studio" over "Maya turned off replies"; one account: the note alone)
+    or when there's no chat with that person to reply in (a group's member: "Viewing as Studio"). The heart stays.
+- **Touch:** left third, previous (on the first item: it starts again); right two thirds, next; hold anywhere, pause,
+  and everything but the story hides; swipe down or up, close. No double-tap: two quick taps are two skips. After the
+  last item the viewer closes.
+- **Without gestures:** VoiceOver and Switch Control get real Previous, Pause and Next buttons (48 pt), and nothing
+  moves on by itself. A keyboard: arrows, space, Escape.
+- **Timing:** a photo stays 5 seconds; a video plays once, with sound, for its length. Leaving the app pauses; coming
+  back resumes on the same item.
+- **Seen:** an item counts once it has been on screen, loaded, for about a second (paused still counts), or at once on
+  a like or a reply. Then that person sees the chat's account in the item's viewers; it can't be taken back. A quicker
+  skip isn't sent and its bar stays dim. Instagram keeps one "seen" time per story, not one per item, so it opens on
+  the first item past that time (or the first, when all are), and the ring turns grey once the newest item has
+  counted, whatever was skipped before it.
+- **The notice:** the first time a story is opened, ever, on any account: a card on black, before anything is fetched.
+  Your picture (with its mark), "Maya will see that you viewed it", the account it's opening as (two or more
+  accounts), **View Story** and **Not Now**, "You'll see this once." "Not Now" (or ✕, or a swipe) closes and sends
+  nothing, and doesn't use the notice up.
+- **When it can't show** (the app never tries again by itself: each try is one more question to Instagram): opening
+  (a spinner, one dim bar); "Couldn't load Maya's story" / "Instagram didn't answer. Nothing was marked as seen." with
+  Try Again and Close; "This story has ended" / "Stories last 24 hours. Maya's finished before it could open." with
+  Close (the ring is gone when you're back); "You're offline" / "Maya's story will open when you're back online." with
+  Try Again and Close. One item that won't play: "Couldn't play this one", Try Again and Skip.
+- **Motion:** Reduce Motion: the running bar is drawn full, photos wait for a tap, a video rests on its last frame, the
+  sent reply appears and goes without sliding. Low Power Mode: the bar steps four times a second and the next item
+  isn't fetched ahead.
+- **Stickers** (polls, questions, links, music) show as Instagram baked them into the picture; they can't be tapped.
+- **Not built:** the viewer growing out of the picture (it's the cover's own slide), and moving the time under the
+  name at the largest text sizes (FOLLOWUPS #65).
 
 ### M2. Photo viewer
 
@@ -789,7 +925,10 @@ states.
 
 - Story share: 9:16 card at 160 × 284 with "Story · @handle" and an expiry label ("Expires in 6h") when known.
   After 24 h: "Story no longer available" neutral card.
-- Story reply: caption "Replied to your story" + 40 × 72 story thumbnail above the text bubble.
+- Story reply: Instagram's line ("Replied to @Maya Chen's story") above the story's card, with what was sent under
+  the card: one message, so one menu, reaction row and unsend. *(As built; the spec had a 40 × 72 thumbnail above a
+  text bubble.)* A reply sent from the story viewer (M3) arrives the same way; until Instagram's copy comes it's a plain
+  text bubble.
 
 ### 6.8 Voice message
 
@@ -846,9 +985,10 @@ come from Instagram's answers.
 ### 7.2 Surfaces
 
 1. **AccountStack** in the inbox toolbar: a 14 pt badge (orange triangle or red exclamation) on the affected account's
-   avatar, or on "+N" when that account is behind the count (v3).
+   avatar, in its mark's place (v4: one badge per picture), or on "+N" when that account is behind the count (v3).
 2. **Scope chip:** glyph replaces the count.
-3. **Inbox banner** (actionable states only): a glass card under the scope bar. AccountAvatar 32 + title + one-line
+3. **Inbox banner** (actionable states only): a glass card under the scope bar. AccountAvatar 32 (with its mark, two
+   or more accounts) + title + one-line
    body + trailing button. "Later" hides it until next launch. Multiple accounts in trouble stack into one banner:
    "2 accounts need attention" → Accounts.
 4. **Thread recovery bar** (replaces the composer): "Studio is signed out. Log in again to send and receive messages."
@@ -895,6 +1035,12 @@ Prefer system semantic colors where they meet contrast; define custom ones where
 | account palette | `AccountColor.*` | §3.4 | §3.4 | |
 
 App tint: `.tint(.primary)` globally, overridden with the account fill inside an account scope and in threads.
+
+**Stories: the close-friends star** *(v4)*. `StoryColor.closeFriends`, `#1E8747` light / `#55BF7C` dark, in its own
+namespace like the sea's so it can't be picked up as a text or tint color. It colors the star on a new close-friends
+ring and, in the viewer, the star beside the time (always the dark value, on a black disc). 4.55 on white, 4.08 on
+`#F2F2F7`; 9.13 on black, 7.40 on `#1C1C1E`: a graphic needs 3. The rings themselves use `.primary` (new) and
+`inkSecondary` (seen): 21 and 5.2 on white, 21 and 8.2 on black.
 
 **Brand: the sea** *(round 2)*. These colours are scenery only (principle 10): the O1 scene, the launch screen and the
 app icon. They are never a tint, a control, a text colour or chrome. Put them in `Tokens.swift` under the comment
@@ -944,7 +1090,7 @@ Screen margin 16. Row vertical padding 10. Bubble padding 12 × 8. Group gap 2, 
 | `Radius.tile` | 16 | the Requests card |
 | capsule / circle | system | chips, glass buttons, tags, avatars |
 | `Size.avatarRow` | 52 | inbox |
-| `Size.avatarSmall` | 36 | thread header, group avatars |
+| `Size.avatarSmall` | 36 | group avatars, member rows (the thread header's is 28) |
 | `Size.touchMin` | 44 | every tappable |
 | `Size.chipHeight` | 34 | scope chips |
 
@@ -991,6 +1137,10 @@ SF Symbols only, `.symbolRenderingMode(.hierarchical)` for glyphs on glass. Key 
   - O4's deck uses the same bob.
   - Text and buttons never animate.
 
+- **Story viewer (M3):** only "how long is left" moves: the running bar. The sent reply fades in above the field and
+  out two seconds after it's sent. The heart changes without a burst. Dragging down or up moves the story with the
+  finger and fades the black, like the player.
+
 **Reduce Motion:** zoom transitions become cross-fades (system does this), message insert becomes fade, typing dots
 become a static "typing…" label, no heart burst (reaction just appears). The Welcome scene and O4's deck are drawn at
 rest, with no entrance.
@@ -1004,6 +1154,8 @@ rest, with no entrance.
 | Scope chip change, color swatch, reaction palette move | `.selection` |
 | Message sent | `.impact(weight: .light)` |
 | Reaction added | `.impact(weight: .light)` |
+| Story liked, or the like taken back | `.impact(weight: .light)` |
+| Story viewer drag passes dismiss threshold | `.impact(flexibility: .soft)` |
 | Swipe-to-reply threshold, swipe action commit | `.impact(weight: .medium)` |
 | Player drag passes dismiss threshold | `.impact(flexibility: .soft)` |
 | Voice recording start / stop | `.impact(flexibility: .rigid)` |
@@ -1100,6 +1252,21 @@ Voice: plain, short, specific. Name the account. Say what happens next. No apolo
 | relogin.title | Log in to %@ again |
 | relogin.safe | Your chats are safe. Missed messages sync after you log in. |
 | relogin.others | %@ keep working. (names the other accounts, e.g. "Personal and Band") |
+| story.notice.title | %@ will see that you viewed it (their first name) |
+| story.notice.body | Instagram shows people who viewed their story. You're opening this one as %1$@ (@%2$@), the account this chat belongs to. Replies and likes come from it too. |
+| story.notice.body.one | Instagram shows people who viewed their story, so you'll be in %@'s list. They see your replies and likes too. |
+| story.notice.buttons | View Story · Not Now · You'll see this once. |
+| story.reply.field | Reply as %@ · one account: Reply to %@… |
+| story.reply.writing | Replying as %@ |
+| story.reply.state | Sending… · Sent · it's in your chat with %@ · Not sent. Tap to retry. |
+| story.viewingAs | Viewing as %@ |
+| story.repliesOff | %@ turned off replies |
+| story.failed | Couldn't load %@'s story / Instagram didn't answer. Nothing was marked as seen. / Try Again · Close |
+| story.ended | This story has ended / Stories last 24 hours. %@'s finished before it could open. / Close |
+| story.offline | You're offline / %@'s story will open when you're back online. / Try Again · Close |
+| story.item.failed | Couldn't play this one / The rest of %@'s story still works. / Try Again · Skip |
+| story.menu | View Story, with "as %@" under it (two or more accounts) |
+| story.card | View Story / Opens as [tag] · %@ will see that you viewed it. |
 
 State copy for connection problems is in §7.3.
 
@@ -1112,7 +1279,9 @@ State copy for connection problems is in §7.3.
 | App shell | `NavigationStack`, `navigationDestination` | stock | no TabView |
 | Inbox list | `List(.plain)`, `.swipeActions`, `.contextMenu`, `.refreshable` | stock | |
 | Inbox toolbar | `.toolbar`, `ToolbarItem(.topBarLeading/.topBarTrailing)`, `Menu` | stock | |
-| AccountStack | `HStack(spacing: 4)` of 30 pt `AccountAvatar`s (+ "+N" disc) in `.glassEffect(.regular.interactive(), in: .capsule)`; `ToolbarItem.sharedBackgroundVisibility(.hidden)` | **custom (small)** | v3: no overlap (§3.5) |
+| AccountStack | `HStack(spacing: 6)` of 30 pt `AccountAvatar`s (+ "+N" disc) in `.glassEffect(.regular.interactive(), in: .capsule)`; `ToolbarItem.sharedBackgroundVisibility(.hidden)` | **custom (small)** | v3: no overlap; v4: one badge per picture (§3.5) |
+| Story ring | `.storyRing(_:size:)`: a `Circle().strokeBorder` and the star in an `.overlay`, outside the frame; `StoryButton` where the picture opens the story | **custom (small)** | v4 (§3.8), `StoryViews.swift` |
+| Story viewer (M3) | `.fullScreenCover` from `.storyHost()` (the navigation stack, and the person card's sheet); `Image` or `AVPlayerLayer`; one `DragGesture(minimumDistance: 0)` for tap, hold and swipe; `TextField` on glass | **custom** | v4, `StoryViewer.swift`; the data and rules are the engine's |
 | Inline title + subtitle | `.navigationTitle`, `.navigationSubtitle` (iOS 26), `.navigationBarTitleDisplayMode(.inline)` | stock | v2 |
 | Scope bar | `ScrollView(.horizontal)` of buttons with `.glassEffect`, in `safeAreaBar(edge: .top)` | **custom (small)** | Fallback: `Picker(.segmented)` when ≤ 3 accounts |
 | Folders menu | `ToolbarItem(.topBarTrailing)` `Menu` of `Button`s pushing the folder screen | stock, custom badge | v2; the system `.badge` is always red, so a label-colored overlay |

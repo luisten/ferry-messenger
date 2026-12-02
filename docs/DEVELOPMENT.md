@@ -119,7 +119,9 @@ simulator's own accounts are left alone. They cover the inbox, an account's chip
 request thread; a group (senders named to VoiceOver, Chat Info's members); where an unread chat opens and its
 jump-to-newest button; a short chat opening above the composer; swiping a message to reply; holding a photo for its
 sheet; Mark as Unread from the inbox; pasting two photos as one set; the welcome screen; New Message; the mic (a tap
-records hands-free and the trash cancels; hold and slide cancels).
+records hands-free and the trash cancels; hold and slide cancels); stories on the made-up data (a ringed picture in
+the inbox opens one after the notice, taps move through it, the heart, the ring going grey, a reply that can't send,
+a chat's two targets and its menu, a group's faces and the person card, and each way a story can't show).
 
 These skip unless you opt in:
 
@@ -132,8 +134,10 @@ These skip unless you opt in:
   A video for Photos: ffmpeg's test pattern, or `xcrun simctl io $SIM recordVideo`, then `xcrun simctl addmedia $SIM
   <file>`.
 - `testConnectSheetOpensAndCancels` loads Instagram's login page (nothing typed), with `TEST_RUNNER_FERRY_UITEST_LOGIN=1`.
+- `testAStoryVideoPlaysThenMovesOn` needs a short video: `TEST_RUNNER_FERRY_UITEST_STORY_VIDEO=<host path to an .mp4>`.
 - **Design screenshots** (`testDesignTour`, with `TEST_RUNNER_FERRY_UITEST_TOUR=<folder>`), all on the made-up data. It
-  writes `<folder>/v3-<screen>-<suffix>.png`; run it once per appearance:
+  writes `<folder>/v3-<screen>-<suffix>.png`, and the story tests write `v4-<screen>-<suffix>.png` there as they pass
+  through; run it once per appearance:
 
   ```sh
   xcrun simctl ui $SIM appearance dark
@@ -228,6 +232,9 @@ to the launch line above. They live in `Ferry/DebugFixtures.swift` and `Ferry/Ap
 | `FERRY_DEBUG_VOICE_FILE=<host path to an .m4a>` | Holding the mic "records" without the microphone and sends this file (`say -o v.aiff "…"; afconvert -f m4af -d aac v.aiff v.m4a`). The simulator reads host paths |
 | `FERRY_DEBUG_STACK_EXTRA=<STATE>[,…]` | One stand-in account per state ("Extra 1", …) after the real ones, in the inbox's account stack only |
 | `FERRY_DEBUG_PLAYER_FAILS=1` | Every video in the player and every voice note fails to play; they still download |
+| `FERRY_DEBUG_STORY=ended\|offline\|failed\|noreplies` | How the demo's made-up stories open (default: three drawn photos; Noor's is new, Jonas's for close friends, Elena's seen, Maya's and Theo's in the group): ended, offline, failed, or with replies turned off. Nothing is read from Instagram or sent to it |
+| `FERRY_DEBUG_STORY_VIDEO=<host path to an .mp4>` | The made-up story's second item is that video (`avconvert -s in.mov -o story.mp4 -p Preset640x480` makes a small one) |
+| `FERRY_DEBUG_STORY_SECONDS=<n>` | A story's photo stays n seconds instead of 5, so a UI test's taps don't race it |
 | `FERRY_DEBUG_LATEST=<tag>` | Accounts says that release (`v9.9`) is out, as if GitHub had named it; the app doesn't ask GitHub |
 | `FERRY_DEBUG_EXPIRY=<days>` | Accounts' "Opens until" line as if the provisioning profile expired that many days from now (`1.5`: with the renewal command); the simulator has no profile |
 | `FERRY_DEBUG_CAPTURE=<host dir>` | Writes Instagram's answers (as `core/chat` reads them) and every live event to that folder, per account (cookies never), for fixtures. Scrub before committing ([CLAUDE.md](../CLAUDE.md) "Invariants") |
