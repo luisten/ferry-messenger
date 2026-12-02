@@ -143,7 +143,11 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   never move, and nothing waits for the entrance.
 - **Your accounts sit side by side, never over each other** (DESIGN principle 9, design v3): the toolbar stack
   (`Inbox.AccountStack` decides shown / "+N" / badges / VoiceOver; `AccountStackButton` draws it), O6, banners.
-  `AccountAvatar` draws its ring *outside* its frame (size 24 → 30 pt with the ring), so give it the ring's room.
+  **Your own pictures never have a ring** (design v4: a ring is a story): `AccountAvatar` is the picture and, with two
+  or more accounts (`AppModel.hasSeveralAccounts`), its mark, which reaches about 3 pt past the frame; where the mark
+  is chosen (O5, O6, A2) it always shows. The stack has one badge per picture: the mark, or the warning or spinner in
+  its place. With one account there's no mark and no `AccountTag` either (thread header, start block, request bar,
+  player); check that look with `FERRY_DEBUG_DEMO=one`.
   Identity in a toolbar sits on glass (the thread header's capsule), and the thread's top scroll edge is `.hard`.
 
 
@@ -357,7 +361,7 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   (`ENDSWITH 'Double-tap to play.'`) and take the hittable one; offscreen rows are in the tree too, unhittable.
 - **`ToolbarItem.sharedBackgroundVisibility(.hidden)` works on iOS 26.4** (design v3): the account stack and the
   thread header get no system capsule or padding behind their own `.glassEffect(.regular.interactive(), in: .capsule)`
-  (measured 78 × 44 pt for two accounts, 112 for three or more). Without it, expect about 20 pt more width.
+  (80 × 44 pt for two accounts, 116 for three or more). Without it, expect about 20 pt more width.
 - `Adding 'UIKitToolbar' as a subview of UIHostingController.view is not supported` shows once in UI test logs; it
   predates design v3 (seen on the code before it too) and nothing visible goes wrong (FOLLOWUPS #50).
 - `<OnScrollGeometryChange Modifier> tried to update multiple times per frame` shows once per launch as a thread

@@ -42,14 +42,15 @@ With an account stored, the app opens on the inbox.
 
 ## Inbox (I1), search (I5)
 
-- **Toolbar:** account stack (design v3) opens Accounts: your accounts' avatars **side by side**, 30 pt each (24 pt photo
-  inside the ring), 4 pt apart, in one 44 pt glass capsule of its own (the toolbar's shared glass is hidden), 44, 78 or
-  112 pt wide. Up to three accounts show; from four on, the first two in Accounts order and a grey "+N" disc. A 14 pt
-  badge sits on the avatar of the account it's about: a warning triangle (signed out or erroring) or a spinner
-  (connecting, syncing, reconnecting); a hidden account's goes on "+N", where needs-you wins. VoiceOver: one button,
+- **Toolbar:** account stack (design v4) opens Accounts: your accounts' avatars **side by side**, 30 pt each, 6 pt
+  apart, in one 44 pt glass capsule of its own (the toolbar's shared glass is hidden), 44, 80 or 116 pt wide. Up to
+  three accounts show; from four on, the first two in Accounts order and a grey "+N" disc. Each picture has one badge:
+  with two or more accounts its account's mark, and in the mark's place a 14 pt warning triangle (signed out or
+  erroring) or a spinner (connecting, syncing, reconnecting); a hidden account's goes on "+N", where needs-you wins.
+  No picture of yours has a ring anywhere in the app: a ring is a story. VoiceOver: one button,
   "Accounts: Alex, Alex Studio, and 2 more. Alex Studio needs attention." (connecting accounts: "… is connecting.").
   Inline title "Chats", or in an account scope the account name over "@handle" ("@handle · Primary" for a professional
-  account; just "Primary" with three or more accounts, where the stack leaves the title about 120 pt); **Folders** menu
+  account; just "Primary" with three or more accounts, where the stack leaves the title about 116 pt); **Folders** menu
   top right. Bottom bar: search field and New Message.
 - **Scope bar** (2+ accounts, pinned under the title, rows scroll under it): All plus one chip per account in your
   order, with unread count, or a glyph for needs-attention / connecting. Remembered per scene. An account scope tints
@@ -209,7 +210,8 @@ recipient, no groups.
 ## Request thread (T2)
 
 The composer is replaced by a bar of about 150 pt: "@handle wants to message" with the AccountTag at the end of the
-line (under it when both don't fit; display name until the handle is known; VoiceOver reads "… wants to message X."),
+line (under it when both don't fit; display name until the handle is known; VoiceOver reads "… wants to message X.";
+with one account there's no tag and it reads "@handle wants to message you."),
 "They won't see that you've read this until you accept.", Delete and Accept (44 pt), and "Reply instead · replying
 accepts".
 Reply instead opens the composer under "Replying accepts the request."; ✕ goes back. Sending moves the chat like
@@ -221,8 +223,8 @@ Contact avatar, name, @handle (from the thread), **Account** with its AccountTag
 "Replies always come from this account.", Open in Instagram (when the handle is known), Archive.
 
 Groups: the group's avatar (two of its people without a photo, as in the inbox) and name over "N members", Account,
-then **N Members**: avatar, display name and @handle, sorted by name; you last as "You" with your account's avatar, ring
-and mark and its @handle. A tap on someone else opens their card (as in the thread). Source: the thread's participants.
+then **N Members**: avatar, display name and @handle, sorted by name; you last as "You" with your account's avatar (and
+its mark, with two or more accounts) and its @handle. A tap on someone else opens their card (as in the thread). Source: the thread's participants.
 Footer: "To add or remove people, use Instagram." No other actions on members.
 
 ## Media

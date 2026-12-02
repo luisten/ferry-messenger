@@ -7,6 +7,12 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+### Changed
+
+- Your own pictures no longer have a ring in the account's colour. With two or more accounts, the small badge says
+  which account a picture is: your accounts at the top of the inbox and the signed-out banner now have it too. With
+  one account there is no badge and no account label under a chat's name.
+
 ## [1.9] - 2026-12-02
 
 ### Added

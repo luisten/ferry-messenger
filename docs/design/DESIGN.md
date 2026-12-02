@@ -165,7 +165,7 @@ We do it with four redundant signals: **color, mark, name, placement**.
 | **Name** | User-chosen at O5. Suggestions: "Personal", "Work", "Studio", "Shop", "Creator", or the IG display name. | 1–16 characters. Unique across accounts. |
 | **Color** | User-chosen from 8 options (§3.4). Auto-assigned in order: Ocean, Ember, Grape, Teal, Berry, Moss, Cocoa, Slate. | Unique. Colors already used show the other account's mark and cannot be picked. |
 | **Mark** | One grapheme: a letter (default: first letter of the name) or one emoji. | Unique. If the first letter is taken, suggest the next distinct letter of the name. |
-| **Avatar** | IG profile photo from Instagram's viewer. Cache the bytes (CDN URLs expire, per the PoC). | Shown only for *your* accounts, always with a 2 pt ring in the account color. |
+| **Avatar** | IG profile photo from Instagram's viewer. Cache the bytes (CDN URLs expire, per the PoC). | Your accounts' pictures never have a ring (v4: a ring is a story). With two or more accounts they carry the mark. |
 | **Handle** | The viewer's username. | Shown as `@marlo.studio` next to the name in thread headers, Accounts and the re-login sheet. |
 
 Identity is stored on this phone, keyed by the account's Instagram ID (`UserDefaults`), so a reinstall loses it
@@ -177,8 +177,8 @@ Identity is stored on this phone, keyed by the account's Instagram ID (`UserDefa
 |---|---|---|
 | **AccountMark** | Filled circle in the account color, white mark in SF Pro Rounded Bold, 2 pt ring in the surface color so it reads as a cut-out when it overlaps an avatar. | Inbox rows (All scope), folder rows, search results, scope chips, notifications fallback |
 | **AccountTag** | Capsule: mark + name, wash background, ink text. Optional handle after a middle dot. | Thread header, player footer, request rows, banners, New message "From" |
-| **AccountAvatar** | Your IG avatar, 2 pt gap, 2 pt ring in account color, mark at bottom-right. | Composer, Accounts, onboarding, re-login sheet |
-| **AccountStack** | Up to three 30 pt AccountAvatars **side by side, 4 pt apart**, in one 44 pt glass capsule; from four accounts on, the first two and a "+N" disc. Status is a 14 pt badge on that account's avatar (§3.5). *(v3: was overlapping by 40%, with a glyph after the stack.)* | Inbox toolbar, leading. Opens Accounts. |
+| **AccountAvatar** | Your IG avatar, with the mark at bottom-right when there are two or more accounts, and always where the mark is chosen (O5, O6, A2). No ring. *(v4: was a ring in the account color.)* | Composer, Accounts, onboarding, re-login sheet, banner, "You" in a group's members |
+| **AccountStack** | Up to three 30 pt AccountAvatars **side by side, 6 pt apart**, in one 44 pt glass capsule; from four accounts on, the first two and a "+N" disc. One badge per picture: the account's mark, or its status in the mark's place (§3.5). *(v3: was overlapping by 40%, with a glyph after the stack. v4: was 24 pt photos in rings, with no mark.)* | Inbox toolbar, leading. Opens Accounts. |
 
 ### 3.3 Where identity appears
 
@@ -229,24 +229,26 @@ why the defaults put Ocean and Ember (blue/orange, the safest pair) first.
 | Scope chip | n/a | 18 (leading) | 10 pt | none |
 | AccountTag | n/a | 16 | 9 pt | none |
 | Composer AccountAvatar | 28 | 12 | 7 pt | 1.5 pt |
-| Toolbar AccountStack | 24 photo, 30 with gap and ring | none (status badge 14) | n/a | 1.5 pt + 1.5 pt gap |
+| Toolbar AccountStack | 30 | 12 (or the status badge, 14) | 7 pt | 1.5 pt |
+| Banner AccountAvatar | 32 | 13 | 7 pt | 1.5 pt |
+| "You" in a group's members | 36 | 14 | 8 pt | 2 pt |
 | Accounts row | 44 | 18 | 10 pt | 2 pt |
 | Onboarding preview | 88 | 30 | 16 pt | 3 pt |
 
 Sizes scale with `@ScaledMetric(relativeTo: .caption2)` and are capped at 1.4× (a 28 pt mark on a row avatar at
 accessibility sizes). Position: mark center at 84% of the host's width and height.
 
-**AccountStack (v3):**
-- **Avatars:** `AccountAvatar(size: 24, showsMark: false)` framed at 30 × 30 (the frame includes the ring), in
-  `HStack(spacing: 4)`.
+**AccountStack (v4):**
+- **Avatars:** `AccountAvatar(size: 30)` in `HStack(spacing: 6)`, so a mark (which reaches about 3 pt past its
+  picture) never touches the next picture. With one account, no mark.
 - **Capsule:** `.padding(.horizontal, 7)`, 44 pt tall, with its own `.glassEffect(.regular.interactive(), in: .capsule)`;
   the `ToolbarItem` uses `.sharedBackgroundVisibility(.hidden)`.
-- **Widths:** 44 (one account), 78 (two), 112 (three or more).
+- **Widths:** 44 (one account), 80 (two), 116 (three or more).
 - **Four or more accounts:** the first two in Accounts order, then a 30 pt `tertiarySystemFill` disc "+N"
   (`.footnote.weight(.semibold)`, rounded).
-- **Status:** a 14 pt disc in the background color at the avatar's bottom-right, inside its frame:
-  `exclamationmark.triangle.fill` at 9 pt in `statusWarn`, or a 9 pt spinner while connecting. Needs-you wins. A
-  hidden account's status goes on "+N".
+- **Status:** a 14 pt disc in the background color **in the mark's place** (one badge per picture; the banner and the
+  scope chip name the account): `exclamationmark.triangle.fill` at 9 pt in `statusWarn`, or a 9 pt spinner while
+  connecting. Needs-you wins. A hidden account's status goes on "+N".
 - **VoiceOver:** "Accounts: Alex, Alex Studio, and 2 more. Alex Studio needs attention."
 
 ### 3.6 Rules
@@ -258,8 +260,11 @@ accessibility sizes). Position: mark center at 84% of the host's width and heigh
 4. A thread's account comes from the bridge and never changes. The composer API takes a thread, not an account.
 5. Same person on two accounts stays as two threads. **We do not merge chats** (Beeper does; it is what forces its
    composer switcher).
-6. With one account connected, hide the scope bar and the row marks. Keep the composer placeholder
-   ("Message as Personal"), so the model is already learned when a second account arrives.
+6. With one account connected, nothing needs telling apart: hide the scope bar, the row marks, the mark on your own
+   pictures and the AccountTag (thread header, start of a chat, request bar, player); the request bar reads
+   "@lena.ortiz wants to message you." Keep the mark where it's chosen (O5, O6, A2), Chat Info's "Account" line, and
+   the composer placeholder ("Message as Personal"), so the model is already learned when a second account arrives.
+   *(v4: was the scope bar and row marks only.)*
 7. Never overlap two of your own accounts' avatars (principle 9). Side by side with a gap, or a count. *(v3.)*
 
 ### 3.7 VoiceOver
@@ -448,7 +453,7 @@ Ferry's sign-in to its Matrix server. Ferry Messenger has no server, so there's 
 
 ### O4. Connecting and syncing
 
-- **Layout:** AccountAvatar (88 pt, neutral ring until a color is picked), "Connected as @marlo.studio", then a
+- **Layout:** AccountAvatar (88 pt, no mark until one is picked, and no ring: a grey ring is a seen story), "Connected as @marlo.studio", then a
   checklist with three steps: Logged in ✓ → Connected to Instagram ✓ → Syncing recent chats (progress).
 - **Echo of O1 (round 2): the account on deck.** The avatar sits 4 pt above a 150 pt hull (`FerryShape`, in
   `systemFill`) with a 2 pt wave in `tertiaryLabel`. While syncing, avatar and hull bob ±1.5 pt over 4.8 s with O1's
@@ -477,7 +482,7 @@ Ferry's sign-in to its Matrix server. Ferry Messenger has no server, so there's 
 
 ### O6. Add another account?
 
-- Shown after the first account only. The real AccountAvatar (88 pt, in its O5 color) and a dashed placeholder seat,
+- Shown after the first account only. The real AccountAvatar (88 pt, with its O5 mark) and a dashed placeholder seat,
   **side by side**, 16 pt apart frame to frame, on one 210 pt hull with a wave (the O4 deck). *(Round 2. They used to
   overlap by 14 pt, against principle 9; the current build already spaces them 16 pt apart.)*
 - Copy: "Add another account?" / "Connect a second Instagram account. Each chat stays tied to the account it belongs to."
