@@ -408,6 +408,7 @@ struct ChatRow: View {
         let unread = room.isUnread
         let typing = room.typing.contains { $0 != me }
         let preview = Inbox.preview(of: room, me: me, profiles: room.bridge?.isDM == false ? model.profiles : [:])  // DM rows never re-render for profiles
+        let draft = model.composers[room.id]?.preview.map { "Draft: \($0)" }
         let time = room.lastMessage == nil ? "" : Inbox.timeLabel(room.lastActivity)
         // At accessibility sizes the time moves under the name (DESIGN §8.2).
         let header = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
@@ -426,6 +427,8 @@ struct ChatRow: View {
                 Group {
                     if typing {
                         Text("typing…").italic()
+                    } else if let draft {
+                        Text(draft)
                     } else if let preview {
                         if let symbol = preview.symbol { Text("\(Image(systemName: symbol)) \(preview.text)") } else { Text(preview.text) }
                     }
@@ -440,7 +443,7 @@ struct ChatRow: View {
             if unread { Circle().fill(.primary).frame(width: 10, height: 10).offset(x: -17).accessibilityHidden(true) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText(identity: identity, typing: typing, preview: preview?.text, time: time))
+        .accessibilityLabel(accessibilityText(identity: identity, typing: typing, preview: draft ?? preview?.text, time: time))
         .accessibilityIdentifier("inbox.row")
     }
 

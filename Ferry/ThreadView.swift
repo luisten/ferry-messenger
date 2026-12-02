@@ -11,15 +11,33 @@ struct ThreadView: View {
     let roomID: String
     @Binding var path: [InboxRoute]
 
-    @State private var draft = ""
-    @State private var replyingTo: Message?
-    @State private var editing: Message?
+    /// The composer's state lives in `AppModel.composers`, so leaving the chat keeps it (and a photo still being
+    /// prepared lands there after the chat is gone).
+    private var composer: ComposerDraft {
+        get { model.composers[roomID] ?? ComposerDraft() }
+        nonmutating set { model.composers[roomID] = newValue.isEmpty ? nil : newValue }
+    }
+    private var draft: String {
+        get { composer.text }
+        nonmutating set { composer.text = newValue }
+    }
+    private var replyingTo: Message? {
+        get { composer.replyingTo }
+        nonmutating set { composer.replyingTo = newValue }
+    }
+    private var editing: Message? {
+        get { composer.editing }
+        nonmutating set { composer.editing = newValue }
+    }
     @State private var unsending: Message?
     @State private var highlighted: String?
     @State private var viewer: MediaViewerItem?
     @State private var sharing: SharedFiles?
     /// T2 "Reply instead": the composer replaces the request bar, with the "replying accepts" note.
-    @State private var replyingInstead = false
+    private var replyingInstead: Bool {
+        get { composer.replyingInstead }
+        nonmutating set { composer.replyingInstead = newValue }
+    }
     @State private var confirmingDelete = false
     @State private var relogin: ReloginTarget?
     @State private var accepted = 0
@@ -31,8 +49,14 @@ struct ThreadView: View {
     @State private var afterSheet: (() -> Void)?
     /// The composer's `+`: what the picker returned, then the photo or video being prepared or ready to send.
     @State private var photoItems: [PhotosPickerItem] = []
-    @State private var attachments: [ComposerItem] = []
-    @State private var preparing: [UUID: Task<Void, Never>] = [:]
+    private var attachments: [ComposerItem] {
+        get { composer.attachments }
+        nonmutating set { composer.attachments = newValue }
+    }
+    private var preparing: [UUID: Task<Void, Never>] {
+        get { composer.preparing }
+        nonmutating set { composer.preparing = newValue }
+    }
     /// The thread stays on its newest message until the user scrolls away from it (see the re-pin below). A plain
     /// object, not state: nothing on screen depends on it, and the geometry action reads it mid-layout.
     @State private var pin = BottomPin()
@@ -293,7 +317,7 @@ struct ThreadView: View {
             case let bar:
                 // No media while editing, or in a request (sending accepts it; "Reply instead" is text only).
                 let media = bar == .composer && editing == nil
-                Composer(draft: $draft, focused: $composerFocused, identity: identity, login: login,
+                Composer(draft: Binding { draft } set: { draft = $0 }, focused: $composerFocused, identity: identity, login: login,
                          replyingTo: replyingTo.map { (name($0.sender), $0.kind.media?.label ?? $0.body) },
                          isEditing: editing != nil, acceptsRequest: bar == .replyAccepts,
                          photoItems: media ? $photoItems : nil,
@@ -1024,10 +1048,7 @@ private struct Composer: View {
 
     /// Several picked or pasted: a row of them, each with its ✕. They go one after another, in this order.
     private var setBar: some View {
-        let videos = attachments.filter(\.attachment.isVideo).count
-        let photos = attachments.count - videos
-        let title = [photos > 0 ? "\(photos) photo\(photos == 1 ? "" : "s")" : nil, videos > 0 ? "\(videos) video\(videos == 1 ? "" : "s")" : nil]
-            .compactMap(\.self).joined(separator: ", ")
+        let title = ComposerItem.summary(attachments)
         return VStack(alignment: .leading, spacing: 6) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.footnote.weight(.semibold))
@@ -1274,6 +1295,44 @@ enum Attachment {
 struct ComposerItem: Identifiable {
     let id = UUID()
     var attachment: Attachment
+}
+
+/// A chat's unsent composer (`AppModel.composers`): what's typed, the message replied to or being edited, the request's
+/// "Reply instead", the attachments and the work still preparing them.
+struct ComposerDraft {
+    var text = ""
+    var replyingTo: Message?
+    var editing: Message?
+    var replyingInstead = false
+    var attachments: [ComposerItem] = []
+    var preparing: [UUID: Task<Void, Never>] = [:]
+
+    var isEmpty: Bool {
+        text.isEmpty && replyingTo == nil && editing == nil && !replyingInstead && attachments.isEmpty && preparing.isEmpty
+    }
+
+    /// The inbox row's line ("Draft: …", DESIGN I1): the text, else what's attached; nothing for a bare reply or edit.
+    var preview: String? {
+        let line = text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        if !line.isEmpty { return line }
+        return attachments.isEmpty ? nil : ComposerItem.summary(attachments)
+    }
+
+    /// Account removed: stop what's preparing and drop the videos' files.
+    func discard() {
+        preparing.values.forEach { $0.cancel() }
+        attachments.forEach { $0.attachment.removeFile() }
+    }
+}
+
+extension ComposerItem {
+    /// "2 photos, 1 video".
+    static func summary(_ items: [ComposerItem]) -> String {
+        let videos = items.filter(\.attachment.isVideo).count
+        let photos = items.count - videos
+        return [photos > 0 ? "\(photos) photo\(photos == 1 ? "" : "s")" : nil, videos > 0 ? "\(videos) video\(videos == 1 ? "" : "s")" : nil]
+            .compactMap(\.self).joined(separator: ", ")
+    }
 }
 
 extension NSItemProvider {
