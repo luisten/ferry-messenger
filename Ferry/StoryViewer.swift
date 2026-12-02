@@ -100,8 +100,8 @@ struct StoryViewer: View {
                     ProgressView().controlSize(.large).tint(.white).accessibilityLabel("Opening \(first)'s story")
                 } else if let item, case .failed = media[item.id] ?? .loading {
                     cantPlay(item)
-                } else if item != nil, playback.failed {
-                    cantPlay(item!)
+                } else if let item, playback.failed {
+                    cantPlay(item)
                 } else if item != nil, !isReady {
                     ProgressView().controlSize(.large).tint(.white)
                 }
@@ -280,8 +280,8 @@ struct StoryViewer: View {
             HStack(spacing: 10) {
                 if noticed, canReply {
                     field
-                } else if noticed, let line = viewingAs {
-                    line
+                } else if noticed, account != nil || repliesOff {
+                    viewingAs
                     Spacer(minLength: 0)
                 } else {
                     Spacer(minLength: 0)
@@ -326,13 +326,13 @@ struct StoryViewer: View {
         return text.foregroundStyle(.white.opacity(0.82))
     }
 
-    /// Where there's no field: the account (two or more), and why when replies are off. Nil when there's nothing to
-    /// say (one account, and replies aren't off).
-    private var viewingAs: (some View)? {
-        let off = item.map { !$0.canReply } ?? false
-        let note = off ? "\(first) turned off replies" : nil
-        guard account != nil || note != nil else { return AnyView?.none }
-        return AnyView(HStack(spacing: 9) {
+    private var repliesOff: Bool { item.map { !$0.canReply } ?? false }
+
+    /// Where there's no field: the account (two or more), and why when replies are off. Not shown when there's
+    /// nothing to say (one account, and replies aren't off).
+    private var viewingAs: some View {
+        let note = repliesOff ? "\(first) turned off replies" : nil
+        return HStack(spacing: 9) {
             if account != nil {
                 AccountAvatar(identity: identity, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "", size: 28)
                     .environment(\.markRing, .white)
@@ -348,7 +348,7 @@ struct StoryViewer: View {
         .frame(minHeight: 48)
         .mediaGlass(in: .capsule)
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("story.viewingAs"))
+        .accessibilityIdentifier("story.viewingAs")
     }
 
     /// Plain ink: a white outline on dark glass, or a black heart on a white disc. Two differences, neither a colour.
