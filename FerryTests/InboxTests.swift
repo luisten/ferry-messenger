@@ -21,6 +21,16 @@ final class InboxTests: XCTestCase {
         XCTAssertEqual(Inbox.rooms(rooms, scope: .account("someone-else"), folder: .chats, logins: bothLogins).map(\.id), [])
     }
 
+    /// A draft newer than a chat's last message lifts it (as in Telegram); without one it's back in its place.
+    func testADraftLiftsItsChat() throws {
+        let rooms = try Self.realRooms()
+        let order = Inbox.rooms(rooms, scope: .all, folder: .chats, logins: bothLogins).map(\.id)
+        let last = try XCTUnwrap(order.last)
+        let newest = try XCTUnwrap(rooms.map(\.lastActivity).max())
+        XCTAssertEqual(Inbox.rooms(rooms, scope: .all, folder: .chats, logins: bothLogins, drafts: [last: newest + 1]).map(\.id).first, last)
+        XCTAssertEqual(Inbox.rooms(rooms, scope: .all, folder: .chats, logins: bothLogins, drafts: [last: 1]).map(\.id), order)  // older than its message
+    }
+
     func testBeforeWhoamiLoadsEveryPortalShows() throws {
         let shown = Inbox.rooms(try Self.realRooms(), scope: .all, folder: .chats, logins: nil).map(\.id)
         XCTAssertEqual(Set(shown), [Fixture.tamoRoom, Fixture.kivoRoom])

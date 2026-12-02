@@ -28,7 +28,7 @@ SIM=$(xcrun simctl list devices booted | grep -oE '[0-9A-F-]{36}' | head -1)
 t() { xcodebuild -project Ferry.xcodeproj -scheme Ferry -destination id=$SIM \
   -derivedDataPath ~/Library/Developer/Xcode/DerivedData/FerryMessenger \
   -parallel-testing-enabled NO -collect-test-diagnostics never "$@"; }
-t test -only-testing:FerryTests              # 305 unit tests, ~4 s
+t test -only-testing:FerryTests              # 306 unit tests, ~4 s
 (cd core && go test ./...)                    # core/chat on P0's captures; -update in ./chat rewrites the golden files
 t test -only-testing:FerryUITests            # UI tests on made-up data (live ones opt-in: docs/DEVELOPMENT.md)
 t build-for-testing                           # all 3 targets
@@ -103,7 +103,7 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   reaction or redaction. `core/chat` emits Instagram's changes as events (`m.reaction`, `m.replace`, redactions) for it
   to fold; the reducer still absorbs the bridge's old echoes (TimelineTests, real fixtures from Ferry's bridge), harmless here.
 - Inbox order is the **last message's** timestamp (`Room.lastActivity`), not the newest event: the engine's state
-  events are stamped when made, and edits never bump a chat.
+  events are stamped when made, and edits never bump a chat. A newer unsent draft lifts it (`AppModel.draftTimes`).
 - **Colors live in `Tokens.swift`.** Small text: `.inkSecondary` (not `.secondary`, 3.4:1), and on an incoming-bubble
   card `.inkSecondaryOnBubble` (inkSecondary is 4.30 on #E9E9EB); status text `.statusOK/.statusWarn/.statusError`
   (not system green/orange/red, 2.2–3.5:1 on white).

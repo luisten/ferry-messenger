@@ -15,7 +15,11 @@ struct ThreadView: View {
     /// prepared lands there after the chat is gone).
     private var composer: ComposerDraft {
         get { model.composers[roomID] ?? ComposerDraft() }
-        nonmutating set { model.composers[roomID] = newValue.isEmpty ? nil : newValue }
+        nonmutating set {
+            var draft = newValue
+            if draft.preview != composer.preview { draft.changed = Int64(Date.now.timeIntervalSince1970 * 1000) }
+            model.composers[roomID] = draft.isEmpty ? nil : draft
+        }
     }
     private var draft: String {
         get { composer.text }
@@ -1306,6 +1310,8 @@ struct ComposerDraft {
     var replyingInstead = false
     var attachments: [ComposerItem] = []
     var preparing: [UUID: Task<Void, Never>] = [:]
+    /// When `preview` last changed (ms): the inbox orders the chat by it while it's newer than the last message.
+    var changed: Int64 = 0
 
     var isEmpty: Bool {
         text.isEmpty && replyingTo == nil && editing == nil && !replyingInstead && attachments.isEmpty && preparing.isEmpty

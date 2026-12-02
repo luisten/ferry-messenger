@@ -73,9 +73,12 @@ nonisolated enum Inbox {
             || !Self.rooms(rooms, scope: scope, folder: .general, logins: logins).isEmpty
     }
 
-    /// The rows of one list, newest activity first (ties broken by room ID so the order never flickers).
-    static func rooms(_ rooms: some Sequence<Room>, scope: Scope, folder: Folder, logins: Set<String>?) -> [Room] {
-        sorted(rooms.filter { isVisible($0, logins: logins) && inScope($0, scope) && self.folder(of: $0) == folder })
+    /// The rows of one list, newest activity first (ties broken by room ID so the order never flickers). `drafts`: when
+    /// each chat's unsent draft was last changed (ms, `ComposerDraft.changed`), which counts as activity there, as in
+    /// Telegram; the chat goes back to its place when the draft is gone.
+    static func rooms(_ rooms: some Sequence<Room>, scope: Scope, folder: Folder, logins: Set<String>?,
+                      drafts: [String: Int64] = [:]) -> [Room] {
+        sorted(rooms.filter { isVisible($0, logins: logins) && inScope($0, scope) && self.folder(of: $0) == folder }, drafts: drafts)
     }
 
     /// I5: chats in scope whose name contains the query, ignoring case and accents. Archived chats are found too
@@ -88,8 +91,8 @@ nonisolated enum Inbox {
         })
     }
 
-    private static func sorted(_ rooms: [Room]) -> [Room] {
-        rooms.map { (room: $0, activity: $0.lastActivity) }
+    private static func sorted(_ rooms: [Room], drafts: [String: Int64] = [:]) -> [Room] {
+        rooms.map { (room: $0, activity: max($0.lastActivity, drafts[$0.id] ?? .min)) }
             .sorted { $0.activity != $1.activity ? $0.activity > $1.activity : $0.room.id < $1.room.id }
             .map(\.room)
     }
