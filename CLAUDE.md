@@ -78,6 +78,9 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   secret scan and the personal-details greps are clean. Commits use the GitHub no-reply author in this repo's git
   config. **Releases are signed tags `vX.Y` the user makes with their own key** (docs/DEVELOPMENT.md "Releases"; the
   release workflow trusts only the `RELEASE_SIGNERS` repository variable): never sign or push a tag on their behalf.
+  **Pull requests go to `rc`, never `main`:** `main` holds releases only and takes `rc` (a merge commit, never a
+  squash) or a `hotfix/…` branch; the version goes up in the first pull request into `rc` after a release, and CI
+  tags each push to `rc` `vX.Y-rc.N` (docs/DEVELOPMENT.md "Releases").
 - **Licence: AGPL-3.0** ([LICENSE](LICENSE)), because the app links mautrix's AGPL-3.0 library.
 
 **Code**
