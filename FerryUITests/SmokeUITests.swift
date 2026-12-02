@@ -763,6 +763,28 @@ final class SmokeUITests: XCTestCase {
                        "a reply that wasn't sent changed the chat")
     }
 
+    /// With one account nothing names it: no mark on the row, no account in the notice, "Reply to Noor…" in the field.
+    @MainActor
+    func testAStoryWithOneAccountNamesNoAccount() throws {
+        let app = launch(["FERRY_DEBUG_DEMO": "one", "FERRY_DEBUG_STORY_SECONDS": "60"])
+        let noor = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Noor Haddad,'")).firstMatch
+        XCTAssertTrue(noor.waitForExistence(timeout: 15))
+        XCTAssertFalse(noor.label.contains("account"), noor.label)
+        XCTAssertTrue(noor.label.contains(", new story,"), noor.label)
+        try storyShot("one-inbox")
+        picture(of: noor).tap()
+        XCTAssertTrue(app.buttons["story.view"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "you'll be in Noor's list")).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tamo'")).firstMatch.exists, "the notice names an account")
+        try storyShot("one-notice")
+        app.buttons["story.view"].tap()
+        let field = app.textFields["story.reply"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertEqual(field.label, "Reply to Noor's story")
+        XCTAssertEqual(field.placeholderValue, "Reply to Noor…")
+        try storyShot("one-viewer")
+    }
+
     /// A video item plays from a file (`TEST_RUNNER_FERRY_UITEST_STORY_VIDEO=<host path to a short .mp4>`), has the
     /// sound button, and moves on to the next item when it ends.
     @MainActor
