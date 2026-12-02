@@ -1,14 +1,14 @@
-# CI: lint and the app's unit tests.
+# CI: lint and the app's unit tests, and each push to rc tagged as a release candidate (docs/DEVELOPMENT.md, Releases).
 # Nothing here touches Instagram, a Matrix server or production, and no secrets are used: the only token is the
-# read-only GITHUB_TOKEN of `permissions` below. Actions are pinned by commit SHA (Dependabot keeps them fresh);
+# GITHUB_TOKEN, read-only but for the rc-tag job's tag. Actions are pinned by commit SHA (Dependabot keeps them fresh);
 # downloaded tools by version and SHA-256, bumped by hand.
 name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, rc]
   push:
-    branches: [main]
+    branches: [main, rc]
   workflow_dispatch:
 
 permissions:
@@ -32,11 +32,29 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: No release candidate on main
+      # main holds releases only: work goes to rc, and rc goes to main when it's been tried on a phone.
+      - name: Pull requests to main come from rc or hotfix/*
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
-          # A branch may carry FERRY_PRERELEASE (an RC's label in Accounts); main never does. Empty it before merging.
-          label=$(sed -n 's/^FERRY_PRERELEASE *= *//p' Config/Base.xcconfig)
-          [ -z "$label" ] || { echo "::error file=Config/Base.xcconfig::FERRY_PRERELEASE is '$label': empty it before this reaches main."; exit 1; }
+          case $HEAD_REF in
+            rc | hotfix/*) echo "ok - $HEAD_REF" ;;
+            *) echo "::error::Open this pull request against rc: only rc and hotfix/* go to main (docs/DEVELOPMENT.md, Releases)."; exit 1 ;;
+          esac
+
+      # The version goes up when a cycle starts, so every candidate and the release carry the number they'll ship as.
+      - name: The version is above the last release
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/rc'
+        run: |
+          version=$(sed -n 's/^[[:space:]]*MARKETING_VERSION = \(.*\);$/\1/p' Ferry.xcodeproj/project.pbxproj | sort -u)
+          last=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/v||' | grep -v -- - | sort -V | tail -1)
+          case $version in '' | *[!0-9.]*) echo "::error::MARKETING_VERSION isn't one version: '$version'"; exit 1 ;; esac
+          if [ "$version" = "$last" ] || [ "$(printf '%s\n' "$last" "$version" | sort -V | tail -1)" != "$version" ]; then
+            echo "::error file=Ferry.xcodeproj/project.pbxproj::MARKETING_VERSION is $version and the last release is $last: raise it (docs/DEVELOPMENT.md, Releases)."
+            exit 1
+          fi
+          echo "ok - $version, after $last"
 
       - name: Install shellcheck and actionlint (pinned, checksum-verified)
         env:
@@ -78,6 +96,32 @@ jobs:
           check "Matrix tokens or Instagram session cookies" 'syt_[A-Za-z0-9_]{8,}|"sessionid"[[:space:]]*:[[:space:]]*"[^"]{12,}'
           check "home directory paths" '/(Users|home)/[A-Za-z0-9._-]+'
           exit "$status"
+
+  # Each push to rc is the next candidate of its version: v1.9-rc.1, v1.9-rc.2, …. A plain tag, unsigned: only the
+  # user's signed vX.Y tags are trusted (release.yml skips these). scripts/update-iphone.sh --rc builds the newest and
+  # labels it ("1.9-RC2" in Accounts). Pull requests into rc already ran the tests; this needs only lint's checks.
+  rc-tag:
+    name: Tag the release candidate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/rc'
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # the tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tag vX.Y-rc.N
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^[[:space:]]*MARKETING_VERSION = \(.*\);$/\1/p' Ferry.xcodeproj/project.pbxproj | sort -u)
+          n=$(git ls-remote --tags --refs origin "v$version-rc.*" | sed 's/.*-rc\.//' | sort -n | tail -1)
+          tag=v$version-rc.$((${n:-0} + 1))
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          echo "$tag: $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
 
   app:
     name: App unit tests

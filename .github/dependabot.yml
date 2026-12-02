@@ -4,6 +4,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    target-branch: rc # main takes only rc and hotfixes (docs/DEVELOPMENT.md, Releases)
     schedule:
       interval: monthly
     cooldown:

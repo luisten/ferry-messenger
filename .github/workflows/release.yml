@@ -7,7 +7,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', '!v*-*'] # not the release candidates' v1.9-rc.N (ci.yml's rc-tag)
 
 permissions:
   contents: read
