@@ -89,6 +89,8 @@ final class AppModel {
     /// chat is left or the app goes to the background, never written to disk, so quitting the app drops it.
     /// `ThreadView` drops a chat's entry once it's empty.
     var composers: [String: ComposerDraft] = [:]
+    /// When each chat's shown draft ("Draft: …") last changed: it lifts the chat in the inbox (`Inbox.rooms`).
+    var draftTimes: [String: Int64] { composers.compactMapValues { $0.preview == nil ? nil : $0.changed } }
     /// Media on its way, by transaction ID, kept until Instagram's echo names its link (the file is filed there, so our
     /// own photo, video or voice note opens without a download).
     @ObservationIgnored private var sending: [String: OutgoingMedia] = [:]

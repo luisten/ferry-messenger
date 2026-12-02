@@ -13,8 +13,8 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 - A Privacy Policy link in Accounts.
 - Leaving a chat keeps what you were writing: the text, the message you were replying to or editing, and attached
-  photos and videos are still there when you come back, and the chat list shows "Draft: …". Quitting the app clears
-  drafts.
+  photos and videos are still there when you come back. The chat moves to the top of the list with a red "Draft:"
+  until you send or clear it. Quitting the app clears drafts.
 
 ## [1.8] - 2026-11-18
 

@@ -46,7 +46,7 @@ struct InboxView: View {
     var body: some View {
         let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
         let rooms = searching ? Inbox.search(model.rooms.values, query: query, scope: scope, logins: model.loginIDs)
-            : Inbox.rooms(model.rooms.values, scope: scope, folder: .chats, logins: model.loginIDs)
+            : Inbox.rooms(model.rooms.values, scope: scope, folder: .chats, logins: model.loginIDs, drafts: model.draftTimes)
         let banner = Inbox.banner(syncFailures: model.syncFailures, accounts: model.accounts)
             .flatMap { $0 == model.hiddenBanner || (unreachable && $0 == .offline) ? nil : $0 }  // "Later" hides it until the next launch
         let newRequests = Inbox.newRequests(model.rooms.values, scope: scope, logins: model.loginIDs, seen: model.requestsSeen)
@@ -408,7 +408,7 @@ struct ChatRow: View {
         let unread = room.isUnread
         let typing = room.typing.contains { $0 != me }
         let preview = Inbox.preview(of: room, me: me, profiles: room.bridge?.isDM == false ? model.profiles : [:])  // DM rows never re-render for profiles
-        let draft = model.composers[room.id]?.preview.map { "Draft: \($0)" }
+        let draft = model.composers[room.id]?.preview
         let time = room.lastMessage == nil ? "" : Inbox.timeLabel(room.lastActivity)
         // At accessibility sizes the time moves under the name (DESIGN §8.2).
         let header = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
@@ -428,7 +428,7 @@ struct ChatRow: View {
                     if typing {
                         Text("typing…").italic()
                     } else if let draft {
-                        Text(draft)
+                        Text("\(Text("Draft:").foregroundStyle(Color.statusError)) \(draft)")
                     } else if let preview {
                         if let symbol = preview.symbol { Text("\(Image(systemName: symbol)) \(preview.text)") } else { Text(preview.text) }
                     }
@@ -443,7 +443,7 @@ struct ChatRow: View {
             if unread { Circle().fill(.primary).frame(width: 10, height: 10).offset(x: -17).accessibilityHidden(true) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText(identity: identity, typing: typing, preview: draft ?? preview?.text, time: time))
+        .accessibilityLabel(accessibilityText(identity: identity, typing: typing, preview: draft.map { "Draft: \($0)" } ?? preview?.text, time: time))
         .accessibilityIdentifier("inbox.row")
     }
 
@@ -540,7 +540,7 @@ struct FolderView: View {
     @State private var unarchived = 0
 
     var body: some View {
-        let rooms = Inbox.rooms(model.rooms.values, scope: scope, folder: folder, logins: model.loginIDs)
+        let rooms = Inbox.rooms(model.rooms.values, scope: scope, folder: folder, logins: model.loginIDs, drafts: model.draftTimes)
         let multi = model.accounts.count > 1
         List {
             if folder == .requests && !explainerDismissed && !rooms.isEmpty { explainer }

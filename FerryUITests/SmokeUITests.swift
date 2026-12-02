@@ -227,7 +227,7 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["composer.attachment"].waitForExistence(timeout: 3))  // one left: the single bar
     }
 
-    /// Text typed and a photo pasted, then back to the inbox: the row says "Draft: …", and the chat opens with both
+    /// Text typed and a photo pasted, then back to the inbox: the row says "Draft: …" at the top, and the chat opens with both
     /// still in the composer (issue #29). Demo data: nothing is sent and nothing reaches Instagram.
     @MainActor
     func testLeavingAChatKeepsItsDraft() throws {
@@ -252,6 +252,7 @@ final class SmokeUITests: XCTestCase {
         if !row.waitForExistence(timeout: 2) { back.tap() }
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue(row.label.contains("Draft: See you at six"), row.label)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "inbox.row").firstMatch.label.hasPrefix("Jonas Berg,"))  // a draft lifts its chat
 
         row.tap()
         XCTAssertTrue(field.waitForExistence(timeout: 10))
