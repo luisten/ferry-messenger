@@ -223,7 +223,7 @@ type MessagesPage struct {
 // changed, by user ID (nil: no story any more).
 type Envelope struct {
 	Kind     string             `json:"kind"`
-	Room     string             `json:"room"`
+	Room     string             `json:"room,omitempty"` // none for `Stories`
 	Update   *JoinedRoom        `json:"update,omitempty"`
 	Profiles map[string]Profile `json:"profiles,omitempty"`
 	Related  []Event            `json:"related,omitempty"`

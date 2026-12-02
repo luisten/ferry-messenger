@@ -2,7 +2,6 @@
  "close_friends": [
   {
    "kind": "Stories",
-   "room": "",
    "stories": {
     "@ig_17841400000000302": {
      "seen": false,
@@ -15,7 +14,6 @@
  "close_friends_then_new": [
   {
    "kind": "Stories",
-   "room": "",
    "stories": {
     "@ig_17841400000000302": {
      "seen": false,
@@ -28,7 +26,6 @@
  "new": [
   {
    "kind": "Stories",
-   "room": "",
    "stories": {
     "@ig_17841400000000302": {
      "seen": false,
@@ -40,7 +37,6 @@
  "partly_seen": [
   {
    "kind": "Stories",
-   "room": "",
    "stories": {
     "@ig_17841400000000302": {
      "seen": false,
@@ -52,7 +48,6 @@
  "seen": [
   {
    "kind": "Stories",
-   "room": "",
    "stories": {
     "@ig_17841400000000302": {
      "seen": true,
