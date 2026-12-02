@@ -99,7 +99,7 @@ struct ConnectionBanner: View {
     @ViewBuilder private var leading: some View {
         if case .account(let id) = banner, let login = model.accounts.first(where: { $0.id == id }) {
             AccountAvatar(identity: model.identities[id], avatarURL: login.profile?.avatar, initial: login.displayName,
-                          size: 32, showsMark: false)
+                          size: 32, showsMark: model.hasSeveralAccounts)
         }
     }
 

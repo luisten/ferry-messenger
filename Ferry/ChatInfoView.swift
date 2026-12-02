@@ -114,9 +114,10 @@ struct ChatInfoView: View {
     }
 }
 
-/// One member: avatar, name and @handle when their ghost profile has it. We're "You" with our account's avatar and
-/// mark (colour means account).
+/// One member: avatar, name and @handle when their ghost profile has it. We're "You" with our account's avatar, and
+/// its mark with two or more accounts.
 private struct MemberRow: View {
+    @Environment(AppModel.self) private var model
     let member: Inbox.Member
     let identity: AccountIdentity?
     let login: BridgeAPI.Login?
@@ -125,7 +126,8 @@ private struct MemberRow: View {
         let handle = member.isMe ? login?.profile?.username : member.handle
         HStack(spacing: 12) {
             if member.isMe {
-                AccountAvatar(identity: identity, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "", size: 36)
+                AccountAvatar(identity: identity, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "", size: 36,
+                              showsMark: model.hasSeveralAccounts)
             } else {
                 MXCImage(mxc: member.avatarURL, size: 36, initial: member.name)
             }

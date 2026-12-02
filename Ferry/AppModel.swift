@@ -132,6 +132,9 @@ final class AppModel {
         }.map(\.element)
     }
 
+    /// Two or more accounts: only then do marks and account labels say whose something is (DESIGN §3.6 rule 6).
+    var hasSeveralAccounts: Bool { (loginIDs?.count ?? identities.count) > 1 }
+
     // MARK: Accounts and connections (PLAN-core P1)
 
     /// The app became active: listen to core, and connect every account that isn't.

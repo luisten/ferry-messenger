@@ -863,6 +863,7 @@ private struct ThreadHeader: View {
 // MARK: - Composer (DESIGN §6.9)
 
 private struct Composer: View {
+    @Environment(AppModel.self) private var model
     @Binding var draft: String
     var focused: FocusState<Bool>.Binding
     let identity: AccountIdentity?
@@ -989,7 +990,8 @@ private struct Composer: View {
     private var field: some View {
         HStack(alignment: .bottom, spacing: 9) {
             Button { showingLock = true } label: {
-                AccountAvatar(identity: identity, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "", size: 28)
+                AccountAvatar(identity: identity, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "", size: 28,
+                              showsMark: model.hasSeveralAccounts)
                     .padding(8).contentShape(.rect)  // 44 pt hit area (DESIGN §11)
             }
             .buttonStyle(.plain)

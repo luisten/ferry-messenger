@@ -38,7 +38,7 @@ struct InboxView: View {
     }
 
     /// One account means no scope bar and no marks (DESIGN §3.6 rule 6).
-    private var multiAccount: Bool { (model.loginIDs?.count ?? model.identities.count) > 1 }
+    private var multiAccount: Bool { model.hasSeveralAccounts }
 
     /// No first load yet and Instagram isn't answering: say so instead of showing placeholders forever.
     private var unreachable: Bool { !model.initialSyncDone && model.syncFailures >= 2 }
@@ -450,7 +450,7 @@ struct ChatRow: View {
     /// "Kivo Studio, via Tamo account, 2 unread, You sent a reel, 9:41" (DESIGN §3.7). The account is named whenever
     /// there's more than one, scoped or not: the mark that says it is hidden from VoiceOver.
     private func accessibilityText(identity: AccountIdentity?, typing: Bool, preview: String?, time: String) -> String {
-        let multiAccount = (model.loginIDs?.count ?? model.identities.count) > 1
+        let multiAccount = model.hasSeveralAccounts
         let count = max(room.notificationCount, room.highlightCount)
         return [room.name, multiAccount ? identity.map { "via \($0.name) account" } : nil, count > 0 ? "\(count) unread" : room.isMarkedUnread ? "marked unread" : nil,
                 typing ? "typing" : preview, time].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
@@ -661,9 +661,10 @@ private struct RequestRow: View {
 
 // MARK: - Toolbar account stack (DESIGN §3.5)
 
-/// Your accounts side by side in one glass capsule (`Inbox.AccountStack` decides what shows): 30 pt avatars 4 pt
-/// apart, 7 pt in from the capsule's ends, so it's 44, 78 or 112 pt wide. Its own glass: the toolbar item hides the
-/// shared one, which would add its own padding.
+/// Your accounts side by side in one glass capsule (`Inbox.AccountStack` decides what shows): 30 pt pictures 6 pt
+/// apart, 7 pt in from the capsule's ends, so it's 44, 80 or 116 pt wide. One badge per picture: the account's mark
+/// (two or more accounts), or the warning or spinner in its place while that lasts. Its own glass: the toolbar item
+/// hides the shared one, which would add its own padding.
 private struct AccountStackButton: View {
     @Environment(AppModel.self) private var model
     let action: () -> Void
@@ -676,17 +677,15 @@ private struct AccountStackButton: View {
             .init(id: $0.id, name: model.identities[$0.id]?.name ?? $0.displayName, health: $0.health)
         } + debugAccounts)
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: 6) {
                 if stack.shown.isEmpty {
                     Image(systemName: "person.crop.circle").font(.title3).frame(width: Self.avatar, height: Self.avatar)
                 }
                 ForEach(stack.shown, id: \.id) { account in
                     let login = logins.first { $0.id == account.id }
-                    // The frame includes the ring, which `AccountAvatar` draws outside its 24 pt photo.
                     AccountAvatar(identity: model.identities[account.id] ?? Self.debugIdentity(account.id), avatarURL: login?.profile?.avatar,
-                                  initial: account.name, size: 24, showsMark: false)
-                        .frame(width: Self.avatar, height: Self.avatar)
-                        .overlay(alignment: .bottomTrailing) { StatusBadge(status: account.status) }
+                                  initial: account.name, size: Self.avatar, showsMark: stack.showsMarks && account.status == nil)
+                        .overlay { StatusBadge(status: account.status) }
                 }
                 if !stack.hidden.isEmpty {
                     Text("+\(stack.hidden.count)")
@@ -696,7 +695,7 @@ private struct AccountStackButton: View {
                         .offset(x: stack.hiddenStatus == nil ? 0 : -2, y: stack.hiddenStatus == nil ? 0 : -2)  // clear of the badge
                         .frame(width: Self.avatar, height: Self.avatar)
                         .background(Color(.tertiarySystemFill), in: .circle)
-                        .overlay(alignment: .bottomTrailing) { StatusBadge(status: stack.hiddenStatus) }
+                        .overlay { StatusBadge(status: stack.hiddenStatus) }
                 }
             }
             .padding(.horizontal, 7)
@@ -729,8 +728,8 @@ private struct AccountStackButton: View {
     }
 }
 
-/// 14 pt, at the avatar's bottom-right inside its 30 pt frame, so it never reaches the next avatar: a warning when the
-/// account needs you, a spinner while it connects. A cut-out in the background colour, like the marks.
+/// 14 pt, where the picture's mark would be (it reaches 2 pt past the picture, 4 pt short of the next): a warning when
+/// the account needs you, a spinner while it connects. A cut-out in the background colour, like the marks.
 private struct StatusBadge: View {
     let status: Inbox.AccountStack.Status?
 
@@ -746,6 +745,7 @@ private struct StatusBadge: View {
             }
             .frame(width: 14, height: 14)
             .background(Color(.systemBackground), in: .circle)
+            .position(x: AccountStackButton.avatar * 0.84, y: AccountStackButton.avatar * 0.84)
         }
     }
 }

@@ -106,7 +106,8 @@ private struct AccountRow: View {
         HStack(spacing: 12) {
             Button(action: open) {
                 HStack(spacing: 14) {
-                    AccountAvatar(identity: identity, avatarURL: login.profile?.avatar, initial: login.displayName, size: 44)
+                    AccountAvatar(identity: identity, avatarURL: login.profile?.avatar, initial: login.displayName, size: 44,
+                                  showsMark: model.hasSeveralAccounts)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(identity?.name ?? login.displayName).font(.headline)
                         if let username = login.profile?.username {

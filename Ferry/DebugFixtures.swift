@@ -39,7 +39,8 @@ import Foundation
 ///   footer's "Opens until" line and, under 2 days, its renewal hint.
 /// - `FERRY_DEBUG_DEMO=1`: made-up accounts and chats only, for the README's screenshots (the repo is public) and the UI
 ///   tests (C8): the Keychain's accounts are left alone and nothing connects, so nothing reaches Instagram. Includes the
-///   requests and the group.
+///   requests and the group. `FERRY_DEBUG_DEMO=one` is the same with the first account only: with one account nothing
+///   carries a mark or an account label.
 nonisolated enum DebugFixtures {
     private static let env = ProcessInfo.processInfo.environment
     static let addsRequests = env["FERRY_DEBUG_REQUESTS"] == "1" || demo
@@ -47,7 +48,8 @@ nonisolated enum DebugFixtures {
     static let groupExtra = Int(env["FERRY_DEBUG_GROUP_EXTRA"] ?? "") ?? 0
     static let groupIncoming = Double(env["FERRY_DEBUG_GROUP_INCOMING"] ?? "") ?? 0
     static let groupOlder = Int(env["FERRY_DEBUG_GROUP_OLDER"] ?? "") ?? 0
-    static let demo = env["FERRY_DEBUG_DEMO"] == "1"
+    static let demo = env["FERRY_DEBUG_DEMO"] == "1" || demoOne
+    static let demoOne = env["FERRY_DEBUG_DEMO"] == "one"
     static let onboardingStep = env["FERRY_DEBUG_ONBOARDING"].flatMap { $0.isEmpty ? nil : $0 }
     static let forcedRequestRoom = env["FERRY_DEBUG_AS_REQUEST"].flatMap { $0.isEmpty ? nil : $0 }
     static let blocksSends = env["FERRY_DEBUG_BLOCK_SENDS"] == "1"
@@ -289,7 +291,7 @@ nonisolated enum DebugFixtures {
                                                                fullName: "Tamo Veska", isProfessionalAccount: false)),
         "17841400000000302": .init(cookies: [:], viewer: .init(fbid: "17841400000000302", username: "kivostudio",
                                                                fullName: "Kivo Studio", isProfessionalAccount: true)),
-    ]
+    ].filter { !demoOne || $0.key == "17841400000000301" }
 
     private static let demoChats: [(name: String, handle: String, fbid: String, login: Int, unread: Int,
                                     lines: [(fromMe: Bool, minutesAgo: Int64, text: String)])] = [
