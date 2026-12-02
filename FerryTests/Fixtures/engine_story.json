@@ -1,0 +1,26 @@
+{
+ "user": "@ig_17841400000000302",
+ "items": [
+  {
+   "id": "4000000000000000001",
+   "ts": 1796203242000,
+   "video": true,
+   "url": "https://scontent.example.invalid/v/t015.mp4",
+   "preview": "https://scontent.example.invalid/v/t006.jpg",
+   "w": 716,
+   "h": 1274,
+   "duration": 20.01,
+   "can_reply": true
+  },
+  {
+   "id": "4000000000000000004",
+   "ts": 1796203263000,
+   "url": "https://scontent.example.invalid/v/t016.jpg",
+   "w": 1179,
+   "h": 2096,
+   "can_reply": true
+  }
+ ],
+ "start": 0,
+ "reply_room": "!ig-17841400000000301-1700000000000301"
+}

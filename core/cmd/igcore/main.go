@@ -7,7 +7,8 @@
 //
 // Instagram's rules live here too (stage 2, core/chat/rules.go): after a login the engine loads the other folders by
 // itself, and opening a chat, "Seen", typing, replies in requests, reactions, edits, unsends and New Message's drafts
-// go through the rules, which decide whether Instagram is asked at all.
+// go through the rules, which decide whether Instagram is asked at all. So do stories (core/chat/stories.go): opening
+// one, "seen", likes and replies; their rings come as `{"kind": "Stories", "stories"}`, by account.
 //
 // IDs: `account` is the account's FBID (the bridge's login ID). Chats are named by their room ID
 // (`!ig-<account>-<thread>`, made by the engine; a room it didn't make is refused). `message` is Message.id.
@@ -45,6 +46,7 @@ import (
 	"go.mau.fi/mautrix-meta/pkg/instameow"
 	"go.mau.fi/mautrix-meta/pkg/instameow/slidetypes"
 	"go.mau.fi/mautrix-meta/pkg/messagix/cookies"
+	"go.mau.fi/mautrix-meta/pkg/messagix/graphql"
 	"go.mau.fi/mautrix-meta/pkg/messagix/httpclient"
 	"go.mau.fi/mautrix-meta/pkg/messagix/responses"
 	"go.mau.fi/mautrix-meta/pkg/messagix/types"
@@ -952,19 +954,20 @@ func IGResolveMedia(room, message *C.char) *C.char {
 		if err != nil {
 			return nil, err
 		}
-		var item *responses.Items
+		var best chat.Resolved
 		if strings.HasPrefix(u.Path, "/stories/") {
-			mediaID, reelID := path.Base(u.Path), u.Query().Get("reel_id")
-			resp, err := a.cli.FetchReel(a.ctx, []string{reelID}, mediaID)
+			// The web's story query, as the viewer reads one: the library's FetchReel (GET /api/v1/feed/reels_media)
+			// answered 500, six times with its retries (live 2026-12-02).
+			mediaID := path.Base(u.Path)
+			body, err := a.storyQuery(u.Query().Get("reel_id"), mediaID)
 			if err != nil {
 				return nil, err
 			}
-			for _, it := range resp.Reels[reelID].Items {
-				if it.Pk == mediaID {
-					item = &it.Items
-				}
+			if best, err = chat.StoryMedia(body, mediaID); err != nil {
+				return nil, errors.New("Instagram has no media for this share")
 			}
 		} else {
+			var item *responses.Items
 			code := ""
 			if m := shortcode.FindStringSubmatch(u.Path); len(m) > 1 {
 				code = m[1]
@@ -983,31 +986,202 @@ func IGResolveMedia(room, message *C.char) *C.char {
 					}
 				}
 			}
-		}
-		if item == nil {
-			return nil, errors.New("Instagram has no media for this share")
-		}
-		best := chat.Resolved{Width: float64(item.OriginalWidth), Height: float64(item.OriginalHeight), Duration: item.VideoDuration}
-		videoWidth := 0
-		for _, v := range item.VideoVersions {
-			if v.Width > videoWidth {
-				best.URL, best.Video, videoWidth = v.URL, true, v.Width
+			if item == nil {
+				return nil, errors.New("Instagram has no media for this share")
 			}
-		}
-		if best.URL == "" {
-			res := 0
-			for _, c := range item.ImageVersions2.Candidates {
-				if c.Width*c.Height > res {
-					best.URL, res = c.URL, c.Width*c.Height
+			best = chat.Resolved{Width: float64(item.OriginalWidth), Height: float64(item.OriginalHeight), Duration: item.VideoDuration}
+			videoWidth := 0
+			for _, v := range item.VideoVersions {
+				if v.Width > videoWidth {
+					best.URL, best.Video, videoWidth = v.URL, true, v.Width
 				}
 			}
-		}
-		if best.URL == "" {
-			return nil, errors.New("Instagram has no media for this share")
+			if best.URL == "" {
+				res := 0
+				for _, c := range item.ImageVersions2.Candidates {
+					if c.Width*c.Height > res {
+						best.URL, res = c.URL, c.Width*c.Height
+					}
+				}
+			}
+			if best.URL == "" {
+				return nil, errors.New("Instagram has no media for this share")
+			}
 		}
 		capture(a.id, "resolve-media", must(json.Marshal(best)))
-		n := a.do(func(c *chat.Chats) (out []chat.Envelope) { out, err = c.Resolved(r.room, C.GoString(message), best); return out })
+		n := a.do(func(c *chat.Chats) (out []chat.Envelope) {
+			out, err = c.Resolved(r.room, C.GoString(message), best)
+			return out
+		})
 		return map[string]int64{"seq": n}, err
+	})
+}
+
+// MARK: Stories (core/chat/stories.go; docs/spikes/2026-11-26-stories.md)
+
+// Instagram's web documents for stories, read from its public scripts on 2026-12-02 and proven live that day. The
+// library has none of them; its own table is the same kind of pin, and a stale one shows as that request failing.
+func init() {
+	for name, id := range map[string]string{
+		"PolarisStoriesV3ReelPageStandaloneQuery": "39989351314045574",
+		"PolarisAPIReelSeenMutation":              "36133297086317984",
+		"usePolarisStoryLikesLikeMutation":        "27194476610243621",
+		"usePolarisStoryLikesUnlikeMutation":      "28216363747963539",
+		"IGDirectStoryShareReplyMutation":         "29327482173525974",
+	} {
+		graphql.GraphQLDocs[name] = graphql.GraphQLDoc{DocID: id, FriendlyName: name}
+	}
+}
+
+// gql is one of those requests: Instagram's answer, an error inside it as an error. As for its own requests, the
+// library sends it again after a network failure, a 5xx or a 429, up to five times: the same payload, so a "seen" or a
+// like twice is what once is, and a reply keeps its offline threading ID. Leaving the app cancels it.
+func (a *account) gql(name, file string, vars any) ([]byte, error) {
+	_, body, err := a.cli.GetHTTP().MakeGraphQLRequest(a.ctx, name, vars)
+	if err != nil {
+		return nil, err
+	}
+	var r graphql.Response[json.RawMessage]
+	if err := json.Unmarshal(body, &r); err != nil {
+		return nil, err
+	}
+	if err := r.AsError(); err != nil {
+		return nil, err
+	}
+	capture(a.id, file, body) // a story's holds its media links: scrub before anything is committed
+	return body, nil
+}
+
+// storyQuery reads a person's story (`reel`: their Instagram user ID), opened on `item` when given. A read.
+func (a *account) storyQuery(reel, item string) ([]byte, error) {
+	vars := map[string]any{"reel_ids_arr": []string{reel}, "__relay_internal__pv__PolarisCommunityNoteStoriesLabelEnabledrelayprovider": false}
+	if item != "" {
+		vars["media_id"] = item
+	}
+	return a.gql("PolarisStoriesV3ReelPageStandaloneQuery", "story", vars)
+}
+
+// storySeen tells Instagram that we saw `item` of `user`'s story, when the rule says to (once per item, only past the
+// seen time): then they see this account in its viewers, and after the newest item the ring is grey. `seq`.
+func (a *account) storySeen(room, user, item string) (int64, error) {
+	a.chats.Lock()
+	m, err := a.chats.StorySeen(room, user, item)
+	a.chats.Unlock()
+	if err != nil || m == nil {
+		return currentSeq(), err
+	}
+	_, err = a.gql("PolarisAPIReelSeenMutation", "story-seen", map[string]any{
+		"reelId": m.Reel, "reelMediaId": m.Item, "reelMediaOwnerId": m.Reel, "reelMediaTakenAt": m.TakenAt, "viewSeenAt": time.Now().Unix(),
+	})
+	return a.do(func(c *chat.Chats) []chat.Envelope { return c.StoryMarked(*m, err == nil) }), err
+}
+
+// A story opened from a chat (`user`: whose, by their user ID in the room): one read, never in a request, and none at
+// all when the story has ended by our own clock. `{reel, seq}` (chat.Reel: the items, where to start, the chat a
+// reply goes to), or `{ended: true, seq}`; the ring as the story has it comes as an update.
+//
+//export IGStory
+func IGStory(room, user *C.char) *C.char {
+	return roomCall(room, func(a *account, r ids) (any, error) {
+		who := C.GoString(user)
+		a.chats.Lock()
+		reel, err := a.chats.StoryOpen(r.room, who, now())
+		a.chats.Unlock()
+		if errors.Is(err, chat.ErrNoStory) {
+			return map[string]any{"ended": true, "seq": currentSeq()}, nil
+		} else if err != nil {
+			return nil, err
+		}
+		body, err := a.storyQuery(reel, "")
+		if err != nil {
+			return nil, err
+		}
+		var out *chat.Reel
+		n := a.do(func(c *chat.Chats) (env []chat.Envelope) { out, env, err = c.StoryRead(r.room, who, body); return env })
+		if err != nil {
+			return nil, err
+		}
+		if out == nil {
+			return map[string]any{"ended": true, "seq": n}, nil
+		}
+		return map[string]any{"reel": out, "seq": n}, nil
+	})
+}
+
+// An item of the story just read has been on screen for about a second (the app's clock): "seen", when the rule says
+// to. `{seq}`.
+//
+//export IGStorySeen
+func IGStorySeen(room, user, item *C.char) *C.char {
+	return roomCall(room, func(a *account, r ids) (any, error) {
+		if err := blocked(r.room); err != nil {
+			return nil, err
+		}
+		n, err := a.storySeen(r.room, C.GoString(user), C.GoString(item))
+		return map[string]int64{"seq": n}, err
+	})
+}
+
+// Our like on an item of the story just read, or (`on` 0) taking it back: not a message, and never in a request. A
+// like counts as having seen the item, which Instagram doesn't do by itself (live), so "seen" follows it. `{seq}`.
+//
+//export IGStoryLike
+func IGStoryLike(room, user, item *C.char, on C.int) *C.char {
+	return roomCall(room, func(a *account, r ids) (any, error) {
+		who, id := C.GoString(user), C.GoString(item)
+		if err := allowed(a, r.room, func(c *chat.Chats) error { return c.StoryLike(r.room, who, id) }); err != nil {
+			return nil, err
+		}
+		name := "usePolarisStoryLikesLikeMutation"
+		if on == 0 {
+			name = "usePolarisStoryLikesUnlikeMutation"
+		}
+		if _, err := a.gql(name, "story-like", map[string]any{"input": map[string]string{"media_id": id}}); err != nil {
+			return nil, err
+		}
+		n := currentSeq()
+		if on != 0 {
+			n, _ = a.storySeen(r.room, who, id) // the like stands if this fails; the item's next showing tries again
+		}
+		return map[string]int64{"seq": n}, nil
+	})
+}
+
+// A reply to an item of the story just read: a message in our DM with them, from that chat's account (`otid`: the
+// local echo's, as IGSend). Never to a request, nor when replies are off. It counts as having seen the item.
+// `{id, room}`: Instagram's ID for the message, and the chat it went to.
+//
+//export IGStoryReply
+func IGStoryReply(room, user, item, text, otid *C.char) *C.char {
+	return roomCall(room, func(a *account, r ids) (any, error) {
+		if err := blocked(r.room); err != nil {
+			return nil, err
+		}
+		who, id := C.GoString(user), C.GoString(item)
+		a.chats.Lock()
+		dm, thread, reel, typingOff, err := a.chats.StoryReply(r.room, who, id)
+		a.chats.Unlock()
+		if err != nil {
+			return nil, err
+		}
+		if typingOff {
+			a.typing(thread, false)
+		}
+		body, err := a.gql("IGDirectStoryShareReplyMutation", "story-reply", map[string]any{
+			"data": map[string]any{
+				"is_shh_mode": false, "media_id": id, "reaction_emoji": nil, "reel_id": reel, "sampled": false,
+				"share_client_context": C.GoString(otid), "text": map[string]string{"sensitive_string_value": C.GoString(text)},
+			},
+			"send_data": map[string]any{
+				"forwarded_from_thread_id": nil, "is_forwarded_from_own_message": nil,
+				"offline_threading_id": C.GoString(otid), "recipient_users": nil, "thread_id": thread,
+			},
+		})
+		if err != nil {
+			return nil, err
+		}
+		_, _ = a.storySeen(r.room, who, id)
+		return map[string]string{"id": chat.StoryReplyID(body), "room": dm}, nil
 	})
 }
 

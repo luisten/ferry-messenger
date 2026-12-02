@@ -74,6 +74,11 @@ type IGUser struct {
 	Username   string `json:"username"`
 	FullName   string `json:"full_name"`
 	ProfilePic string `json:"profile_pic_url"`
+	// Their story, as this account may see it (stories.go): when its newest item went up, the newest for close
+	// friends, and the newest we've seen.
+	LatestReel  seconds `json:"latest_reel_media"`
+	BestiesReel seconds `json:"latest_besties_reel_media"`
+	ReelSeen    seconds `json:"reel_media_seen_timestamp"`
 }
 
 type Page[T any] struct {
@@ -214,7 +219,8 @@ type MessagesPage struct {
 
 // Envelope is one chat's change: `Room` (an update to apply, as `Room.apply` takes it, with the people and reply
 // targets that came with it), `RoomRemoved`, `Draft` (New Message's chat before its thread exists, rules.go) or
-// `RoomMoved` (a draft's thread arrived: `To`).
+// `RoomMoved` (a draft's thread arrived: `To`). `Stories` is the account's, not a chat's: people's rings that
+// changed, by user ID (nil: no story any more).
 type Envelope struct {
 	Kind     string             `json:"kind"`
 	Room     string             `json:"room"`
@@ -222,6 +228,7 @@ type Envelope struct {
 	Profiles map[string]Profile `json:"profiles,omitempty"`
 	Related  []Event            `json:"related,omitempty"`
 	To       string             `json:"to,omitempty"` // `RoomMoved`: the draft's chat now
+	Stories  map[string]*Story  `json:"stories,omitempty"`
 }
 
 // Profile is a person's name, picture and @handle (`UserProfile`): no `/profile` to ask any more.
