@@ -7,6 +7,18 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+### Added
+
+- Stories of the people you chat with. A ring around someone's picture means they have a story: solid for a new
+  one, thin and grey once you've seen it, with a small green star when it's for close friends. Tap the ringed picture
+  (in the inbox, at the top of a chat, in Chat Info, or "View Story" on a group member's card) to watch it, reply or
+  like it. As on Instagram, the person can see that you viewed their story; the app says so the first time. Rings
+  update when the inbox loads or a chat is opened.
+
+### Fixed
+
+- "Load video" on a story someone shared in a chat.
+
 ### Changed
 
 - Your own pictures no longer have a ring in the account's colour. With two or more accounts, the small badge says
