@@ -6,7 +6,7 @@ FERRY_BUNDLE_PREFIX = com.example
 DEVELOPMENT_TEAM =
 
 // A release candidate's label, shown after the version in Accounts ("Ferry Messenger 1.7-RC1"). MARKETING_VERSION
-// stays numbers only, as iOS requires. CI refuses it on main: empty it before merging.
+// stays numbers only, as iOS requires. Always empty here: scripts/update-iphone.sh --rc passes it, from the RC's tag.
 FERRY_PRERELEASE =
 
 // How the app was installed: the release workflow builds its .ipa with `ipa`, whose updates come through AltStore or

@@ -2,19 +2,22 @@
 # Installs the latest release of Ferry Messenger, built from source as Release, on your paired iPhone
 # (docs/DEVELOPMENT.md "Install on your iPhone"). Your checkout stays where it is: the release tag is built in a git
 # worktree under build/update-iphone/. Needs Xcode, Config/Local.xcconfig and the phone paired; fetches Go if needed.
-#   scripts/update-iphone.sh [--device <id>] [--no-install]
-# --device: one of `xcrun devicectl list devices` when several iPhones are paired. --no-install: stop after the build.
+#   scripts/update-iphone.sh [--rc] [--device <id>] [--no-install]
+# --rc: the newest tag, release candidates included (v1.9-rc.2, labelled "1.9-RC2" in Accounts; docs/DEVELOPMENT.md
+# "Releases"). --device: one of `xcrun devicectl list devices` when several iPhones are paired. --no-install: stop
+# after the build.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$root/build/update-iphone
 src=$work/src
 cache=$HOME/Library/Caches/ferry-messenger
-device='' install=1
+device='' install=1 rc=
 while [ $# -gt 0 ]; do
   case $1 in
     --device) device=${2:?--device needs an identifier}; shift 2 ;;
     --no-install) install=; shift ;;
-    *) echo "usage: scripts/update-iphone.sh [--device <id>] [--no-install]" >&2; exit 2 ;;
+    --rc) rc=1; shift ;;
+    *) echo "usage: scripts/update-iphone.sh [--rc] [--device <id>] [--no-install]" >&2; exit 2 ;;
   esac
 done
 die() { echo "update-iphone: $*" >&2; exit 1; }
@@ -50,10 +53,15 @@ if [ -n "$install" ]; then
     die "can't reach your iPhone: connect it by cable or join this Mac's Wi-Fi, unlock it, and run this again."
 fi
 
-# The newest release: a v* tag without "-".
+# The newest release: a v* tag without "-". With --rc, the newest tag of all, a release after its own candidates.
 git -C "$root" fetch -q --tags origin
-tag=$(git -C "$root" tag -l 'v*' --sort=-version:refname | grep -v -- - | head -1)
+if [ -n "$rc" ]; then
+  tag=$(git -C "$root" -c versionsort.suffix=-rc tag -l 'v*' --sort=-version:refname | head -1)
+else
+  tag=$(git -C "$root" tag -l 'v*' --sort=-version:refname | grep -v -- - | head -1)
+fi
 [ -n "$tag" ] || die "no release tag found."
+label=$(printf %s "$tag" | sed -n 's/^v.*-rc\.\([0-9]*\)$/RC\1/p')  # v1.9-rc.2 -> RC2; empty for a release
 echo "Building Ferry Messenger $tag"
 git -C "$root" worktree prune
 if [ -e "$src/.git" ]; then
@@ -101,13 +109,13 @@ done
 rm -f "$work/profile.plist"
 
 xcodebuild -project "$src/Ferry.xcodeproj" -scheme Ferry -configuration Release -destination generic/platform=iOS \
-  -allowProvisioningUpdates -derivedDataPath "$work/DerivedData" -quiet build
+  -allowProvisioningUpdates -derivedDataPath "$work/DerivedData" -quiet build FERRY_PRERELEASE="$label"
 app=$work/DerivedData/Build/Products/Release-iphoneos/Ferry.app
 [ -d "$app" ] || die "no Release build at $app."
 [ ! -e "$app/Ferry.debug.dylib" ] || die "the build has Ferry.debug.dylib: not an optimised Release build."
 ! grep -q FERRY_DEBUG_DEMO "$app/Ferry" || die "the build has DEBUG switches in it: not a Release build."
 
-version=$(plutil -extract CFBundleShortVersionString raw -o - "$app/Info.plist")
+version=$(plutil -extract CFBundleShortVersionString raw -o - "$app/Info.plist")${label:+-$label}
 security cms -D -i "$app/embedded.mobileprovision" -o "$work/profile.plist"
 expiry=$(date -r "$(epoch "$(plutil -extract ExpirationDate raw -o - "$work/profile.plist")")" '+%-d %b %Y, %H:%M')
 rm -f "$work/profile.plist"

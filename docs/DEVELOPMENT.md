@@ -169,7 +169,8 @@ This is how to build it and install it yourself.
    It builds the newest release, optimised (Release), in a worktree under `build/update-iphone/`, so your checkout
    stays as it is, and installs it on the phone. It fetches Go 1.27.3 into `~/Library/Caches/ferry-messenger/` (checked
    against its SHA-256) if your `PATH` doesn't have it. With several iPhones paired, pick one with `--device <id>`
-   (`xcrun devicectl list devices`); `--no-install` stops after the build. The phone can be on a cable or on the same
+   (`xcrun devicectl list devices`); `--no-install` stops after the build; `--rc` installs the newest release
+   candidate instead ([Releases](#releases)). The phone can be on a cable or on the same
    Wi-Fi as the Mac (once it's been paired), unlocked; the script checks it can reach it before it builds.
 4. With a free Apple account, the first time: trust the developer in Settings → General → VPN & Device Management.
 5. Log in to your Instagram accounts **on your home Wi-Fi** the first time.
@@ -244,9 +245,45 @@ xcrun simctl spawn $SIM launchctl stop com.apple.SpringBoard   # only if `simctl
 
 The App Store (on it since 1.8, 2026-11-24): [APP-STORE.md](APP-STORE.md), the process and every answer.
 
-**Release candidates** carry a label in `Config/Base.xcconfig` (`FERRY_PRERELEASE = RC1`), shown after the version in
-Accounts ("Ferry Messenger 1.7-RC1"); `MARKETING_VERSION` stays numbers only, as iOS requires. CI fails on main and
-the release workflow refuses a tag while it's set: empty it in the PR that goes to main.
+**`main` holds releases only.** Work goes to `rc`, is tried on your iPhone there, and reaches `main` as a release:
+
+```text
+feature branch ──PR──▶ rc ──CI tags v1.9-rc.N──▶ scripts/update-iphone.sh --rc ──▶ your iPhone
+                       │
+                       └──PR, merge commit──▶ main ──git tag -s v1.9──▶ GitHub release; then the App Store build
+hotfix/… from main ──PR──▶ main, tag v1.9.1, then merge main into rc
+```
+
+1. **Pull requests go to `rc`**, never `main`: CI refuses a pull request to `main` from any branch but `rc` or
+   `hotfix/*`. Dependabot's go to `rc` too.
+2. **The version goes up when a cycle starts:** the first pull request into `rc` after a release raises
+   `MARKETING_VERSION` (Xcode → target Ferry → General → Version, or `project.pbxproj`): `X.Y.Z` for fixes only, `X.Y`
+   with anything new. CI fails a pull request, or a push to `rc`, whose version isn't above the last release. It may go
+   up again mid-cycle (1.8.2 → 1.9), never down. What changes for users goes under Unreleased in
+   [CHANGELOG.md](../CHANGELOG.md), as always.
+3. **Each push to `rc` is a release candidate:** CI tags it `vX.Y-rc.N` (ci.yml's `rc-tag`: plain tags, never signed or
+   released). To put the newest on your iPhone, over what's there ([Install on your iPhone](#install-on-your-iphone)):
+
+   ```sh
+   scripts/update-iphone.sh --rc
+   ```
+
+   Accounts shows its label, "Ferry Messenger 1.9-RC2" (`FERRY_PRERELEASE`: the script passes it, `Config/Base.xcconfig`
+   keeps it empty, and the release workflow refuses it). `MARKETING_VERSION` stays numbers only, as iOS requires.
+4. **The release**, once a candidate has done its time on your phone: a pull request from `rc` to `main` that moves
+   Unreleased in CHANGELOG.md into `## [X.Y] - YYYY-MM-DD` (the day you tag) with its compare link at the bottom, and
+   names the issues it closes ("Closes #12, closes #15": an issue closes only when its fix reaches `main`). Merge it
+   with **Create a merge commit**, never a squash: a squash leaves `rc` apart from `main` (the next release's pull
+   request shows old commits again, or conflicts) and takes the commits the Android app pins `core/` at off `main`.
+   Then sign the tag, on `main`:
+
+   ```sh
+   git switch main && git pull && git tag -s v1.9 -m "Ferry Messenger v1.9" && git push origin v1.9
+   ```
+
+   and make the App Store build from it ([APP-STORE.md](APP-STORE.md) "Build and upload").
+5. **A fix that can't wait** for what's in `rc`: a `hotfix/…` branch from `main` with its own version (1.9.1), a pull
+   request to `main`, the tag as above; then merge `main` into `rc`, whose version must stay above it.
 
 A release is a **signed tag** `vX.Y`. When one is pushed, `.github/workflows/release.yml` checks its signature
 against the publisher's key, checks that the app's version (`MARKETING_VERSION`) matches, builds the core and an
@@ -279,15 +316,6 @@ Release build to check it (`python3 -m json.tool`).
    echo "ferry-release namespaces=\"git\" $(cut -d' ' -f1,2 ~/.ssh/ferry_release.pub)"
    ```
 
-**Each release:** set the version (Xcode → target Ferry → General → Version, or `MARKETING_VERSION` in
-`project.pbxproj`); in [CHANGELOG.md](../CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)),
-move what's under Unreleased into a new `## [X.Y] - YYYY-MM-DD` section dated the day you tag, and add its compare
-link at the bottom; commit, then:
-
-```sh
-git tag -s v1.0 -m "Ferry Messenger v1.0" && git push origin main v1.0
-```
-
 **Check a release yourself:** this repo's releases are signed with this key:
 
 ```text
@@ -301,8 +329,9 @@ git -c gpg.ssh.allowedSignersFile=/tmp/allowed_signers tag -v v1.0
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests to `main`, pushes to `main`, and by hand. It uses no secrets and
-never talks to Instagram: a check that `main` carries no release-candidate label (`FERRY_PRERELEASE`), shellcheck,
+`.github/workflows/ci.yml` runs on pull requests to `main` and `rc`, pushes to either, and by hand, and tags each push
+to `rc` ([Releases](#releases)). It uses no secrets and never talks to Instagram: the checks of Releases (a pull request
+to `main` comes from `rc` or `hotfix/*`; the version is above the last release), shellcheck,
 actionlint and the secret and home-path scans on Ubuntu, then on GitHub's `xcode-27` macOS runner `core/build.sh` (Go
 1.27.3, pinned and checksummed), the engine's tests (`go test ./...`) and the unit tests. Actions are pinned by
 commit SHA (Dependabot keeps them fresh); downloaded tools by version and SHA-256.
