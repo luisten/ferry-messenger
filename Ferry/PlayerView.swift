@@ -24,6 +24,7 @@ nonisolated func clockText(_ seconds: Double) -> String {
 /// take the dismiss drag.
 struct PlayerView: View {
     let item: MediaViewerItem
+    /// The chat's account, for its tag after "Shared by": nil with one account.
     let identity: AccountIdentity?
     @Environment(\.dismiss) private var dismiss
     @State private var playback = LoopingPlayback()

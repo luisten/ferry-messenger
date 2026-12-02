@@ -97,6 +97,9 @@ struct ThreadView: View {
     private func thread(_ room: Room) -> some View {
         let me = model.me
         let identity = room.bridge?.receiver.flatMap { model.identities[$0] }
+        // The account's label (a mark with a name) tells accounts apart: with one account there's none (DESIGN §3.6
+        // rule 6). The account's colour stays.
+        let label = model.hasSeveralAccounts ? identity : nil
         let login = room.bridge?.receiver.flatMap { id in model.accounts.first { $0.id == id } }
         let messages = Timeline.reduce(room, me: me)
         let lastOwn = messages.last { $0.isOwn && !$0.kind.isChatEvent }?.id
@@ -310,7 +313,7 @@ struct ThreadView: View {
         .safeAreaInset(edge: .bottom) {
             switch Inbox.threadBar(room, health: login?.health, replyingInstead: replyingInstead) {
             case .request:
-                RequestBar(room: room, identity: identity, handle: model.contactHandle(of: room), failure: Inbox.requestActionFailure(room),
+                RequestBar(room: room, identity: label, handle: model.contactHandle(of: room), failure: Inbox.requestActionFailure(room),
                            accept: { accepted += 1; model.accept(room) },
                            delete: { confirmingDelete = true },
                            replyInstead: { replyingInstead = true; composerFocused = true })
@@ -344,7 +347,7 @@ struct ThreadView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Button { path.append(.chatInfo(room.id)) } label: {
-                    ThreadHeader(room: room, identity: identity)
+                    ThreadHeader(room: room, identity: label)
                 }
                 .buttonStyle(.plain)
                 .glassEffect(.regular.interactive(), in: .capsule)
@@ -389,7 +392,7 @@ struct ThreadView: View {
             }
         }
         .fullScreenCover(item: $viewer) { item in
-            if item.isVideo { PlayerView(item: item, identity: identity) } else { PhotoViewer(item: item) }
+            if item.isVideo { PlayerView(item: item, identity: label) } else { PhotoViewer(item: item) }
         }
         .confirmationDialog("Delete request from \(room.name)?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
@@ -452,7 +455,7 @@ struct ThreadView: View {
                 RoomAvatar(room: room, size: 64).padding(.bottom, 6)
                 Text(room.name).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
                 if let subtitle = block.subtitle { Text(subtitle).font(.footnote).foregroundStyle(.inkSecondary) }
-                if let identity { AccountTag(identity: identity).padding(.top, 6) }
+                if let identity, model.hasSeveralAccounts { AccountTag(identity: identity).padding(.top, 6) }
                 if let line = block.messagingFrom { Text(line).font(.footnote).foregroundStyle(.inkSecondary).padding(.top, 4) }
             }
             .frame(maxWidth: .infinity)
@@ -827,7 +830,8 @@ struct ThreadView: View {
     }
 }
 
-// MARK: - Header (DESIGN T1: contact, then the AccountTag that says which account this chat belongs to)
+// MARK: - Header (DESIGN T1: contact, then the AccountTag that says which account this chat belongs to; `identity` is
+// nil with one account, and the name stands alone)
 
 /// One 44 pt glass capsule (the button around it adds the glass): on the soft scroll edge alone, the tag became
 /// unreadable over photos and our own coloured bubbles.

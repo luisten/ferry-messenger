@@ -196,7 +196,8 @@ nonisolated enum Inbox {
     }
 
     /// On screen the account's tag ends the title ("@lena.ortiz wants to message [S Studio]"), so the words stop at
-    /// "message"; VoiceOver reads one sentence with the account's name instead.
+    /// "message"; VoiceOver reads one sentence with the account's name instead. With one account (`account` nil) there's
+    /// no tag: "… wants to message you."
     static func requestTitle(requester: String, account: String?) -> RequestTitle {
         guard let account else { return RequestTitle(shown: "\(requester) wants to message you.", spoken: "\(requester) wants to message you.") }
         return RequestTitle(shown: "\(requester) wants to message", spoken: "\(requester) wants to message \(account).")
