@@ -5,6 +5,7 @@ import SwiftUI
 /// `Timeline.reduce(room)`; actions go through `AppModel` and come back through /sync.
 struct ThreadView: View {
     @Environment(AppModel.self) private var model
+    @Environment(StoryPresenter.self) private var presenter: StoryPresenter?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -138,7 +139,7 @@ struct ThreadView: View {
                         ForEach(rows) { row in
                             MessageRow(row: row, me: me, identity: identity, name: name, member: member, showsStatus: row.id == lastOwn,
                                        seenLine: row.id == seen?.id ? seenLine : nil, isGroup: isGroup,
-                                       highlighted: highlighted == row.id, actions: actions)
+                                       story: { model.storyRing(of: $0, in: room) }, highlighted: highlighted == row.id, actions: actions)
                                 .padding(.top, row.spacing)
                                 .background(highlighted == row.id ? Color.secondary.opacity(0.15) : .clear)
                                 .id(row.id)
@@ -346,12 +347,8 @@ struct ThreadView: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Button { path.append(.chatInfo(room.id)) } label: {
-                    ThreadHeader(room: room, identity: label)
-                }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .capsule)
-                .accessibilityHint("Shows chat info")
+                ThreadHeader(room: room, identity: label) { path.append(.chatInfo(room.id)) }
+                    .glassEffect(.regular.interactive(), in: .capsule)
             }
             .sharedBackgroundVisibility(.hidden)  // the header is its own capsule
             ToolbarItem(placement: .topBarTrailing) { menu(room) }
@@ -415,7 +412,8 @@ struct ThreadView: View {
             case .reactions(let id):
                 if let message = messages.first(where: { $0.id == id }) { ReactionList(message: message, me: me, member: member) }
             case .person(let user):
-                PersonCard(name: member(user).name, handle: profiles[user]?.handle, avatarURL: member(user).avatarURL)
+                PersonCard(name: member(user).name, handle: profiles[user]?.handle, avatarURL: member(user).avatarURL,
+                           target: Story.Target(room: room.id, user: user))
             }
         }
         .sheet(item: $sharing) { ShareSheet(files: $0.files).presentationDetents([.medium, .large]) }
@@ -432,6 +430,14 @@ struct ThreadView: View {
     private func menu(_ room: Room) -> some View {
         let folder = Inbox.folder(of: room)
         return Menu("More", systemImage: "ellipsis") {
+            // The second way in to a story, for Switch Control, keyboards, and anyone who'd rather not aim at the picture.
+            if let story = model.story(in: room) {
+                Button { presenter?.target = story.target } label: {
+                    Label("View Story", systemImage: "smallcircle.filled.circle")
+                    if let account = model.storyAccount(of: room) { Text("as \(account.name)") }
+                }
+                .accessibilityIdentifier("thread.viewStory")
+            }
             Button("Chat Info", systemImage: "info.circle") { path.append(.chatInfo(room.id)) }
             if let url = model.contactHandle(of: room).flatMap({ URL(string: "https://www.instagram.com/\($0)/") }) {
                 Link(destination: url) { Label("Open in Instagram", systemImage: "arrow.up.forward.app") }
@@ -452,17 +458,27 @@ struct ThreadView: View {
             let block = Inbox.startBlock(isGroup: room.bridge?.roomType == .group, members: Inbox.memberCount(of: room),
                                          handle: model.contactHandle(of: room), account: identity?.name, isEmpty: isEmpty)
             VStack(spacing: 4) {
-                RoomAvatar(room: room, size: 64).padding(.bottom, 6)
-                Text(room.name).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-                if let subtitle = block.subtitle { Text(subtitle).font(.footnote).foregroundStyle(.inkSecondary) }
-                if let identity, model.hasSeveralAccounts { AccountTag(identity: identity).padding(.top, 6) }
-                if let line = block.messagingFrom { Text(line).font(.footnote).foregroundStyle(.inkSecondary).padding(.top, 4) }
+                // The same person, bigger: with a story up, the picture has its ring and opens it too.
+                if let story = model.story(in: room) {
+                    StoryButton(target: story.target, ring: story.ring, name: room.name) {
+                        RoomAvatar(room: room, size: 64).storyRing(story.ring, size: 64)
+                    }
+                    .padding(.bottom, 6)
+                } else {
+                    RoomAvatar(room: room, size: 64).padding(.bottom, 6)
+                }
+                VStack(spacing: 4) {
+                    Text(room.name).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
+                    if let subtitle = block.subtitle { Text(subtitle).font(.footnote).foregroundStyle(.inkSecondary) }
+                    if let identity, model.hasSeveralAccounts { AccountTag(identity: identity).padding(.top, 6) }
+                    if let line = block.messagingFrom { Text(line).font(.footnote).foregroundStyle(.inkSecondary).padding(.top, 4) }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("thread.start")  // not on the block: it would replace the picture's own
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 22)
             .padding(.bottom, 20)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("thread.start")
         } else {
             // Re-runs whenever a page lands while it's still on screen, until the screen is full or history ends.
             ProgressView()
@@ -833,34 +849,52 @@ struct ThreadView: View {
 // MARK: - Header (DESIGN T1: contact, then the AccountTag that says which account this chat belongs to; `identity` is
 // nil with one account, and the name stands alone)
 
-/// One 44 pt glass capsule (the button around it adds the glass): on the soft scroll edge alone, the tag became
-/// unreadable over photos and our own coloured bubbles.
+/// One 44 pt glass capsule (the toolbar item adds the glass): on the soft scroll edge alone, the tag became
+/// unreadable over photos and our own coloured bubbles. It opens Chat Info. While the person has a story up, their
+/// picture has its ring and is a second target, a 44 pt circle on the capsule's rounded end, that opens the story
+/// (design v4 B).
 private struct ThreadHeader: View {
+    @Environment(AppModel.self) private var model
     let room: Room
     let identity: AccountIdentity?
+    let openInfo: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
-            RoomAvatar(room: room, size: 28)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(room.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                if let identity {
-                    // The account name is what this tag is for, so it never truncates: the handle stays in Chat Info
-                    // and the composer popover, and large text falls back to the mark and first word, then the mark.
-                    ViewThatFits(in: .horizontal) {
-                        AccountTag(identity: identity, compact: true)
-                        AccountTag(identity: identity, length: .firstWord, compact: true)
-                        AccountTag(identity: identity, length: .markOnly, compact: true)
-                    }
+        let story = model.story(in: room)
+        HStack(spacing: 0) {
+            if let story {
+                StoryButton(target: story.target, ring: story.ring, name: room.name) {
+                    // 8 pt from the edge (6 without a ring), so the ring sits 4.5 pt inside the glass all round.
+                    RoomAvatar(room: room, size: 28).storyRing(story.ring, size: 28).frame(width: 44, height: 44)
                 }
             }
+            Button(action: openInfo) {
+                HStack(spacing: 8) {
+                    if story == nil { RoomAvatar(room: room, size: 28) }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(room.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        if let identity {
+                            // The account name is what this tag is for, so it never truncates: the handle stays in Chat
+                            // Info and the composer popover, and large text falls back to the mark and first word, then
+                            // the mark.
+                            ViewThatFits(in: .horizontal) {
+                                AccountTag(identity: identity, compact: true)
+                                AccountTag(identity: identity, length: .firstWord, compact: true)
+                                AccountTag(identity: identity, length: .markOnly, compact: true)
+                            }
+                        }
+                    }
+                }
+                .padding(.leading, story == nil ? 6 : 0)
+                .padding(.trailing, 14)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Shows chat info")
+            .accessibilityIdentifier("thread.header")
         }
-        .padding(.leading, 6)
-        .padding(.trailing, 14)
-        .frame(minHeight: 44)
-        .contentShape(.capsule)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("thread.header")
     }
 }
 

@@ -296,7 +296,7 @@ final class LoopingPlayback {
     }
 }
 
-private struct PlayerLayer: UIViewRepresentable {
+struct PlayerLayer: UIViewRepresentable {
     let player: AVPlayer
 
     func makeUIView(context: Context) -> LayerView {

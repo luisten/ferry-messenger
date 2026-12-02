@@ -1,5 +1,5 @@
 #if DEBUG
-import Foundation
+import UIKit
 
 /// DEBUG-only stand-ins for states the live accounts can't produce safely: no request rooms exist (D11: no third
 /// account) and nothing may make Instagram end a session. Launch environment switches (`SIMCTL_CHILD_…`):
@@ -39,7 +39,10 @@ import Foundation
 ///   footer's "Opens until" line and, under 2 days, its renewal hint.
 /// - `FERRY_DEBUG_DEMO=1`: made-up accounts and chats only, for the README's screenshots (the repo is public) and the UI
 ///   tests (C8): the Keychain's accounts are left alone and nothing connects, so nothing reaches Instagram. Includes the
-///   requests and the group. `FERRY_DEBUG_DEMO=one` is the same with the first account only: with one account nothing
+///   requests and the group, and made-up stories on some of its people (new, seen, for close friends), which open on
+///   three drawn photos: `FERRY_DEBUG_STORY=ended|offline|failed|noreplies` opens them that way instead, and
+///   `FERRY_DEBUG_STORY_VIDEO=<host path to an .mp4>` makes the second item that video, `FERRY_DEBUG_STORY_SECONDS=<n>`
+///   keeps a photo up for n seconds instead of 5. `FERRY_DEBUG_DEMO=one` is the same with the first account only: with one account nothing
 ///   carries a mark or an account label.
 nonisolated enum DebugFixtures {
     private static let env = ProcessInfo.processInfo.environment
@@ -345,6 +348,81 @@ nonisolated enum DebugFixtures {
             room.prepend(MessagesPage(chunk: []), from: "debug-start")  // the start of the chat, no back-pagination
             return room
         }
+    }
+
+    // MARK: Stories (design v4; made-up, with the demo)
+
+    /// Who has a story up in the demo, by account then user: Noor's is new, Jonas's new for close friends, Elena's
+    /// seen; in the group, Maya's is new and Theo's seen. Nothing about them comes from Instagram or goes to it.
+    static func demoStories(logins: [String], now: Date = .now) -> [String: [String: Story.State]] {
+        guard !logins.isEmpty else { return [:] }
+        let until = Int64(now.timeIntervalSince1970 * 1000) + 20 * 3_600_000
+        var out: [String: [String: Story.State]] = [:]
+        for (handle, state) in ["noor.haddad": Story.State(seen: false, until: until), "elena.rossi": .init(seen: true, until: until),
+                                "jonas.berg": .init(seen: false, until: until, closeFriendsUntil: until)] {
+            guard let chat = demoChats.first(where: { $0.handle == handle }) else { continue }
+            out[logins[chat.login % logins.count], default: [:]]["@instagram_\(chat.fbid):igm.home.arpa"] = state
+        }
+        if let receiver = logins.sorted().first {
+            out[receiver, default: [:]][maya] = .init(seen: false, until: until)
+            out[receiver, default: [:]][theo] = .init(seen: true, until: until)
+        }
+        return out
+    }
+
+    /// `FERRY_DEBUG_STORY=ended|offline|failed|noreplies`: what opening a made-up story comes to, instead of its three
+    /// photos. `FERRY_DEBUG_STORY_VIDEO=<host path to an .mp4>` makes the second item that video.
+    private static let storyOutcome = env["FERRY_DEBUG_STORY"] ?? ""
+    private static let storyVideo = env["FERRY_DEBUG_STORY_VIDEO"].flatMap { $0.isEmpty ? nil : URL(filePath: $0) }
+    /// `FERRY_DEBUG_STORY_SECONDS=<n>`: how long a story's photo stays, instead of 5 s (the UI tests' taps don't race it).
+    static let storyPhotoSeconds = Double(env["FERRY_DEBUG_STORY_SECONDS"] ?? "")
+    private static func storyURL(_ name: String) -> String { "mxc://debug/story-\(name)" }
+
+    /// A made-up story: three photos (the last for close friends when the ring says so), opened where its ring says.
+    /// A reply goes to the DM it was opened from; a group member has none, as someone we've never messaged.
+    static func storyLoad(_ target: Story.Target, ring: Story.Ring?, now: Date = .now) -> Story.Load {
+        switch storyOutcome {
+        case "ended": return .ended
+        case "offline": return .offline
+        case "failed": return .failed
+        default: break
+        }
+        guard let ring else { return .ended }
+        let ms = Int64(now.timeIntervalSince1970 * 1000)
+        var items = [(1, 190), (2, 130), (3, 40)].map { n, minutesAgo in
+            Story.Item(id: "debug-story-\(n)", ts: ms - Int64(minutesAgo) * 60_000, url: storyURL("\(n)"), canReply: storyOutcome != "noreplies",
+                       closeFriends: ring == .closeFriends && n == 3, seen: ring == .seen || (ring == .closeFriends && n < 3))
+        }
+        if storyVideo != nil {
+            items[1].isVideo = true
+            (items[1].url, items[1].preview, items[1].duration) = (storyURL("video"), storyURL("2"), 6)
+        }
+        let isDM = target.room.hasPrefix("!debug-demo-")
+        return .reel(Story.Reel(user: target.user, items: items, start: items.firstIndex { !$0.seen } ?? 0, replyRoom: isDM ? target.room : nil))
+    }
+
+    /// The made-up story's photos, drawn here and filed as if downloaded, so the viewer asks the network for nothing.
+    @MainActor static func seedStoryMedia(_ media: MediaCache) {
+        let size = CGSize(width: 720, height: 1280)
+        let skies: [(top: UIColor, bottom: UIColor)] = [(UIColor(rgb: 0x2B2D5C), UIColor(rgb: 0xE9A26B)), (UIColor(rgb: 0x9FD3F0), UIColor(rgb: 0x12395A)),
+                                                        (UIColor(rgb: 0x243B2F), UIColor(rgb: 0xC9D98A))]
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        for (i, sky) in skies.enumerated() {
+            let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+                let space = CGColorSpaceCreateDeviceRGB()
+                if let gradient = CGGradient(colorsSpace: space, colors: [sky.top.cgColor, sky.bottom.cgColor] as CFArray, locations: nil) {
+                    context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+                }
+                let sun = [UIColor.white.withAlphaComponent(0.85).cgColor, UIColor.white.withAlphaComponent(0).cgColor] as CFArray
+                if let glow = CGGradient(colorsSpace: space, colors: sun, locations: nil) {
+                    let centre = CGPoint(x: size.width * (0.35 + 0.15 * CGFloat(i)), y: size.height * (0.6 - 0.2 * CGFloat(i)))
+                    context.cgContext.drawRadialGradient(glow, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: 260, options: [])
+                }
+            }
+            if let data = image.jpegData(compressionQuality: 0.8) { media.store(data, url: storyURL("\(i + 1)"), mimetype: "image/jpeg") }
+        }
+        if let storyVideo, let data = try? Data(contentsOf: storyVideo) { media.store(data, url: storyURL("video"), mimetype: "video/mp4") }
     }
 }
 #endif

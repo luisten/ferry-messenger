@@ -60,7 +60,7 @@ struct InboxView: View {
             if model.initialSyncDone {
                 ForEach(rooms) { room in
                     NavigationLink(value: InboxRoute.thread(room.id)) {
-                        ChatRow(room: room, showsMark: scope == .all && multiAccount)
+                        ChatRow(room: room, showsMark: scope == .all && multiAccount, showsStory: !searching)
                     }
                     .archiveActions(room) { archived += 1 }
                     .listRowInsets(EdgeInsets(top: 10, leading: 22, bottom: 10, trailing: 16))
@@ -395,12 +395,17 @@ private struct RequestsCard: View {
 
 // MARK: - Rows
 
-/// I1 chat row: unread dot, 52 pt avatar (with the account's mark in All scope), name, time, two-line preview.
+/// I1 chat row: unread dot, 52 pt avatar (with the account's mark in All scope), name, time, two-line preview. A
+/// person with a story up has its ring, and the ringed picture is a button of its own that opens the story (design
+/// v4 B): the rest of the row opens the chat, and the row's hold and swipes work on the picture too.
 struct ChatRow: View {
     @Environment(AppModel.self) private var model
+    @Environment(StoryPresenter.self) private var presenter: StoryPresenter?
     @Environment(\.dynamicTypeSize) private var typeSize
     let room: Room
     let showsMark: Bool
+    /// Not in search results: there you're looking for someone, not browsing.
+    var showsStory = true
 
     var body: some View {
         let me = model.me
@@ -410,14 +415,17 @@ struct ChatRow: View {
         let preview = Inbox.preview(of: room, me: me, profiles: room.bridge?.isDM == false ? model.profiles : [:])  // DM rows never re-render for profiles
         let draft = model.composers[room.id]?.preview
         let time = room.lastMessage == nil ? "" : Inbox.timeLabel(room.lastActivity)
+        let story = showsStory ? model.story(in: room) : nil
         // At accessibility sizes the time moves under the name (DESIGN §8.2).
         let header = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         HStack(alignment: .top, spacing: 12) {
-            RoomAvatar(room: room, size: 52)
+            let picture = RoomAvatar(room: room, size: 52)
+                .storyRing(story?.ring, size: 52)
                 .overlay {
                     if showsMark, let identity { AccountMark(identity: identity, size: 20, ring: 2).position(x: 52 * 0.84, y: 52 * 0.84) }
                 }
+            if let story { StoryButton(target: story.target, ring: story.ring, name: room.name) { picture } } else { picture }
             VStack(alignment: .leading, spacing: 1) {
                 header {
                     Text(room.name).font(.headline).lineLimit(1)
@@ -443,17 +451,25 @@ struct ChatRow: View {
             if unread { Circle().fill(.primary).frame(width: 10, height: 10).offset(x: -17).accessibilityHidden(true) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText(identity: identity, typing: typing, preview: draft.map { "Draft: \($0)" } ?? preview?.text, time: time))
+        .accessibilityLabel(accessibilityText(identity: identity, typing: typing, story: story?.ring,
+                                              preview: draft.map { "Draft: \($0)" } ?? preview?.text, time: time))
+        .accessibilityActions {
+            // The row stays one element for VoiceOver and Switch Control; the story is its first action.
+            if let story {
+                Button("View story" + (model.storyAccount(of: room).map { " as \($0.name)" } ?? "")) { presenter?.target = story.target }
+            }
+        }
         .accessibilityIdentifier("inbox.row")
     }
 
-    /// "Kivo Studio, via Tamo account, 2 unread, You sent a reel, 9:41" (DESIGN §3.7). The account is named whenever
-    /// there's more than one, scoped or not: the mark that says it is hidden from VoiceOver.
-    private func accessibilityText(identity: AccountIdentity?, typing: Bool, preview: String?, time: String) -> String {
+    /// "Kivo Studio, via Tamo account, 2 unread, new story, You sent a reel, 9:41" (DESIGN §3.7). The account is named
+    /// whenever there's more than one, scoped or not: the mark that says it is hidden from VoiceOver. A ring is always
+    /// said in words.
+    private func accessibilityText(identity: AccountIdentity?, typing: Bool, story: Story.Ring?, preview: String?, time: String) -> String {
         let multiAccount = model.hasSeveralAccounts
         let count = max(room.notificationCount, room.highlightCount)
         return [room.name, multiAccount ? identity.map { "via \($0.name) account" } : nil, count > 0 ? "\(count) unread" : room.isMarkedUnread ? "marked unread" : nil,
-                typing ? "typing" : preview, time].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
+                story?.spoken, typing ? "typing" : preview, time].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 

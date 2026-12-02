@@ -45,6 +45,9 @@ struct MessageRow: View {
     var seenLine: String?
     /// Reactions show who chose them.
     var isGroup = false
+    /// Groups: the ring on a sender's face while their story is up. The face still opens their card, never the story:
+    /// faces sit where people double-tap and hold messages.
+    var story: (String) -> Story.Ring? = { _ in nil }
     var highlighted = false
     let actions: MessageActions
 
@@ -109,11 +112,12 @@ struct MessageRow: View {
                     Group {
                         if sender.showsAvatar {
                             let who = member(message.sender)
+                            let ring = story(message.sender)
                             Button { actions.showPerson(message.sender) } label: {
-                                MXCImage(mxc: who.avatarURL, size: Self.avatarSize, initial: who.name)
+                                MXCImage(mxc: who.avatarURL, size: Self.avatarSize, initial: who.name).storyRing(ring, size: Self.avatarSize)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(who.name)
+                            .accessibilityLabel([who.name, ring?.spoken].compactMap(\.self).joined(separator: ", "))
                             .accessibilityHint("Shows who they are")
                         } else {
                             Color.clear

@@ -392,7 +392,9 @@ final class SmokeUITests: XCTestCase {
         let members = app.descendants(matching: .any).matching(identifier: "info.member")
         XCTAssertTrue(members.firstMatch.waitForExistence(timeout: 5))
         let names = members.allElementsBoundByIndex.map(\.label)
-        XCTAssertEqual(Array(names.dropLast()), ["Maya Chen, @maya.chen", "Sam Lee", "Theo Park, @theo.climbs"])  // Priya left
+        // Priya left. Maya and Theo have a (made-up) story up: the ring is said in words, and "You" never has one.
+        XCTAssertEqual(Array(names.dropLast()), ["Maya Chen, @maya.chen, new story", "Sam Lee", "Theo Park, @theo.climbs, story seen"])
+        XCTAssertFalse(names.last?.contains("story") == true, "\(names)")
         XCTAssertTrue(names.last?.hasPrefix("You, ") == true, "\(names)")
         XCTAssertEqual(app.staticTexts["info.membersHeader"].label.lowercased(), "4 members")
         attachScreenshot(app, "group-info")
@@ -597,6 +599,212 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
         app.buttons["connect.cancel"].tap()
         XCTAssertTrue(add.waitForExistence(timeout: 5))
+    }
+
+    // MARK: Stories (design v4). The demo's are made up: nothing is read from Instagram or sent to it.
+
+    /// With `TEST_RUNNER_FERRY_UITEST_TOUR=<folder>`, the story tests also write what they pass through there.
+    @MainActor
+    private func storyShot(_ name: String) throws {
+        guard let folder = ProcessInfo.processInfo.environment["FERRY_UITEST_TOUR"], !folder.isEmpty else { return }
+        let suffix = ProcessInfo.processInfo.environment["FERRY_UITEST_TOUR_SUFFIX"].map { "-\($0)" } ?? ""
+        Thread.sleep(forTimeInterval: 1.2)
+        try XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(folder)/v4-\(name)\(suffix).png"))
+    }
+
+    /// The picture of an inbox row: the row is one element, so its second target is found by where it is.
+    @MainActor
+    private func picture(of row: XCUIElement) -> XCUICoordinate {
+        row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 26, dy: 26))
+    }
+
+    /// Inbox: a ringed picture opens the story, the rest of the row the chat, and a hold on the picture still opens the
+    /// row's menu. The notice shows first and "Not Now" doesn't use it up. Then the viewer: a tap on the right goes on,
+    /// one on the left goes back, the heart turns, and after the last item has been up for a second the ring is grey.
+    @MainActor
+    func testAStoryOpensFromTheInbox() throws {
+        let app = launch(["FERRY_DEBUG_STORY_SECONDS": "60"])  // a photo's five seconds would race the taps
+        let any = { (id: String) in app.descendants(matching: .any)[id] }
+        let noor = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Noor Haddad,'")).firstMatch
+        XCTAssertTrue(noor.waitForExistence(timeout: 15))
+        XCTAssertTrue(noor.label.contains(", new story,"), noor.label)
+        let harbor = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Harbor Coffee,'")).firstMatch
+        XCTAssertFalse(harbor.label.contains("story"), harbor.label)
+        try storyShot("inbox")
+
+        picture(of: noor).press(forDuration: 1.0)  // a hold is the row's, picture included
+        XCTAssertTrue(app.buttons["row.archive"].waitForExistence(timeout: 3))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)).tap()
+        XCTAssertTrue(app.buttons["row.archive"].waitForNonExistence(timeout: 3))
+
+        picture(of: noor).tap()
+        XCTAssertTrue(any("story.notice").waitForExistence(timeout: 5))
+        XCTAssertFalse(any("story.like").exists)  // nothing is fetched behind the notice
+        try storyShot("notice")
+        app.buttons["story.notNow"].tap()
+        XCTAssertTrue(noor.waitForExistence(timeout: 5))
+        picture(of: noor).tap()
+        XCTAssertTrue(app.buttons["story.view"].waitForExistence(timeout: 5), "\"Not Now\" used the notice up")
+        app.buttons["story.view"].tap()
+
+        let item = any("story.item")
+        let labelled = { (prefix: String) in XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", prefix), object: item) }
+        XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, photo, 1 of 3")], timeout: 10), .completed, item.label)
+        XCTAssertTrue(any("story.reply").exists)
+        try storyShot("viewer")
+        let stage = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        stage.tap()
+        XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, photo, 2 of 3")], timeout: 3), .completed, item.label)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
+        XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, photo, 1 of 3")], timeout: 3), .completed, item.label)
+
+        let like = app.buttons["story.like"]
+        XCTAssertEqual(like.label, "Like")
+        like.tap()
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Liked'"), object: like)], timeout: 3), .completed)
+        try storyShot("liked")
+
+        stage.tap()
+        stage.tap()
+        XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, photo, 3 of 3")], timeout: 3), .completed, item.label)
+        Thread.sleep(forTimeInterval: 1.6)  // seen after about a second
+        app.buttons["story.close"].tap()
+        XCTAssertTrue(noor.waitForExistence(timeout: 5))
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS ', story seen,'"), object: noor)],
+                                        timeout: 5), .completed, noor.label)
+
+        noor.tap()  // the rest of the row is still the chat's
+        XCTAssertTrue(any("composer.field").waitForExistence(timeout: 5))
+    }
+
+    /// A chat: the picture in the name bubble opens the story and the name opens Chat Info; "View Story" is in the menu
+    /// too. A group: faces carry the ring and open the person's card, which has "View Story"; nobody's DM there, so
+    /// the viewer has no reply field and closes back to the card.
+    @MainActor
+    func testAStoryOpensFromAChatAndAGroup() throws {
+        var app = launch()
+        let any = { (app: XCUIApplication, id: String) in app.descendants(matching: .any)[id] }
+        try openReadChat(app, named: "Jonas Berg,")
+        let open = app.buttons.matching(identifier: "story.open").firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 5))
+        XCTAssertEqual(open.label, "Jonas Berg's story, new, for close friends")
+        try storyShot("chat")
+        any(app, "thread.header").firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Chat Info"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(identifier: "story.open").firstMatch.waitForExistence(timeout: 3))  // the big picture
+        try storyShot("info")
+        app.navigationBars["Chat Info"].buttons.firstMatch.tap()
+        app.buttons["thread.more"].tap()
+        XCTAssertTrue(app.buttons["thread.viewStory"].waitForExistence(timeout: 3))
+        try storyShot("menu")
+        app.buttons["thread.viewStory"].tap()
+        XCTAssertTrue(app.buttons["story.view"].waitForExistence(timeout: 5))
+        app.buttons["story.view"].tap()
+        let item = any(app, "story.item")
+        // Its first two are seen: it opens on the third, the one for close friends.
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH 'for close friends'", "Jonas Berg's story, photo, 3 of 3"), object: item)],
+                                        timeout: 10), .completed, item.label)
+        try storyShot("close-friends")
+
+        app = launch(["FERRY_DEBUG_STORY": "noreplies"])
+        let group = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Saturday Climbs'")).firstMatch
+        XCTAssertTrue(group.waitForExistence(timeout: 15))
+        XCTAssertFalse(group.label.contains("story"), "a group's own picture never has a ring")
+        group.tap()
+        let maya = app.buttons.matching(NSPredicate(format: "label == 'Maya Chen, new story'")).firstMatch
+        XCTAssertTrue(maya.waitForExistence(timeout: 10))
+        try storyShot("group")
+        maya.tap()
+        XCTAssertTrue(app.buttons["person.viewStory"].waitForExistence(timeout: 5))
+        try storyShot("card")
+        app.buttons["person.viewStory"].tap()
+        XCTAssertTrue(app.buttons["story.view"].waitForExistence(timeout: 5))
+        app.buttons["story.view"].tap()
+        XCTAssertTrue(any(app, "story.viewingAs").waitForExistence(timeout: 10))
+        XCTAssertFalse(any(app, "story.reply").exists)
+        XCTAssertTrue(app.buttons["story.like"].exists)
+        try storyShot("no-replies")
+        app.buttons["story.close"].tap()
+        XCTAssertTrue(app.buttons["person.viewStory"].waitForExistence(timeout: 5), "the viewer didn't close back to the card")
+    }
+
+    /// A reply: the field takes the text, the heart steps aside while typing, and Send shows our bubble. The made-up
+    /// chat can't send (the app and the engine both refuse a fixture room), so it ends as "Not sent. Tap to retry."
+    /// and leaves nothing behind in the chat.
+    @MainActor
+    func testAStoryReplyThatCantSend() throws {
+        let app = launch(["FERRY_DEBUG_STORY_SECONDS": "60", "FERRY_DEBUG_BLOCK_SENDS": "1"])
+        let noor = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Noor Haddad,'")).firstMatch
+        XCTAssertTrue(noor.waitForExistence(timeout: 15))
+        let preview = noor.label
+        picture(of: noor).tap()
+        XCTAssertTrue(app.buttons["story.view"].waitForExistence(timeout: 5))
+        app.buttons["story.view"].tap()
+        let field = app.textFields["story.reply"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertEqual(field.label, "Reply to Noor's story, sending as Tamo Veska")
+        field.tap()
+        field.typeText("that light")
+        XCTAssertTrue(app.buttons["story.send"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["story.send"].label, "Send reply as Tamo Veska")
+        XCTAssertFalse(app.buttons["story.like"].exists, "the heart stays while typing")
+        try storyShot("writing")
+        app.buttons["story.send"].tap()
+        let state = app.descendants(matching: .any)["story.replyState"]
+        XCTAssertTrue(state.waitForExistence(timeout: 5))
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Not sent. Tap to retry.'"), object: state)],
+                                        timeout: 5), .completed, state.label)
+        XCTAssertTrue(app.buttons["story.like"].waitForExistence(timeout: 3))
+        try storyShot("not-sent")
+        app.buttons["story.close"].tap()
+        XCTAssertTrue(noor.waitForExistence(timeout: 5))
+        XCTAssertEqual(noor.label.replacingOccurrences(of: ", new story", with: ""), preview.replacingOccurrences(of: ", new story", with: ""),
+                       "a reply that wasn't sent changed the chat")
+    }
+
+    /// A video item plays from a file (`TEST_RUNNER_FERRY_UITEST_STORY_VIDEO=<host path to a short .mp4>`), has the
+    /// sound button, and moves on to the next item when it ends.
+    @MainActor
+    func testAStoryVideoPlaysThenMovesOn() throws {
+        guard let video = ProcessInfo.processInfo.environment["FERRY_UITEST_STORY_VIDEO"], !video.isEmpty else {
+            throw XCTSkip("Needs a short video; set TEST_RUNNER_FERRY_UITEST_STORY_VIDEO to its path on this Mac.")
+        }
+        let app = launch(["FERRY_DEBUG_STORY_SECONDS": "60", "FERRY_DEBUG_STORY_VIDEO": video])
+        let noor = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Noor Haddad,'")).firstMatch
+        XCTAssertTrue(noor.waitForExistence(timeout: 15))
+        picture(of: noor).tap()
+        XCTAssertTrue(app.buttons["story.view"].waitForExistence(timeout: 5))
+        app.buttons["story.view"].tap()
+        let item = app.descendants(matching: .any)["story.item"]
+        XCTAssertTrue(item.waitForExistence(timeout: 10))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+        let labelled = { (prefix: String) in XCTNSPredicateExpectation(predicate: NSPredicate(format: "label BEGINSWITH %@", prefix), object: item) }
+        XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, video, 2 of 3")], timeout: 5), .completed, item.label)
+        XCTAssertTrue(app.buttons["Mute"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Couldn't play this one"].exists)
+        try storyShot("video")
+        XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, photo, 3 of 3")], timeout: 30), .completed, "the video didn't move on: \(item.label)")
+    }
+
+    /// When a story can't show, the viewer says so and asks Instagram nothing more by itself.
+    @MainActor
+    func testAStoryThatCantShow() throws {
+        for (outcome, title, retry) in [("ended", "This story has ended", false), ("offline", "You're offline", true),
+                                        ("failed", "Couldn't load Noor's story", true)] {
+            let app = launch(["FERRY_DEBUG_STORY": outcome])
+            let noor = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'inbox.row' AND label BEGINSWITH 'Noor Haddad,'")).firstMatch
+            XCTAssertTrue(noor.waitForExistence(timeout: 15))
+            picture(of: noor).tap()
+            XCTAssertTrue(app.buttons["story.view"].waitForExistence(timeout: 5))
+            app.buttons["story.view"].tap()
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), outcome)
+            XCTAssertEqual(app.buttons["Try Again"].exists, retry, outcome)
+            XCTAssertFalse(app.buttons["story.like"].exists, outcome)
+            try storyShot(outcome)
+            app.buttons.matching(NSPredicate(format: "label == 'Close' AND identifier != 'story.close'")).firstMatch.tap()
+            XCTAssertTrue(noor.waitForExistence(timeout: 5))
+        }
     }
 
     /// The made-up accounts and chats (`FERRY_DEBUG_DEMO`, requests and group included): nothing connects.

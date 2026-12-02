@@ -30,14 +30,25 @@ struct ChatInfoView: View {
         return Form {
             Section {
                 VStack(spacing: 6) {
-                    RoomAvatar(room: room, size: 88).padding(.bottom, 6)
-                        .environment(\.markRing, Color(.systemGroupedBackground))  // on the page, not on a row
-                    Text(room.name).font(.title2.bold()).multilineTextAlignment(.center)
-                    if let subtitle { Text(subtitle).foregroundStyle(.inkSecondary) }
+                    Group {
+                        if let story = model.story(in: room) {  // the big picture opens it too
+                            StoryButton(target: story.target, ring: story.ring, name: room.name) {
+                                RoomAvatar(room: room, size: 88).storyRing(story.ring, size: 88)
+                            }
+                        } else {
+                            RoomAvatar(room: room, size: 88)
+                        }
+                    }
+                    .padding(.bottom, 6)
+                    .environment(\.markRing, Color(.systemGroupedBackground))  // on the page, not on a row
+                    VStack(spacing: 6) {
+                        Text(room.name).font(.title2.bold()).multilineTextAlignment(.center)
+                        if let subtitle { Text(subtitle).foregroundStyle(.inkSecondary) }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
-                .accessibilityElement(children: .combine)
             }
             if let identity {
                 Section {
@@ -87,7 +98,9 @@ struct ChatInfoView: View {
         .navigationBarTitleDisplayMode(.inline)
         .environment(\.markRing, Color(.secondarySystemGroupedBackground))
         .sensoryFeedback(.impact(weight: .medium), trigger: archived)
-        .sheet(item: $person) { PersonCard(name: $0.name, handle: $0.handle, avatarURL: $0.avatarURL) }
+        .sheet(item: $person) {
+            PersonCard(name: $0.name, handle: $0.handle, avatarURL: $0.avatarURL, target: Story.Target(room: room.id, user: $0.id))
+        }
     }
 
     /// Read-only (DESIGN T3; no member actions yet): a tap shows who someone is. Everyone comes with the thread, so
@@ -98,9 +111,10 @@ struct ChatInfoView: View {
         Section {
             ForEach(members) { member in
                 if member.isMe {
-                    MemberRow(member: member, identity: identity, login: login)
+                    MemberRow(member: member, identity: identity, login: login, story: nil)
                 } else {
-                    Button { person = member } label: { MemberRow(member: member, identity: identity, login: login) }
+                    let ring = model.storyRing(of: member.id, in: room)
+                    Button { person = member } label: { MemberRow(member: member, identity: identity, login: login, story: ring) }
                         .foregroundStyle(Color.primary)  // not the tint
                         .accessibilityHint("Shows who they are")
                 }
@@ -114,13 +128,15 @@ struct ChatInfoView: View {
     }
 }
 
-/// One member: avatar, name and @handle when their ghost profile has it. We're "You" with our account's avatar, and
-/// its mark with two or more accounts.
+/// One member: avatar (with their story's ring: a tap still opens their card, which has "View Story"), name and
+/// @handle when their ghost profile has it. We're "You" with our account's avatar, and its mark with two or more
+/// accounts; never a ring.
 private struct MemberRow: View {
     @Environment(AppModel.self) private var model
     let member: Inbox.Member
     let identity: AccountIdentity?
     let login: BridgeAPI.Login?
+    let story: Story.Ring?
 
     var body: some View {
         let handle = member.isMe ? login?.profile?.username : member.handle
@@ -129,7 +145,7 @@ private struct MemberRow: View {
                 AccountAvatar(identity: identity, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "", size: 36,
                               showsMark: model.hasSeveralAccounts)
             } else {
-                MXCImage(mxc: member.avatarURL, size: 36, initial: member.name)
+                MXCImage(mxc: member.avatarURL, size: 36, initial: member.name).storyRing(story, size: 36)
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(member.name)
@@ -138,35 +154,81 @@ private struct MemberRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([member.isMe ? identity.map { "You, \($0.name) account" } ?? "You" : member.name,
-                             handle.map { "@\($0)" }].compactMap(\.self).joined(separator: ", "))
+                             handle.map { "@\($0)" }, story?.spoken].compactMap(\.self).joined(separator: ", "))
         .accessibilityIdentifier("info.member")
     }
 }
 
 /// Who someone is, bigger than a 28 pt face (a tap on their picture in a group, or on a member in Chat Info): their
-/// picture, name, @handle and Instagram profile. Only what the thread brought: nothing is asked of Instagram.
+/// picture, name, @handle and Instagram profile. Only what the thread brought: nothing is asked of Instagram. While
+/// their story is up (`target`: whose, in which chat), the picture has its ring and the card has "View Story", naming
+/// the account that will be seen: the one the chat belongs to (design v4).
 struct PersonCard: View {
+    @Environment(AppModel.self) private var model
     let name: String
     let handle: String?
     let avatarURL: String?
+    var target: Story.Target?
 
     var body: some View {
+        let room = target.flatMap { model.room($0.room) }
+        let ring = room.flatMap { model.storyRing(of: target?.user, in: $0) }
         VStack(spacing: 6) {
             // ponytail: the thread's picture is Instagram's small one (150 px), soft at this size; a bigger one costs a
             // profile request per tap.
-            MXCImage(mxc: avatarURL, size: 120, initial: name).padding(.bottom, 10)
+            let picture = MXCImage(mxc: avatarURL, size: 120, initial: name).storyRing(ring, size: 120)
+            Group {
+                if let target, let ring { StoryButton(target: target, ring: ring, name: name) { picture } } else { picture }
+            }
+            .padding(.bottom, 10)
             Text(name).font(.title2.bold()).multilineTextAlignment(.center)
             if let handle { Text("@\(handle)").foregroundStyle(.inkSecondary) }
+            if let target, ring != nil {
+                ViewStory(target: target, name: name, account: model.storyAccount(of: room),
+                          color: room?.bridge?.receiver.flatMap { model.identities[$0]?.color.fill })
+                    .padding(.top, 14)
+            }
             if let url = handle.flatMap({ URL(string: "https://www.instagram.com/\($0)/") }) {
                 Link(destination: url) { Label("Open in Instagram", systemImage: "arrow.up.forward.app") }
                     .buttonStyle(.glass)
-                    .padding(.top, 14)
+                    .padding(.top, ring == nil ? 14 : 4)
                     .accessibilityIdentifier("person.openInInstagram")
             }
         }
         .padding(24)
         .frame(maxWidth: .infinity)
         .presentationDetents([.medium])
+        .storyHost()  // the viewer opens over the card, and closes back to it
+        .accessibilityElement(children: .contain)  // or its identifier replaces the buttons' (CLAUDE.md)
         .accessibilityIdentifier("person.card")
+    }
+
+    /// "View Story", and under it the account that opens it (two or more accounts): one deliberate tap.
+    private struct ViewStory: View {
+        @Environment(StoryPresenter.self) private var presenter: StoryPresenter?
+        let target: Story.Target
+        let name: String
+        let account: AccountIdentity?
+        /// The account's colour: it's the account that will be seen (white reads on every account fill).
+        let color: Color?
+
+        var body: some View {
+            VStack(spacing: 8) {
+                Button { presenter?.target = target } label: { Text("View Story").frame(maxWidth: 280) }
+                    .buttonStyle(.glassProminent)
+                    .tint(color ?? Color(.systemGray))
+                    .accessibilityHint(Story.openHint(name: name, account: account?.name))
+                    .accessibilityIdentifier("person.viewStory")
+                if let account {
+                    HStack(spacing: 6) {
+                        Text("Opens as")
+                        AccountTag(identity: account)
+                        Text("\(Story.firstName(name)) will see that you viewed it.")
+                    }
+                    .font(.footnote).foregroundStyle(.inkSecondary).lineLimit(1).minimumScaleFactor(0.8)
+                    .accessibilityHidden(true)  // the button's hint says it
+                }
+            }
+        }
     }
 }

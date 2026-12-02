@@ -15,6 +15,7 @@ struct RootView: View {
                 OnboardingView { onboarding = false }
             } else {
                 NavigationStack(path: $path) { InboxView(path: $path) }
+                    .storyHost()  // one viewer for the inbox, a chat and Chat Info; a sheet has its own
             }
         }
         .onChange(of: model.needsOnboarding, initial: true) { _, needed in if needed { onboarding = true; path = [] } }

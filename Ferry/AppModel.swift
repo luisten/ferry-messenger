@@ -45,6 +45,8 @@ final class AppModel {
     private(set) var uploads: [String: Double] = [:]
     /// The people in our chats by user ID: names, pictures and @handles, straight from Instagram's thread data.
     private(set) var profiles: [String: UserProfile] = [:]
+    /// People's stories by account, then user ID: the engine's `Stories` updates, drawn as rings (`storyRing`).
+    private(set) var stories: [String: [String: Story.State]] = [:]
     /// N1 just opened this room: its thread focuses the composer once (DESIGN N1).
     var focusComposer: String?
     /// The app has been active since it last went to the background (Control Center or a system alert only makes it
@@ -217,6 +219,7 @@ final class AppModel {
             composers[roomID] = nil
         }
         rooms = rooms.filter { $0.value.bridge?.receiver != id }
+        stories[id] = nil
         identities[id] = nil
         AccountIdentity.save(identities)
         updateAccounts()
@@ -338,6 +341,10 @@ final class AppModel {
         if DebugFixtures.demo {
             identities = AccountIdentity.withDefaults([:], for: logins)  // equal below, so never saved
             for room in DebugFixtures.demoRooms(logins: logins.map(\.id), me: me) where rooms[room.id] == nil { rooms[room.id] = room }
+            if stories.isEmpty {
+                stories = DebugFixtures.demoStories(logins: logins.map(\.id))
+                DebugFixtures.seedStoryMedia(media)
+            }
             profiles.merge(DebugFixtures.demoProfiles) { current, _ in current }
         }
         if DebugFixtures.addsRequests {
@@ -415,6 +422,8 @@ final class AppModel {
             draft(update)
         case "RoomMoved":  // the draft's first message made its thread
             if let from = update.room, let to = update.to, drafts.removeValue(forKey: from) != nil { movedRooms[from] = to }
+        case "Stories":
+            for (user, story) in update.stories ?? [:] { stories[id, default: [:]][user] = story }
         default:
             break
         }
@@ -685,6 +694,87 @@ final class AppModel {
     private func nextOTID() -> String { IGCore.newOTID() }
 
     private static var nowMS: Int64 { Int64(Date.now.timeIntervalSince1970 * 1000) }
+
+    // MARK: Stories (design v4). The engine decides what Instagram is asked (core/chat/stories.go).
+
+    /// The ring on `user`'s picture in `room`: none for us, in a request, or once the story's 24 hours are over.
+    func storyRing(of user: String?, in room: Room, now: Date = .now) -> Story.Ring? {
+        guard let user, user != me, !Inbox.isRequest(room), let account = room.bridge?.receiver else { return nil }
+        return Story.ring(stories[account]?[user], now: now)
+    }
+
+    /// The account that opens a chat's stories, named only when there's another to tell it from.
+    func storyAccount(of room: Room?) -> AccountIdentity? {
+        hasSeveralAccounts ? room?.bridge?.receiver.flatMap { identities[$0] } : nil
+    }
+
+    /// A DM's story: the other person's, with its ring.
+    func story(in room: Room) -> (target: Story.Target, ring: Story.Ring)? {
+        guard let user = Inbox.contactUserID(room, me: me), let ring = storyRing(of: user, in: room) else { return nil }
+        return (Story.Target(room: room.id, user: user), ring)
+    }
+
+    /// Opens a story: one read on Instagram, or none when the story has ended by our clock. Never by itself: the
+    /// viewer calls it once per open and on "Try Again".
+    func loadStory(_ target: Story.Target) async -> Story.Load {
+        guard let room = room(target.room) else { return .failed }
+        #if DEBUG
+        if DebugFixtures.isFixtureRoom(room.id) {
+            try? await Task.sleep(for: .milliseconds(300))
+            return DebugFixtures.storyLoad(target, ring: storyRing(of: target.user, in: room))
+        }
+        #endif
+        guard hasThread(room) else { return .ended }
+        do {
+            let (reel, seq) = try await IGCore.story(room.id, user: target.user)
+            await applied(through: seq)
+            return reel.map { .reel($0) } ?? .ended
+        } catch {
+            return (error as? IGCore.Failure)?.code == "TRANSIENT_DISCONNECT" ? .offline : .failed
+        }
+    }
+
+    /// An item has been on screen for about a second: they'll see this chat's account in its viewers. The engine sends
+    /// it once per item; after the newest one the ring turns grey.
+    func storySeen(_ item: Story.Item, of target: Story.Target, last: Bool) {
+        guard let room = room(target.room) else { return }
+        #if DEBUG
+        if DebugFixtures.isFixtureRoom(room.id), last, let account = room.bridge?.receiver {  // made-up: grey here, nothing sent
+            stories[account]?[target.user]?.seen = true
+        }
+        #endif
+        guard hasThread(room), (try? checkSend(room)) != nil else { return }
+        Task { try? await IGCore.storySeen(room.id, user: target.user, item: item.id) }
+    }
+
+    /// Our like on an item, or taking it back: not a message. False when Instagram didn't take it.
+    func setStoryLiked(_ liked: Bool, item: Story.Item, of target: Story.Target) async -> Bool {
+        guard let room = room(target.room) else { return false }
+        #if DEBUG
+        if DebugFixtures.isFixtureRoom(room.id) { return true }  // made-up: the heart turns, nothing is sent
+        #endif
+        guard hasThread(room), (try? checkSend(room)) != nil else { return false }
+        return (try? await IGCore.storyLike(room.id, user: target.user, item: item.id, on: liked)) != nil
+    }
+
+    /// A reply to an item: a message in our DM with them (`reel.replyRoom`), with a local echo there until Instagram's
+    /// own arrives (the story's card with these words under it). A failed one leaves no echo: the viewer offers the
+    /// retry, and "Tap to retry" in the chat would send plain text.
+    func replyToStory(_ text: String, item: Story.Item, reel: Story.Reel, of target: Story.Target) async -> Bool {
+        guard let from = room(target.room), let dm = reel.replyRoom.flatMap({ room($0) }) else { return false }
+        let pending = PendingMessage(txnID: nextOTID(), content: ["msgtype": "m.text", "body": .string(text)], ts: Self.nowMS, state: .sending)
+        dm.addPending(pending)
+        do {
+            try checkSend(from)
+            try checkSend(dm)
+            let id = try await IGCore.storyReply(from.id, user: target.user, item: item.id, text: text, otid: pending.txnID)
+            dm.updatePending(pending.txnID, .sent(id ?? pending.txnID))
+            return true
+        } catch {
+            dm.removePending(pending.txnID)
+            return false
+        }
+    }
 
     // MARK: New message (DESIGN N1)
 

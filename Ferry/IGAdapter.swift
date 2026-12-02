@@ -22,8 +22,9 @@ nonisolated enum IG {
     }
 
     /// What `IGNextEvent` hands over, in order: an account's event (`Connected`, `Disconnected`, `AuthError`, and a
-    /// retried connection's `Login` or `LoginFailed`) or a chat's change (`Room`: an update with the people and reply
-    /// targets that came with it; `RoomRemoved`; New Message's `Draft`; `RoomMoved` from a draft `to` its chat).
+    /// retried connection's `Login` or `LoginFailed`), a chat's change (`Room`: an update with the people and reply
+    /// targets that came with it; `RoomRemoved`; New Message's `Draft`; `RoomMoved` from a draft `to` its chat), or
+    /// people's story rings that changed (`Stories`, by user ID; nil: no story any more).
     struct Update: Decodable, Sendable {
         var account: String?
         var kind: String
@@ -37,6 +38,7 @@ nonisolated enum IG {
         var profiles: [String: UserProfile]?
         var related: [Event]?
         var to: String?
+        var stories: [String: Story.State?]?
         /// `Login`: Instagram's viewer, in its own snake_case (`IG.decode` reads it).
         var viewer: JSON?
     }
