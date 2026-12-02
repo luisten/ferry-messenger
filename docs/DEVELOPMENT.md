@@ -281,15 +281,16 @@ hotfix/… from main ──PR──▶ main, tag v1.9.1, then merge main into rc
    git switch main && git pull && git tag -s v1.9 -m "Ferry Messenger v1.9" && git push origin v1.9
    ```
 
-   and make the App Store build from it ([APP-STORE.md](APP-STORE.md) "Build and upload").
+   The release workflow publishes the GitHub release, then uploads the App Store build ([APP-STORE.md](APP-STORE.md)
+   "Build and upload"): in App Store Connect, add the version, pick that build and submit it for review.
 5. **A fix that can't wait** for what's in `rc`: a `hotfix/…` branch from `main` with its own version (1.9.1), a pull
    request to `main`, the tag as above; then merge `main` into `rc`, whose version must stay above it.
 
 A release is a **signed tag** `vX.Y`. When one is pushed, `.github/workflows/release.yml` checks its signature
 against the publisher's key, checks that the app's version (`MARKETING_VERSION`) matches, builds the core and an
 unsigned `.ipa`, and publishes a GitHub release with the `.ipa`, its SHA-256 and `source.json`, the AltStore and
-SideStore source ([Update to a new version](#update-to-a-new-version)). An unsigned tag, or one signed by another key,
-publishes nothing. AltStore and SideStore sign the `.ipa` with the installer's own Apple account. The `.ipa` is
+SideStore source ([Update to a new version](#update-to-a-new-version)); its `app-store` job then uploads the App Store
+build ([APP-STORE.md](APP-STORE.md) "Build and upload"). An unsigned tag, or one signed by another key, publishes nothing. AltStore and SideStore sign the `.ipa` with the installer's own Apple account. The `.ipa` is
 `com.luisten.ferry-messenger` (`FERRY_BUNDLE_PREFIX`, so the source can name it) and stamped `FERRY_DISTRIBUTION=ipa`,
 so the app leaves updates to AltStore or SideStore. `scripts/make-source.sh <Ferry.app> <ipa> <tag>` makes the source
 from the built app (version, build, minimum iOS, usage descriptions) and the `.ipa` (size, SHA-256); run it on a

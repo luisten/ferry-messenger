@@ -1,7 +1,8 @@
-# Release: a signed tag vX.Y becomes a GitHub release with an unsigned .ipa and its AltStore/SideStore source
-# (docs/DEVELOPMENT.md, "Releases").
+# Release: a signed tag vX.Y becomes a GitHub release with an unsigned .ipa and its AltStore/SideStore source, then
+# an App Store build uploaded to App Store Connect (docs/DEVELOPMENT.md, "Releases"; docs/APP-STORE.md, "Build and upload").
 # Nothing is published unless the tag is annotated, signed by a key in the RELEASE_SIGNERS repository variable (a
 # variable, so a push can't change who's trusted) and matches the app's MARKETING_VERSION. Never talks to Instagram.
+# The App Store Connect API key lives in the app-store environment, which only v* tags can use.
 # Actions are pinned by commit SHA; Go by version and SHA-256, as in ci.yml.
 name: Release
 
@@ -103,3 +104,55 @@ jobs:
           } >notes.md
           gh release create "$TAG" FerryMessenger.ipa FerryMessenger.ipa.sha256 source.json --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Ferry Messenger $TAG" --notes-file notes.md
+
+  # The App Store build, after the release job's checks. Built unsigned, then signed and uploaded with the App Store
+  # Connect API key: Apple signs with the team's cloud-managed distribution certificate, so this runner needs no
+  # certificate and no Apple ID (an Apple ID session can't be used outside Xcode's own window; APP-STORE.md). The
+  # build waits in App Store Connect; submitting it for review is the user's. Re-run this job alone if it fails.
+  app-store:
+    name: App Store upload
+    needs: release
+    runs-on: xcode-27
+    timeout-minutes: 40
+    environment: app-store
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build core/ (Go)
+        env:
+          GO_VERSION: go1.27.3
+          GO_SHA256: dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2 # darwin-arm64.tar.gz
+        run: |
+          mkdir -p "$RUNNER_TEMP/go-dl"
+          curl -fsSLo "$RUNNER_TEMP/go-dl/go.tar.gz" "https://go.dev/dl/$GO_VERSION.darwin-arm64.tar.gz"
+          printf '%s  %s\n' "$GO_SHA256" "$RUNNER_TEMP/go-dl/go.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/go-dl/go.tar.gz" -C "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP/go/bin:$PATH" core/build.sh
+
+      # An unsigned archive records no team, so the export options name it (vars.DEVELOPMENT_TEAM, kept out of git).
+      # The build number is a UTC timestamp: every upload needs a new one.
+      - name: Archive, sign and upload
+        env:
+          TEAM: ${{ vars.DEVELOPMENT_TEAM }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$TEAM" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] ||
+            { echo "::error::Set the app-store environment's DEVELOPMENT_TEAM variable and ASC_* secrets (docs/APP-STORE.md, Build and upload)."; exit 1; }
+          build=$(date -u +%Y%m%d%H%M)
+          xcodebuild archive -project Ferry.xcodeproj -scheme Ferry -configuration Release -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/Ferry.xcarchive" -derivedDataPath "$RUNNER_TEMP/DerivedData" CODE_SIGNING_ALLOWED=NO \
+            FERRY_BUNDLE_PREFIX=com.luisten DEVELOPMENT_TEAM="$TEAM" FERRY_DISTRIBUTION=appstore CURRENT_PROJECT_VERSION="$build"
+          (umask 077 && printf '%s\n' "$ASC_KEY_P8" >"$RUNNER_TEMP/AuthKey.p8")
+          cp scripts/ExportOptions-AppStore.plist "$RUNNER_TEMP/export.plist"
+          plutil -insert teamID -string "$TEAM" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Ferry.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          echo "Uploaded Ferry Messenger ${GITHUB_REF_NAME#v} ($build) to App Store Connect: pick it on the version page and submit it for review." >>"$GITHUB_STEP_SUMMARY"
