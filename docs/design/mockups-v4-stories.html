@@ -1,0 +1,1677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferry Design v4 · Stories</title>
+<style>
+/* Proposal sheet for stories of the people you chat with (2026-12-02). Same spec-sheet language as mockups.html,
+   mockups-v2.html and mockups-v3.html: page header, rows of iPhone frames (393 x 852 pt) with captions, then panels.
+   Color plan unchanged: monochrome chrome; the only chromatic color belongs to an account (Ocean = Alex "A",
+   Ember = Alex Studio "S", professional). New here: a ring around a picture means a story, never an account.
+   Everything is self-contained: no external resources. Frames marked .fl / .fd keep one appearance whatever the
+   page theme, so light and dark can sit side by side. */
+:root{
+  --page-bg:#E8EAEE; --page-surface:#F6F7F9; --page-ink:#121317; --page-muted:#5B5E66; --page-line:rgba(18,19,23,.10);
+  --bezel:#1C1C1F; --bezel-rim:#4B4B51; --shadow:rgba(20,22,30,.28);
+  --anno-line:rgba(18,19,23,.55); --anno-fill:rgba(18,19,23,.07); --anno-tag:#121317; --anno-tag-ink:#FFFFFF;
+  --ocean:#1F5FD6; --ember:#C2410C; --grape:#7A3FD1; --teal:#0F766E; --berry:#C2255C; --moss:#4D7C0F; --cocoa:#8A5A2B; --slate:#475B78;
+  --on-color:#FFFFFF;
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-round:ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+/* app colors, light */
+:root,.fl{
+  --bg:#FFFFFF; --bg-grouped:#F2F2F7; --cell:#FFFFFF; --label:#000000; --label-2:#6C6C72; --label-3:#AEAEB2;
+  --sep:rgba(60,60,67,.20); --fill:rgba(120,120,128,.12); --fill-2:rgba(120,120,128,.24);
+  --bubble-in:#E9E9EB;
+  --glass:rgba(255,255,255,.62); --glass-sheen:rgba(255,255,255,.60); --glass-rim:rgba(255,255,255,.95);
+  --glass-edge:rgba(0,0,0,.07); --glass-drop:rgba(0,0,0,.10);
+  --menu-bg:rgba(248,248,250,.94); --menu-dim:rgba(0,0,0,.06);
+  --ok:#1F7A35; --ok-g:#34C759; --warn:#B25000; --warn-g:#FF9500; --err:#D70015; --err-g:#FF3B30;
+  --ocean-ink:#1F5FD6; --ocean-wash:rgba(31,95,214,.12);
+  --ember-ink:#C2410C; --ember-wash:rgba(194,65,12,.12);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page-bg:#0D0E11; --page-surface:#16171B; --page-ink:#F1F2F4; --page-muted:#A3A6AD; --page-line:rgba(255,255,255,.10);
+    --bezel:#1A1A1D; --bezel-rim:#55555C; --shadow:rgba(0,0,0,.6);
+    --anno-line:rgba(241,242,244,.60); --anno-fill:rgba(241,242,244,.09); --anno-tag:#F1F2F4; --anno-tag-ink:#0D0E11;
+    --bg:#000000; --bg-grouped:#000000; --cell:#1C1C1E; --label:#FFFFFF; --label-2:#A1A1A8; --label-3:#5C5C61;
+    --sep:rgba(84,84,88,.62); --fill:rgba(120,120,128,.26); --fill-2:rgba(120,120,128,.40);
+    --bubble-in:#262629;
+    --glass:rgba(40,40,44,.58); --glass-sheen:rgba(255,255,255,.07); --glass-rim:rgba(255,255,255,.16);
+    --glass-edge:rgba(255,255,255,.06); --glass-drop:rgba(0,0,0,.45);
+    --menu-bg:rgba(44,44,48,.94); --menu-dim:rgba(0,0,0,.30);
+    --ok:#30D158; --ok-g:#30D158; --warn:#FF9F0A; --warn-g:#FF9F0A; --err:#FF453A; --err-g:#FF453A;
+    --ocean-ink:#7FAAF7; --ocean-wash:rgba(31,95,214,.24);
+    --ember-ink:#F59A6B; --ember-wash:rgba(194,65,12,.24);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page-bg:#0D0E11; --page-surface:#16171B; --page-ink:#F1F2F4; --page-muted:#A3A6AD; --page-line:rgba(255,255,255,.10);
+  --bezel:#1A1A1D; --bezel-rim:#55555C; --shadow:rgba(0,0,0,.6);
+  --anno-line:rgba(241,242,244,.60); --anno-fill:rgba(241,242,244,.09); --anno-tag:#F1F2F4; --anno-tag-ink:#0D0E11;
+}
+:root[data-theme="dark"],.fd{
+  --bg:#000000; --bg-grouped:#000000; --cell:#1C1C1E; --label:#FFFFFF; --label-2:#A1A1A8; --label-3:#5C5C61;
+  --sep:rgba(84,84,88,.62); --fill:rgba(120,120,128,.26); --fill-2:rgba(120,120,128,.40);
+  --bubble-in:#262629;
+  --glass:rgba(40,40,44,.58); --glass-sheen:rgba(255,255,255,.07); --glass-rim:rgba(255,255,255,.16);
+  --glass-edge:rgba(255,255,255,.06); --glass-drop:rgba(0,0,0,.45);
+  --menu-bg:rgba(44,44,48,.94); --menu-dim:rgba(0,0,0,.30);
+  --ok:#30D158; --ok-g:#30D158; --warn:#FF9F0A; --warn-g:#FF9F0A; --err:#FF453A; --err-g:#FF453A;
+  --ocean-ink:#7FAAF7; --ocean-wash:rgba(31,95,214,.24);
+  --ember-ink:#F59A6B; --ember-wash:rgba(194,65,12,.24);
+  color-scheme:dark;
+}
+
+/* ---------- page ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page-bg);color:var(--page-ink);font-family:var(--font);font-size:15px;line-height:1.45;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1480px;margin:0 auto;padding-inline:max(16px, env(safe-area-inset-left, 0px));padding-block:32px 72px}
+.head{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid var(--page-line)}
+.head h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:750;text-wrap:balance}
+.head .sub{margin:8px 0 0;color:var(--page-muted);max-width:72ch}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(120,120,128,.16);gap:2px}
+.seg button{all:unset;cursor:pointer;padding:6px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--page-muted)}
+.seg button[aria-pressed="true"]{background:var(--page-surface);color:var(--page-ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg button:focus-visible{outline:2px solid var(--page-ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:20px;align-items:center}
+.legend .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--page-muted);font-weight:600}
+.legend .note{font-size:13px;color:var(--page-muted)}
+.pr{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pr span{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--page-line);color:var(--page-ink)}
+.pr span.new{background:var(--page-ink);color:var(--page-bg);border-color:transparent}
+section{margin-top:56px}
+section > h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--page-muted);margin:0 0 6px;font-weight:700}
+section > .lead{margin:0 0 20px;max-width:84ch;color:var(--page-muted)}
+section > .lead b{color:var(--page-ink)}
+.opt{margin-top:30px;padding-top:24px;border-top:1px solid var(--page-line)}
+.opt h3{margin:0 0 4px;font-size:21px;letter-spacing:-.2px;line-height:1.2}
+.opt > p{margin:0 0 18px;color:var(--page-muted);max-width:84ch}
+.opt > p b{color:var(--page-ink)}
+.verdict{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--page-line);color:var(--page-muted);vertical-align:3px;margin-left:8px;white-space:nowrap}
+.verdict.yes{background:var(--page-ink);color:var(--page-bg);border-color:transparent}
+.verdict.no{text-decoration:line-through}
+.frames{display:flex;flex-wrap:wrap;gap:36px 28px;align-items:flex-start}
+figure{margin:0;width:calc(415px * var(--s,1));max-width:100%}
+figure.rec .dw{outline:3px solid var(--page-ink);outline-offset:7px;border-radius:calc(66px * var(--s,1))}
+figcaption{margin-top:14px;max-width:100%}
+figcaption .id{font:600 12px/1 var(--font);letter-spacing:.04em;color:var(--page-muted);margin-right:8px;font-variant-numeric:tabular-nums}
+figcaption b{font-size:15px}
+figcaption p{margin:5px 0 0;color:var(--page-muted);font-size:13px;line-height:1.4}
+.dw{position:relative;width:calc(415px * var(--s,1));height:calc(874px * var(--s,1));max-width:100%}
+.device{position:absolute;left:0;top:0;width:415px;height:874px;padding:11px;border-radius:66px;background:var(--bezel);
+  box-shadow:inset 0 0 0 1.5px var(--bezel-rim),0 30px 60px -24px var(--shadow);transform:scale(var(--s,1));transform-origin:0 0}
+
+/* ---------- iOS primitives (from mockups-v3.html) ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--label);isolation:isolate;
+  font-family:var(--font);font-size:17px;line-height:22px;letter-spacing:-.2px;text-align:left}
+.phone.grouped{background:var(--bg-grouped)}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;z-index:80;color:var(--label);pointer-events:none}
+.sb-t,.sb-i{width:134px;display:flex;justify-content:center;align-items:center;gap:6px;padding-top:4px}
+.sb-t{font-weight:600;font-size:17px;letter-spacing:-.3px}
+.sb-i svg{fill:currentColor}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:90}
+.home{position:absolute;bottom:8px;left:50%;width:139px;height:5px;margin-left:-69.5px;border-radius:3px;background:var(--label);z-index:90}
+.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.glass{background:linear-gradient(180deg,var(--glass-sheen),transparent 58%),var(--glass);
+  -webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);
+  box-shadow:inset 0 .5px 0 var(--glass-rim),inset 0 0 0 .5px var(--glass-edge),0 6px 18px var(--glass-drop),0 1px 2px var(--glass-drop)}
+.gb{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:var(--label);flex:none}
+.gcap{height:44px;border-radius:22px;display:flex;align-items:center;padding:0 4px;color:var(--label);flex:none}
+.tb{position:absolute;top:56px;left:16px;right:16px;height:44px;display:flex;justify-content:space-between;align-items:center;z-index:40}
+.ntitle{position:absolute;left:96px;right:96px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.ntitle b{font-size:17px;line-height:21px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.edge-top{position:absolute;left:0;right:0;top:0;height:var(--eh,160px);z-index:30;pointer-events:none;background:linear-gradient(var(--bg) 0%,var(--bg) 62%,transparent 100%)}
+.edge-bot{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:30;pointer-events:none;background:linear-gradient(transparent,var(--bg) 78%)}
+.edge-hard{position:absolute;left:0;right:0;top:0;height:112px;z-index:30;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 94%,transparent) 0 92%,transparent)}
+.wash{position:absolute;left:0;right:0;top:0;height:150px;z-index:31;pointer-events:none;background:linear-gradient(var(--acc-wash),transparent)}
+.a-ocean{--acc:var(--ocean);--acc-ink:var(--ocean-ink);--acc-wash:var(--ocean-wash)}
+.a-ember{--acc:var(--ember);--acc-ink:var(--ember-ink);--acc-wash:var(--ember-wash)}
+.a-grape{--acc:var(--grape)}.a-teal{--acc:var(--teal)}
+
+/* avatars: CSS placeholders only, no photos */
+.av{position:relative;flex:none;width:var(--z,52px);height:var(--z,52px);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--z,52px) * .5);line-height:1}
+.av.pp::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 39%,rgba(255,255,255,.40) 0 15.5%,transparent 16.5%),radial-gradient(ellipse 31% 23% at 50% 89%,rgba(255,255,255,.34) 0 97%,transparent 100%)}
+.pp-maya{background:radial-gradient(circle at 28% 22%,#ffd9b8 0 18%,transparent 58%),radial-gradient(circle at 78% 84%,#6e3f30 0 22%,transparent 64%),linear-gradient(140deg,#e7a47c,#a3644d)}
+.pp-jonah{background:radial-gradient(circle at 25% 25%,#cfe3ee 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#2f4a5c 0 24%,transparent 66%),linear-gradient(140deg,#93b6ca,#4f6f83)}
+.pp-ana{background:radial-gradient(circle at 25% 25%,#ffd4df 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#7c3a55 0 24%,transparent 66%),linear-gradient(140deg,#e9a6b9,#9a5670)}
+.pp-priya{background:radial-gradient(circle at 25% 25%,#fbe7b2 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#7a5a22 0 24%,transparent 66%),linear-gradient(140deg,#e7c27a,#9b7636)}
+.pp-theo{background:radial-gradient(circle at 25% 25%,#e2ebc4 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#46592c 0 24%,transparent 66%),linear-gradient(140deg,#b5c58a,#61733f)}
+.pp-lena{background:radial-gradient(circle at 25% 25%,#ece3fb 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#4d3d78 0 24%,transparent 66%),linear-gradient(140deg,#c2b2e6,#6d5a9a)}
+.pp-sam{background:radial-gradient(circle at 25% 25%,#e7e7ea 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#45454d 0 24%,transparent 66%),linear-gradient(140deg,#b9b9c0,#6a6a73)}
+.pp-dev{background:radial-gradient(circle at 25% 25%,#d6f0ea 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#2c5b52 0 24%,transparent 66%),linear-gradient(140deg,#94c9bd,#4b8075)}
+.br-north{background:#3B2A20}
+.br-kestrel{background:linear-gradient(140deg,#e9f1e7,#c9dccb)}
+.own-a{background:radial-gradient(circle at 34% 30%,#d5e4f6 0 17%,transparent 50%),radial-gradient(ellipse 60% 40% at 50% 96%,#24364f 0 60%,transparent 64%),linear-gradient(150deg,#86a4ca,#46648c)}
+.own-s{background:radial-gradient(circle at 30% 28%,#ffd76a 0 17%,transparent 40%),radial-gradient(circle at 72% 70%,#7fc8ff 0 19%,transparent 44%),linear-gradient(140deg,#f7a1c4,#9b7bd8)}
+.own-b{background:radial-gradient(circle at 30% 30%,#efe6ff 0 15%,transparent 46%),linear-gradient(140deg,#c4afee,#5f43a0)}
+.own-m{background:radial-gradient(circle at 70% 30%,#e3fff7 0 14%,transparent 44%),linear-gradient(140deg,#9fd8ca,#2a7266)}
+/* today's account ring (to be removed): drawn outside the photo */
+.own{box-shadow:0 0 0 var(--gap,2px) var(--ring-bg,var(--bg)),0 0 0 calc(var(--gap,2px) + var(--rw,2px)) var(--acc)}
+.grp{position:relative;flex:none;width:52px;height:52px}
+.grp > .av{position:absolute;--z:36px}
+.grp > .av:first-child{left:0;top:0}
+.grp > .av:nth-child(2){right:0;bottom:0;box-shadow:0 0 0 2px var(--bg)}
+
+/* AccountMark, tag */
+.mk{position:absolute;border-radius:50%;background:var(--acc);color:var(--on-color);font-family:var(--font-round);font-weight:700;text-align:center;letter-spacing:0;z-index:2}
+.mi{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--on-color);font:700 10px/1 var(--font-round);letter-spacing:0}
+.mi.s16{width:16px;height:16px;font-size:9px}
+.mi.s14{width:14px;height:14px;font-size:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px 0 3px;border-radius:11px;background:var(--acc-wash);color:var(--acc-ink);font-size:13px;line-height:1;font-weight:600;letter-spacing:-.1px;white-space:nowrap;max-width:100%;overflow:hidden}
+.tag .h{font-weight:400}
+.tag .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tag.sm{height:18px;font-size:12px;padding:0 7px 0 2px;gap:4px;border-radius:9px}
+
+/* scope chips */
+.scope{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;padding:0 16px;overflow:hidden;z-index:35}
+.chip{height:34px;border-radius:17px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;background:var(--fill);color:var(--label);white-space:nowrap;flex:none}
+.chip.all{padding:0 14px}
+.chip .ct{font-size:13px;color:var(--label-2);font-variant-numeric:tabular-nums;font-weight:500}
+.chip.on-all{background:var(--label);color:var(--bg)}
+.chip.on-all .ct{color:var(--bg);opacity:.75}
+
+/* chat rows (76 pt pitch, as built) */
+.list{position:absolute;left:0;right:0}
+.row{position:relative;display:flex;gap:12px;padding:10px 16px 0 22px;height:76px;background:var(--bg)}
+.row .dot{position:absolute;left:5px;top:31px;width:10px;height:10px;border-radius:50%;background:var(--label)}
+.row .tx{flex:1;min-width:0;border-bottom:.5px solid var(--sep);padding-bottom:8px}
+.row .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.row .nm{font-size:17px;font-weight:600;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:15px;color:var(--label-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .pv{font-size:15px;line-height:20px;color:var(--label-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px}
+.row.un .pv,.row.un .tm{color:var(--label)}
+.row .pv .i{font-size:15px;margin-top:-2px}
+.row .typing{font-style:italic}
+
+/* bottom bar */
+.bb{position:absolute;left:16px;right:16px;bottom:30px;display:flex;gap:10px;z-index:40}
+.srch{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;gap:8px;padding:0 16px;color:var(--label-2);font-size:17px;white-space:nowrap;overflow:hidden}
+.srch .i{font-size:19px}
+.bb .gb{width:48px;height:48px}
+.bdg{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--label);color:var(--bg);
+  font:600 12px/20px var(--font);letter-spacing:0;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--bg)}
+
+/* menus (iOS 26 glass menu) */
+.dim{position:absolute;inset:0;z-index:55;background:var(--menu-dim)}
+.mpop{position:absolute;z-index:60;width:256px;border-radius:24px;padding:6px 0;background:var(--menu-bg);
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 14px 44px rgba(0,0,0,.24),inset 0 0 0 .5px var(--glass-edge)}
+.mpop .it{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:50px}
+.mpop .it > .i{font-size:21px;width:24px}
+.mpop .it div{flex:1;min-width:0}
+.mpop .it b{display:block;font-size:17px;font-weight:400;line-height:22px}
+.mpop .it small{display:block;font-size:13px;line-height:17px;color:var(--label-2)}
+.mpop .it + .it{border-top:.5px solid var(--sep)}
+.mpop .it.hot{background:var(--fill)}
+
+/* thread */
+.msgs{position:absolute;left:0;right:0;top:0;bottom:92px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 12px;gap:2px;z-index:2}
+.msgs.top{justify-content:flex-start;padding-top:108px}
+.b{position:relative;max-width:75%;padding:8px 12px;font-size:17px;line-height:22px;border-radius:20px;letter-spacing:-.3px}
+.b.in{align-self:flex-start;background:var(--bubble-in);color:var(--label)}
+.b.out{align-self:flex-end;background:var(--acc);color:var(--on-color)}
+.in.first{border-bottom-left-radius:6px}.in.last{border-top-left-radius:6px}
+.out.first{border-bottom-right-radius:6px}.out.last{border-top-right-radius:6px}
+.gap{height:var(--g,10px);flex:none}
+.day{align-self:center;font-size:12px;line-height:16px;color:var(--label-2);margin:4px 0 6px}
+.meta-r{align-self:flex-end;font-size:11px;line-height:13px;color:var(--label-2);margin:3px 6px 0}
+.comp{position:absolute;left:12px;right:12px;bottom:30px;display:flex;align-items:flex-end;gap:8px;z-index:40}
+.field{flex:1;min-height:44px;border-radius:22px;display:flex;align-items:center;gap:9px;padding:0 6px 0 8px;font-size:17px;min-width:0}
+.field .phd{flex:1;color:var(--label-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thcap{position:absolute;top:56px;left:50%;transform:translateX(-50%);height:44px;max-width:233px;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 14px 0 8px;z-index:42;color:var(--label)}
+.thcap.old{padding-left:6px}
+.thcap.stat{position:relative;top:auto;left:auto;transform:none;display:inline-flex}
+.thcap .tt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.thcap b{font-size:15px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.media{position:relative;flex:none;border-radius:18px;overflow:hidden}
+.ph-desert{background:radial-gradient(circle at 70% 20%,#fff3d6 0 8%,transparent 26%),linear-gradient(180deg,#f6cf98 0%,#eda662 34%,#c9773f 58%,#8d4b27 82%,#5c2f19 100%)}
+.ph-sea{background:radial-gradient(circle at 30% 24%,#f4fbff 0 7%,transparent 24%),linear-gradient(180deg,#b9def0 0%,#69aed3 40%,#2f6f9e 70%,#1b3f62 100%)}
+.ph-dusk{background:radial-gradient(circle at 50% 62%,#ffd59a 0 10%,transparent 30%),linear-gradient(180deg,#3a4a7a 0%,#c0628a 55%,#f0a46a 100%)}
+.gav{display:grid;place-items:center;border-radius:50%;background:var(--fill-2);color:var(--label-2);flex:none;width:var(--z);height:var(--z)}
+.gav .i{font-size:calc(var(--z) * .5)}
+.start{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:26px 0 20px}
+.start b{font-size:20px;line-height:25px;font-weight:600;letter-spacing:-.3px;margin-top:8px}
+.start .sub{font-size:13px;line-height:18px;color:var(--label-2)}
+.sn{font-size:12px;line-height:15px;color:var(--label-2);margin:8px 0 3px 44px}
+.grow-row{display:flex;align-items:flex-end;gap:8px}
+.grow-row .av{--z:24px;flex:none}
+.grow-row .b{max-width:72%}
+.grow-row .sp{width:24px;flex:none}
+
+/* grouped lists, sheets */
+.grp-h{font-size:13px;line-height:18px;color:var(--label-2);margin:0 20px 7px}
+.grp-f{font-size:13px;line-height:18px;color:var(--label-2);margin:7px 20px 0}
+.cells{margin:0 16px;background:var(--cell);border-radius:24px;overflow:hidden}
+.cell{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:10px 16px}
+.cell + .cell::before{content:"";position:absolute;top:0;left:var(--sep-l,16px);right:0;border-top:.5px solid var(--sep)}
+.cell .grow{flex:1;min-width:0}
+.acct .nm{font-size:17px;font-weight:600;line-height:21px;letter-spacing:-.4px}
+.acct .hd{font-size:15px;line-height:19px;color:var(--label-2)}
+.acct .pro{font-size:13px;line-height:17px;color:var(--label-2);margin-top:1px}
+.st{display:flex;align-items:center;gap:5px;font-size:13px;line-height:17px;font-weight:500;margin-top:3px}
+.st .i{font-size:14px}
+.st.ok{color:var(--ok)}.st.ok .i{color:var(--ok-g)}
+.sbtn{height:30px;border-radius:15px;padding:0 13px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;background:var(--fill);color:var(--label);white-space:nowrap}
+.sbtn.dark{background:var(--label);color:var(--bg)}
+.sheet{position:absolute;left:0;right:0;top:58px;bottom:0;border-radius:38px 38px 0 0;background:var(--bg-grouped);z-index:60;overflow:hidden}
+.sheet.plain{background:var(--cell)}
+.sheet .stb{position:absolute;top:14px;left:16px;right:16px;height:44px;display:flex;justify-content:space-between;align-items:center}
+.sheet .stb b{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;pointer-events:none}
+.gb.prom{background:var(--label);color:var(--bg);box-shadow:0 4px 14px var(--glass-drop)}
+.grab{position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--label-3)}
+.btn{height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.btn.acc{background:var(--acc);color:var(--on-color)}
+.btn.quiet{background:var(--fill);color:var(--label)}
+
+/* annotations inside frames (spec layer, not app UI) */
+.callout{position:absolute;z-index:75;font:600 11px/1.25 var(--font);letter-spacing:0;padding:5px 8px;border-radius:9px;background:var(--anno-tag);color:var(--anno-tag-ink);max-width:190px;pointer-events:none}
+.zone{position:absolute;z-index:74;border:1.5px dashed var(--anno-tag);pointer-events:none}
+.hl{outline:2px dashed var(--anno-tag);outline-offset:4px;border-radius:8px}
+code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(120,120,128,.16);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+
+/* panels */
+.panels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:24px;align-items:start;margin-top:28px}
+.panel{background:var(--page-surface);border:1px solid var(--page-line);border-radius:28px;padding:20px;min-width:0}
+.panel.wide{grid-column:1 / -1}
+.panel h3{margin:0 0 8px;font-size:17px;letter-spacing:-.2px}
+.panel > p{margin:4px 0 14px;color:var(--page-muted);font-size:14px}
+.panel > p b{color:var(--page-ink)}
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--page-line)}
+.tbl th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--page-muted);font-weight:700;border-top:none}
+.tbl td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.hlr td{font-weight:600}
+.notes{margin:0;padding-left:18px;color:var(--page-muted);font-size:14px}
+.notes li{margin:6px 0}
+.notes b{color:var(--page-ink)}
+.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--page-line);color:var(--page-muted);font-size:13px}
+.sw-chip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;box-shadow:inset 0 0 0 1px var(--page-line)}
+
+/* ================= new in v4 ================= */
+/* the finding at the top */
+.finding{margin-top:28px;border:2px solid var(--page-ink);border-radius:28px;padding:20px 22px;background:var(--page-surface)}
+.finding h3{margin:0 0 6px;font-size:19px;letter-spacing:-.2px}
+.finding p{margin:6px 0 0;max-width:96ch;color:var(--page-ink)}
+.finding p.m{color:var(--page-muted)}
+.finding ul{margin:10px 0 0;padding-left:18px;max-width:96ch}
+.finding li{margin:5px 0}
+
+/* the story ring: outside the photo. --sg gap, --sw the line for a new story, --sn the line for a seen one */
+.av.s-new::after,.av.s-seen::after,.av.s-tone-new::after,.av.s-tone-seen::after,.av.s-acc::after,.av.s-ig::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.av.s-new::after{inset:calc(-1 * (var(--sg,2px) + var(--sw,2px)));border:var(--sw,2px) solid var(--label)}
+.av.s-seen::after{inset:calc(-1 * (var(--sg,2px) + var(--sn,1px)));border:var(--sn,1px) solid var(--label-2)}
+/* options shown only to be compared */
+.av.s-tone-new::after{inset:calc(-1 * (var(--sg,2px) + var(--sw,2px)));border:var(--sw,2px) solid var(--label)}
+.av.s-tone-seen::after{inset:calc(-1 * (var(--sg,2px) + var(--sw,2px)));border:var(--sw,2px) solid var(--label-3)}
+.av.s-acc::after{inset:calc(-1 * (var(--sg,2px) + var(--sw,2px)));border:var(--sw,2px) solid var(--acc)}
+.av.s-ig::after{inset:calc(-1 * (var(--sg,2px) + var(--sw,2px)));background:conic-gradient(from 200deg,#f9ce34,#ee2a7b,#6228d7,#f9ce34);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--sw,2px)),#000 calc(100% - var(--sw,2px) + .5px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--sw,2px)),#000 calc(100% - var(--sw,2px) + .5px))}
+
+/* option cards and before/after cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.cards.w3{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr))}
+.case{background:var(--page-surface);border:1px solid var(--page-line);border-radius:22px;padding:12px;min-width:0}
+.case.rec{border:2px solid var(--page-ink);padding:11px}
+.case .bar{background:var(--bg);color:var(--label);border-radius:14px;min-height:112px;display:flex;align-items:center;justify-content:center;gap:26px;padding:18px 14px;overflow:hidden;position:relative;font-family:var(--font)}
+.case .bar.col{flex-direction:column;gap:20px}
+.case .trio{display:flex;align-items:center;gap:26px}
+.case .trio.gray{filter:grayscale(1)}
+.case .lbl{font:600 10.5px/1 var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--label-2);position:absolute;left:10px}
+.case h4{margin:10px 2px 2px;font-size:14px;line-height:1.3}
+.case p{margin:0 2px;font-size:12.5px;line-height:1.4;color:var(--page-muted)}
+.case .w{font-variant-numeric:tabular-nums;color:var(--page-ink);font-weight:600}
+.z2{zoom:2;display:flex;align-items:center}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);color:var(--label);border-radius:14px;font-family:var(--font);overflow:hidden}
+.tri > div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:20px 6px 10px;min-width:0}
+.tri > div:first-child{background:repeating-linear-gradient(135deg,var(--fill) 0 6px,transparent 6px 12px)}
+.tri .el{display:flex;align-items:center;justify-content:center;min-height:var(--mh,64px);zoom:var(--zm,1)}
+.tri span.cap{font:600 10.5px/1.2 var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--label-2);text-align:center}
+
+/* ring board */
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:24px;margin-top:8px}
+.board{background:var(--bg);color:var(--label);border-radius:22px;padding:8px 14px 18px;font-family:var(--font);overflow-x:auto}
+.board.gbg{background:var(--bg-grouped)}
+.bgrid{display:grid;grid-template-columns:96px repeat(3,minmax(96px,1fr));align-items:center;min-width:420px}
+.bgrid > div{display:flex;align-items:center;justify-content:center;padding:14px 4px;min-height:60px;position:relative}
+.bgrid > .rl{justify-content:flex-start;font:500 12px/1.3 var(--font);color:var(--label-2);padding-left:0}
+.bgrid > .ch{font:600 10.5px/1 var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--label-2);min-height:0;padding:10px 4px}
+.bgrid .udot{width:10px;height:10px;border-radius:50%;background:var(--label);margin-right:7px;flex:none}
+.bgrid .udot.off{visibility:hidden}
+
+/* the toolbar stack after: 30 pt photos, 6 pt apart, one badge each */
+.stk3{gap:4px;padding:0 7px}
+.sa{position:relative;width:30px;height:30px;flex:none;display:grid;place-items:center}
+.sa > .av{--z:24px;--gap:1.5px;--rw:1.5px;--ring-bg:var(--bg)}
+.sa.more{border-radius:50%;background:var(--fill-2);color:var(--label);font:600 13px/1 var(--font-round);letter-spacing:-.3px}
+.sbg{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:50%;background:var(--bg);display:grid;place-items:center;z-index:3}
+.sbg svg{width:10px;height:10px;color:var(--warn-g)}
+.sbg .spin{width:9px;height:9px;border-radius:50%;border:1.6px solid var(--label-3);border-top-color:var(--label)}
+.stk4{gap:6px;padding:0 7px}
+.stk4 .sa > .av{--z:30px}
+.stk4 .sbg{right:-2.2px;bottom:-2.2px}
+
+/* story viewer */
+.phone.black{--label:#FFFFFF;--label-2:rgba(235,235,245,.72);--label-3:rgba(235,235,245,.35);--bg:#000;--fill:rgba(120,120,128,.36);--glass:rgba(60,60,64,.55);--glass-sheen:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.18);--glass-edge:rgba(255,255,255,.08);--glass-drop:rgba(0,0,0,.5);
+  --ocean-ink:#7FAAF7;--ocean-wash:rgba(31,95,214,.24);--ember-ink:#F59A6B;--ember-wash:rgba(194,65,12,.24);background:#000;color:#fff;color-scheme:dark}
+.sv-bg{position:absolute;inset:0;z-index:1}
+.sv-top{position:absolute;left:0;right:0;top:0;height:190px;z-index:2;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.sv-bot{position:absolute;left:0;right:0;bottom:0;height:230px;z-index:2;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.segs{position:absolute;left:12px;right:12px;top:59px;height:3px;display:flex;gap:4px;z-index:10}
+.segs i{flex:1;border-radius:2px;background:rgba(255,255,255,.38);overflow:hidden;position:relative}
+.segs i.done{background:#fff}
+.segs i b{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:2px}
+.sv-h{position:absolute;left:12px;right:12px;top:72px;height:44px;display:flex;align-items:center;gap:10px;z-index:10;color:#fff}
+.mg{background:rgba(0,0,0,.52);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:inset 0 .5px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.10)}
+.sv-h .gb{color:#fff}
+.sv-h .who{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.sv-h .who b{font-size:15px;line-height:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sv-h .who span{font-size:15px;line-height:19px;color:rgba(255,255,255,.82);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.vas{position:absolute;left:16px;bottom:40px;height:40px;max-width:calc(100% - 32px);border-radius:20px;padding:0 15px 0 8px;display:flex;align-items:center;gap:9px;z-index:10;color:#fff;font-size:14px;line-height:18px;white-space:nowrap}
+.vas b{font-weight:600}
+.vas .av .mk{box-shadow:0 0 0 1.5px #fff}
+.sv-c{position:absolute;left:28px;right:28px;top:330px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;z-index:10;color:#fff}
+.sv-c b{font-size:17px;line-height:22px;font-weight:600}
+.sv-c span.s{font-size:13px;line-height:18px;color:rgba(235,235,245,.78);max-width:280px}
+.sv-c .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.pill-btn{height:40px;border-radius:20px;padding:0 16px;display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:#fff}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.28);border-top-color:#fff}
+.sv-ctl{position:absolute;left:0;right:0;bottom:98px;display:flex;justify-content:center;gap:18px;z-index:10}
+.sv-ctl .gb{width:48px;height:48px;color:#fff}
+.tapz{position:absolute;top:130px;bottom:120px;z-index:8;border:1.5px dashed rgba(255,255,255,.8);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.tapz span{font:600 13px/1.3 var(--font);letter-spacing:0;padding:6px 10px;border-radius:10px;background:#fff;color:#000;max-width:90%}
+.tapz span.q{font-weight:500;background:rgba(0,0,0,.62);color:#fff}
+.later{position:absolute;left:12px;right:12px;bottom:34px;height:48px;border-radius:24px;border:1.5px dashed rgba(255,255,255,.8);z-index:10;display:flex;align-items:center;gap:9px;padding:0 14px 0 9px;color:rgba(255,255,255,.85);font-size:16px}
+.ltag{position:absolute;right:14px;top:-11px;font:700 10.5px/1 var(--font);letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border-radius:7px;background:#fff;color:#000}
+.nt{position:absolute;left:24px;right:24px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.nt h4{margin:16px 0 0;font-size:22px;line-height:27px;font-weight:700;letter-spacing:-.3px}
+.nt p{margin:8px 0 0;font-size:15px;line-height:20px;color:var(--label-2)}
+.nt .btns{align-self:stretch;display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.nt small{margin-top:12px;font-size:12px;line-height:16px;color:var(--label-2)}
+
+/* ================= round 2 (after the owner's decisions) =================
+   Close friends: the one colour that is neither an account nor a status. Only ever the small star on a new story ring. */
+:root,.fl{--cf:#1E8747;--moss-ink:#4D7C0F;--moss-wash:rgba(77,124,15,.12);--teal-ink:#0F766E;--teal-wash:rgba(15,118,110,.12)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--cf:#55BF7C;--moss-ink:#A3CF5F;--moss-wash:rgba(77,124,15,.24);--teal-ink:#5FCFC3;--teal-wash:rgba(15,118,110,.24)}
+}
+:root[data-theme="dark"],.fd,.phone.black{--cf:#55BF7C;--moss-ink:#A3CF5F;--moss-wash:rgba(77,124,15,.24);--teal-ink:#5FCFC3;--teal-wash:rgba(15,118,110,.24)}
+.a-moss{--acc:var(--moss);--acc-ink:var(--moss-ink);--acc-wash:var(--moss-wash)}
+.a-teal{--acc:var(--teal);--acc-ink:var(--teal-ink);--acc-wash:var(--teal-wash)}
+.own-d{background:linear-gradient(140deg,#d3e6ad,#587a24)}
+.av.s-cf::after{content:"";position:absolute;border-radius:50%;pointer-events:none;inset:calc(-1 * (var(--sg,2px) + var(--sw,2px)));border:var(--sw,2px) solid var(--label)}
+.star{position:absolute;border-radius:50%;background:var(--ring-bg,var(--bg));color:var(--cf);display:grid;place-items:center;z-index:2;flex:none}
+.star svg{width:84%;height:84%;fill:currentColor;stroke:none;display:block}
+.udot{width:10px;height:10px;border-radius:50%;background:var(--label);margin-right:7px;flex:none}
+.udot.off{visibility:hidden}
+.decided{margin-top:20px}
+.decided ol{margin:6px 0 0;padding-left:20px;columns:2 380px;column-gap:40px;color:var(--page-muted);font-size:14px}
+.decided li{margin:0 0 7px;break-inside:avoid}
+.decided li b{color:var(--page-ink)}
+.notch{margin:14px 0 0;font-size:13px;color:var(--page-muted);max-width:96ch}
+.notch b{color:var(--page-ink)}
+.cards.w2{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))}
+.boards{grid-template-columns:repeat(auto-fill,minmax(min(100%,570px),1fr))}
+.bgrid{grid-template-columns:96px repeat(4,minmax(104px,1fr));min-width:520px}
+.case .bar.col{align-items:stretch}
+.strip{display:flex;align-items:center;justify-content:center;gap:22px;position:relative;padding:14px 0 6px}
+.strip + .strip{border-top:1px dashed var(--sep)}
+.strip.gray{filter:grayscale(1)}
+.strip.cvd{filter:url(#deutan)}
+.strip .lbl{left:0;top:4px}
+.grow-row .av{--z:28px}
+.sn{margin-left:46px}
+.media .auth{position:absolute;left:0;right:0;top:0;padding:10px 10px 24px;color:#fff;font:600 13px/1 var(--font);letter-spacing:0;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.eyb{align-self:flex-end;font-size:12px;line-height:16px;color:var(--label-2);margin:0 4px 3px}
+
+/* viewer, round 2: the reply field carries the account; the like sits beside it */
+.vas{left:12px;bottom:30px;height:48px;border-radius:24px;padding:0 16px 0 10px;font-size:15px}
+.rf{position:absolute;left:12px;right:70px;bottom:30px;height:48px;border-radius:24px;display:flex;align-items:center;gap:9px;padding:0 8px 0 10px;z-index:12;color:#fff;font-size:16px;line-height:20px;min-width:0}
+.rf.full{right:12px}
+.rf.noav{padding-left:18px}
+.rf .phd{flex:1;min-width:0;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf .phd b{font-weight:600;color:#fff}
+.rf .txt{flex:1;min-width:0;color:#fff;white-space:nowrap}
+.rf .txt::after{content:"";display:inline-block;width:2px;height:20px;background:#fff;vertical-align:-4px;margin-left:1px}
+.rf .av .mk{box-shadow:0 0 0 1.5px #fff}
+.rf .two{flex:1;min-width:0;display:flex;flex-direction:column;font-size:15px;line-height:19px}
+.rf .two b{font-weight:600}
+.rf .two small{font-size:12px;line-height:15px;color:rgba(255,255,255,.78)}
+.snd{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.hb{position:absolute;right:12px;bottom:30px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:25px;color:#fff;z-index:12}
+.hb.on{background:var(--acc);box-shadow:0 0 0 1.5px #fff}
+.hb.on .i,.hb.ink .i{fill:currentColor}
+.hb.ink{background:#fff;color:#000;box-shadow:0 0 0 1px rgba(0,0,0,.28)}
+.hb.stat{position:relative;right:auto;bottom:auto;flex:none}
+.kb{position:absolute;left:0;right:0;bottom:0;height:300px;z-index:20;background:rgba(38,38,42,.97);padding:10px 4px 0;display:flex;flex-direction:column;gap:11px}
+.kb div{display:flex;justify-content:center;gap:6px}
+.kb i{width:32.5px;height:42px;border-radius:6px;background:rgba(255,255,255,.24)}
+.kb i.w{width:46px;background:rgba(255,255,255,.12)}
+.kb i.sp{width:186px}
+.mode{position:absolute;left:12px;bottom:366px;height:32px;border-radius:16px;padding:0 13px 0 7px;display:flex;align-items:center;gap:7px;font-size:13px;line-height:16px;color:#fff;z-index:12;white-space:nowrap}
+.mode b{font-weight:600}
+.mode .mi{box-shadow:0 0 0 1.5px #fff}
+.sv-dim{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.42)}
+.rb{position:absolute;right:12px;bottom:92px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:12}
+.rb.stat{position:static}
+.rb .b{max-width:250px;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.rb .b.wait{opacity:.6}
+.rb .stt{display:flex;align-items:center;gap:6px;font-size:12px;line-height:15px;font-weight:500;color:#fff;padding:5px 10px;border-radius:11px;background:rgba(0,0,0,.66)}
+.rb .stt .ex{width:15px;height:15px;border-radius:50%;background:var(--err-g);color:#fff;font:700 11px/15px var(--font);text-align:center;flex:none}
+.nc{position:absolute;left:20px;right:20px;top:214px;border-radius:32px;padding:26px 20px 18px;background:rgba(44,44,48,.94);z-index:12;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12)}
+.nc h4{margin:16px 0 0;font-size:21px;line-height:26px;font-weight:700;letter-spacing:-.3px}
+.nc p{margin:8px 0 0;font-size:15px;line-height:20px;color:rgba(235,235,245,.78)}
+.nc p b{color:#fff;font-weight:600}
+.nc .btns{align-self:stretch;display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.nc small{margin-top:12px;font-size:12px;line-height:16px;color:rgba(235,235,245,.7)}
+.nc .av .mk{box-shadow:0 0 0 2px rgb(44,44,48)}
+.cfl{display:inline-flex;align-items:center;gap:5px;font-size:13px;line-height:16px;font-weight:600;color:#fff;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sv-h .who .cfl .star{position:static;width:17px;height:17px;background:#000;color:var(--cf)}
+.segs i.skip{background:rgba(255,255,255,.38);outline:1.5px dashed #fff;outline-offset:3px}
+.dkbar{background:#0B0B0D!important;color:#fff}
+.zone.rnd{border-radius:50%}
+.prow{display:flex;align-items:center;padding:9px 16px 9px 6px;border-radius:12px;position:relative}
+.prow.hot{background:var(--fill-2)}
+.prow b{font-size:17px;font-weight:600;letter-spacing:-.4px;margin-left:12px;white-space:nowrap}
+.prow .wrapz{position:relative;display:block}
+.prow .wrapz .zone{left:-7px;top:-7px;right:-7px;bottom:-7px}
+.prow .dimmed{opacity:.5}
+.grow-row{gap:6px}
+.grow-row .sp{width:28px}
+.strip{padding:28px 0 10px}
+.case .bar.ph-dusk{background:radial-gradient(circle at 50% 62%,#ffd59a 0 10%,transparent 30%),linear-gradient(180deg,#3a4a7a 0%,#c0628a 55%,#f0a46a 100%)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5" stroke-width="2.2"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-width="2.2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" stroke-width="2"/><path d="M15.6 15.6 20 20" stroke-width="2.2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-compose" viewBox="0 0 24 24"><path d="M11 4.5H6.8A2.8 2.8 0 0 0 4 7.3v9.9A2.8 2.8 0 0 0 6.8 20h9.9a2.8 2.8 0 0 0 2.8-2.8V13"/><path d="M18.2 3.8a1.9 1.9 0 0 1 2.7 2.7l-8.6 8.6-3.6.9.9-3.6z"/></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2.1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" stroke-width="2.4"/></symbol>
+    <symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M7.8 12.3l2.9 2.9 5.5-5.8" stroke="#fff" stroke-width="2.2"/></symbol>
+    <symbol id="i-reel" viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="3"/><path d="M4 16.5V7.5A3.5 3.5 0 0 1 7.5 4h9"/><path d="M11.8 10.6v5.8l4.6-2.9z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.8"/><circle cx="9" cy="10" r="1.6"/><path d="M3.8 17.2l5-4.4 4 3.4 2.8-2.3 4.6 4"/></symbol>
+    <symbol id="i-folders" viewBox="0 0 24 24"><path d="M4 14.6 5.9 9.5A2 2 0 0 1 7.8 8.2h8.4a2 2 0 0 1 1.9 1.3l1.9 5.1V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 14.6h4.3l1.1 2h5.2l1.1-2H20"/><path d="M7.2 4.6h9.6"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5 9v9.2A1.8 1.8 0 0 0 6.8 20h10.4a1.8 1.8 0 0 0 1.8-1.8V9M10 12.8h4"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 19 12"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="5.2" y="5.5" width="3.2" height="6.5" rx="1"/><rect x="10.4" y="3" width="3.2" height="9" rx="1"/><rect x="15.6" y="0" width="3.2" height="12" rx="1"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 17 12"><path d="M8.5 2.3c2.5 0 4.8 1 6.5 2.6l1.3-1.3A11 11 0 0 0 8.5.4 11 11 0 0 0 .7 3.6L2 4.9a9.2 9.2 0 0 1 6.5-2.6z"/><path d="M8.5 5.9c1.5 0 2.9.6 3.9 1.6l1.3-1.3a7.4 7.4 0 0 0-10.4 0l1.3 1.3c1-1 2.4-1.6 3.9-1.6z"/><path d="M8.5 9.3c.6 0 1.1.2 1.5.6L8.5 11.5 7 9.9c.4-.4.9-.6 1.5-.6z"/></symbol>
+    <symbol id="i-batt" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" opacity=".45"/></symbol>
+    <symbol id="i-warnf" viewBox="0 0 24 24"><path d="M10.27 3.6a2 2 0 0 1 3.46 0l8.5 14.9a2 2 0 0 1-1.73 3H3.5a2 2 0 0 1-1.73-3z" fill="currentColor" stroke="none"/><path d="M12 9.2v4.9" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="17.4" r="1.35" fill="#fff" stroke="none"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.6" fill="currentColor" stroke="none"/><path d="M2.2 19.6c.6-3.7 3.4-5.9 6.8-5.9s6.2 2.2 6.8 5.9z" fill="currentColor" stroke="none"/><circle cx="16.6" cy="9.2" r="2.9" fill="currentColor" stroke="none" opacity=".75"/><path d="M15.3 13.9c.4-.1.9-.2 1.3-.2 2.7 0 4.9 1.8 5.4 4.9h-4.6c-.4-1.8-1.1-3.4-2.1-4.7z" fill="currentColor" stroke="none" opacity=".75"/></symbol>
+    <symbol id="i-playf" viewBox="0 0 24 24"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4a1 1 0 0 0 0-1.8l-10-6.4C8.9 4.3 8 4.8 8 5.6z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-xmark" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-width="2.2"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3l4.5-4v13L7 14.5H4z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.5 7.5 0 0 1 0 10.4"/></symbol>
+    <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" stroke-width="2"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" stroke-width="2"/><path d="M19 4.5v4.2h-4.2" stroke-width="2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5" stroke-width="2"/><circle cx="12" cy="7.7" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-story" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" stroke-width="2"/><circle cx="12" cy="12" r="5.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.5-7.6-10.2a4.2 4.2 0 0 1 7.6-2.5 4.2 4.2 0 0 1 7.6 2.5c0 5.7-7.6 10.2-7.6 10.2z" stroke-width="1.9"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5.5M6 11.5l6-6 6 6" stroke-width="2.4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.27 6.35L12 17.05l-5.69 3.15 1.27-6.35L2.8 9.45l6.45-.75z"/></symbol>
+    <!-- red-green colour blindness (deuteranopia), simulated in linear RGB (Machado, Oliveira and Fernandes 2009); used only by the close-friends check -->
+    <filter id="deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>Ferry Design v4 · Stories</h1>
+      <p class="sub"><b>The final design, after three rounds of your decisions.</b> Stories of the people you chat with: a ring on their picture, a tap to watch, a viewer where you can reply and like, and no account rings anywhere. Everything here is settled except the short list under “What’s left” at the end. Where something wasn’t chosen, one line says so. Earlier sheets: mockups-v3.html, mockups-v2.html, mockups.html.</p>
+      <div class="pr" aria-label="Design principles">
+        <span>Color means account</span><span class="new">A ring means a story, never an account</span><span class="new">One exception, yours: a green star for close friends</span><span>Accounts side by side, never stacked</span><span>Messages, not a feed</span>
+      </div>
+    </div>
+    <div class="seg" role="group" aria-label="Theme">
+      <button type="button" data-t="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-t="light" aria-pressed="false">Light</button>
+      <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <div class="legend">
+    <span class="k">Accounts (fictional)</span>
+    <span class="tag a-ocean"><span class="mi s16">A</span>Alex <span class="h">· @alex.personal</span></span>
+    <span class="tag a-ember"><span class="mi s16">S</span>Alex Studio <span class="h">· @alexstudio · professional</span></span>
+    <span class="note">Market (teal) and Dogs (moss) appear only in the close-friends checks. Contacts are fictional; pictures and photos are drawn placeholders. Frames labelled Light or Dark keep that look whatever the switch says; the others follow it.</span>
+  </div>
+
+  <div class="finding" id="checked">
+    <h3>Checked against the app first: what “the coloured rings” are today</h3>
+    <p>Your steer was to drop the coloured rings that show which account something belongs to, keep the small badge, and drop the badge too with a single account. I went through every place the app draws a ring around a picture. Result:</p>
+    <ul>
+      <li><b>The rings are only around your own pictures.</b> Ten places, nine in the account’s colour and one in grey: the stack of your accounts at the top left of the inbox, the field you type in, Accounts (list, detail, “Log in again”), the signed-out banner, three onboarding steps, and “You” in a group’s member list. All ten are in section D, before and after.</li>
+      <li><b>The people you chat with never had a ring.</b> Inbox rows, the chat’s name bubble, Chat Info and the person card show their picture with, at most, the small badge. So nothing needs removing there, and their pictures are free to carry the story ring.</li>
+      <li><b>In two places the ring is the only account signal today</b> (no badge): the stack at the top of the inbox, and the signed-out banner. Taking the ring away there needs a replacement; section D gives both the badge and solves the clash with the warning badge.</li>
+      <li><b>One ring is already grey:</b> the picture on the “Connecting” step of onboarding wears a neutral ring until you pick a colour. Next to stories it would read as “story, seen”, so it goes as well.</li>
+    </ul>
+    <p class="m">So your steer fits the app as it is, and the result is one simple rule: <b>a ring is always a story; a badge is always an account.</b> One thing went a step past your steer, and you accepted it: with a single account the small account label under the name in a chat is hidden too (section D, “One account”).</p>
+  </div>
+
+
+  <div class="panel decided" id="decided">
+    <h3>Everything you decided</h3>
+    <ol>
+      <li><b>The ring:</b> solid ink for a new story, thin grey for a seen one. A ring never means an account.</li>
+      <li><b>Close friends:</b> the ordinary new ring with a small green star on it; grey and no star once seen.</li>
+      <li><b>Where rings show:</b> inbox rows (new and seen), the name bubble, the start of a chat, Chat Info, a group’s members, their card, and beside their messages.</li>
+      <li><b>The tap:</b> a ringed picture opens the story, in a chat and in the inbox. The name opens Chat Info; the rest of a row opens the chat; in a group a face opens the person’s card.</li>
+      <li><b>“They’ll see you viewed it”:</b> said once, ever, inside the viewer, before anything is fetched.</li>
+      <li><b>Seen</b> counts after about a second on screen, or at once on a like or a reply.</li>
+      <li><b>Replies and likes</b> in the viewer. The heart is plain ink. No quick emoji reactions.</li>
+      <li><b>One account:</b> no badge, no account label under the name, no “Viewing as”.</li>
+      <li><b>Account rings go.</b> With two or more accounts the badge stays; the stack at the top of the inbox has one badge per picture, and a warning takes its place while it lasts.</li>
+    </ol>
+  </div>
+
+<main>
+  <!-- ======================= A · THE RING ======================= -->
+  <section id="ring">
+    <h2>A · The story ring</h2>
+    <p class="lead">Four looks. <b>No story:</b> nothing. <b>New:</b> a solid ring in the app’s own ink. <b>New, for close friends:</b> the same ring, with a small green star set into it at the top right. <b>Seen:</b> a thin grey ring, whoever it was for. Stories last 24 hours; the ring is as fresh as the last time the inbox loaded or the chat was opened.</p>
+
+    <div class="boards" id="boards"></div>
+    <p class="notch"><b>Not chosen:</b> a ring that changes shade only (too faint, 2.2:1); Instagram’s gradient (a colour that isn’t yours, and Instagram’s own look); a ring in the account’s colour (the clash you asked to remove).</p>
+    <div class="panels">
+      <div class="panel wide">
+        <h3>Sizes, in points</h3>
+        <div class="tw"><table class="tbl">
+          <tr><th>Picture</th><th>Where</th><th>Gap</th><th>New: line</th><th>Seen: line</th><th>Across, new / seen</th><th>Star</th><th>Room it has</th></tr>
+          <tr><td class="n">28</td><td>Name bubble at the top of a chat</td><td class="n">1.5</td><td class="n">2</td><td class="n">1</td><td class="n">35 / 33</td><td class="n">13</td><td>The bubble is 44 tall. The picture moves 2 pt in (8 from the edge, was 6), so the ring sits 4.5 pt from the glass all round; the bubble gets 2 pt wider.</td></tr>
+          <tr><td class="n">28</td><td>Beside someone’s messages in a group</td><td class="n">1.5</td><td class="n">2</td><td class="n">1</td><td class="n">35 / 33</td><td class="n">13</td><td>6 pt between picture and bubble today, so the ring stays 2.5 pt clear of the bubble. Nothing moves.</td></tr>
+          <tr><td class="n">36</td><td>Member list in a group’s Chat Info</td><td class="n">1.5</td><td class="n">2</td><td class="n">1</td><td class="n">43 / 41</td><td class="n">14</td><td>Rows are 56 tall.</td></tr>
+          <tr><td class="n">52</td><td>Inbox row</td><td class="n">2</td><td class="n">2</td><td class="n">1</td><td class="n">60 / 58</td><td class="n">18</td><td>About 3 pt (new) or 4 pt (seen) clear of the unread dot; 16 pt clear of the next row’s ring. Checked below.</td></tr>
+          <tr><td class="n">64</td><td>Start of a chat (the big picture above the first message)</td><td class="n">2.5</td><td class="n">3</td><td class="n">1.5</td><td class="n">75 / 72</td><td class="n">20</td><td>22 pt of space above it today; plenty.</td></tr>
+          <tr><td class="n">88</td><td>Chat Info</td><td class="n">3</td><td class="n">3</td><td class="n">1.5</td><td class="n">100 / 97</td><td class="n">24</td><td>Free-standing.</td></tr>
+          <tr><td class="n">120</td><td>Person card in a group</td><td class="n">3</td><td class="n">3.5</td><td class="n">1.5</td><td class="n">133 / 129</td><td class="n">30</td><td>Free-standing.</td></tr>
+        </table></div>
+        <p style="margin:12px 0 0;font-size:13px;color:var(--page-muted)">The “Star” column is the small disc of background colour that interrupts the ring at the top right, as the account badge does at the bottom right; its centre is on the picture’s edge, mirroring the badge. The green star inside it is about four fifths as wide: 10, 11, 14, 16, 19 and 24 pt.</p>
+      </div>
+      <div class="panel">
+        <h3>Colours and contrast</h3>
+        <p>A ring is a graphic, so it needs 3:1 against what’s behind it. Both rings do, in both looks. One new colour, and it is only the star.</p>
+        <div class="tw"><table class="tbl">
+          <tr><th>Ring</th><th>Light</th><th>Dark</th></tr>
+          <tr><td>New: the label colour</td><td><span class="sw-chip" style="background:#000"></span>#000000 · 21 on white, 18.8 on the grey page behind Chat Info</td><td><span class="sw-chip" style="background:#fff"></span>#FFFFFF · 21 on black, 17 on dark cards, 17.9 on dark glass</td></tr>
+          <tr><td>Seen: the small-text grey (<code>inkSecondary</code>)</td><td><span class="sw-chip" style="background:#6C6C72"></span>#6C6C72 · 5.2 on white, 4.7 on the grey page</td><td><span class="sw-chip" style="background:#A1A1A8"></span>#A1A1A8 · 8.2 on black, 6.6 on dark cards, 7.0 on dark glass</td></tr>
+          <tr class="hlr"><td>The close-friends star: new, <code>storyCloseFriends</code></td><td><span class="sw-chip" style="background:#1E8747"></span>#1E8747 · 4.6 on white, 4.1 on the grey page, 4.4 on light glass</td><td><span class="sw-chip" style="background:#55BF7C"></span>#55BF7C · 9.1 on black, 7.4 on dark cards, 7.8 on dark glass</td></tr>
+        </table></div>
+        <p style="margin:12px 0 0">The star sits on the background colour, so those are its ratios. Instagram’s own green is about #1CD14F, 2.1:1 on white; this one is much deeper, because a small star needs more contrast than a ring would.</p>
+      </div>
+      <div class="panel">
+        <h3>What VoiceOver says</h3>
+        <ul class="notes">
+          <li><b>Inbox row, new story:</b> “Maya Chen, Alex Studio account, unread, new story, sent a reel, 9:41.” <b>Seen:</b> “…, story seen, …”. With one account: the same without “Alex Studio account”.</li>
+          <li><b>Close friends:</b> “…, new story for close friends, …”.</li>
+          <li><b>Name bubble:</b> see section B (the picture becomes its own button).</li>
+          <li><b>Chat Info, big picture:</b> “Maya Chen’s story, new. Button.” Hint: “Opens it as Alex Studio. Maya will see that you viewed it.”</li>
+          <li><b>A face beside a message in a group:</b> “Maya Chen, new story. Button.” Hint: “Shows who they are.” (It opens the card, as today.)</li>
+          <li>“New”, “seen” and “for close friends” are always said in words; nothing depends on a shade.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="opt">
+      <h3>Close friends: an ordinary new ring, with a green star</h3>
+      <p>Decided: <b>no green ring.</b> A close-friends story wears the same ink ring as any new story, and a <b>small green star</b> is set into it at the top right. The green is the one colour in the app that is neither an account nor a status, so it is kept to that one small shape: never a ring, never text, never a tint. Once seen, the ring is the same thin grey as any other and the star is gone, because grey means “nothing new here” everywhere.</p>
+      <p>The hard cases are your own green accounts. In a chat that belongs to a <b>Moss</b> or <b>Teal</b> account the picture carries a green lettered badge at the bottom right; a close-friends story adds a green star at the top right. Each card shows, left to right: an ordinary new story, a close-friends story, a seen story, and the name bubble, all in that account’s chat.</p>
+      <div class="cards w2" id="cf-cases"></div>
+      <div class="frames" data-cap=".62" style="margin-top:28px">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-cf"></div></div></div><figcaption><span class="id">IN THE VIEWER</span><b>Just the star</b><p>Decided: inside the viewer there is no ring, so the green star alone sits beside the time, on a close-friends item only. No words, and nothing on the bars. A story can mix both kinds, so the star comes and goes item by item. This is also where you learn it after the ring has gone grey.</p></figcaption></figure>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <h3>The star’s look</h3>
+          <ul class="notes">
+            <li><b>A green star on the background colour.</b> <span class="verdict yes" style="margin-left:0">The design</span> The star itself is green, as you asked. It sits on a small plain disc that interrupts the ring, the way the account badge does at the bottom right. It is built the opposite way round from a badge (a coloured disc with a white letter), so even two green things on one picture are two different kinds of thing.</li>
+            <li><b>Not chosen: a green disc with a white star.</b> That is exactly how a badge is made, so it would read as a second badge; and it’s four times as much green.</li>
+            <li><b>Not chosen: a star with no disc.</b> The ring would run through it, and at 28 pt it disappears.</li>
+            <li><b>Not chosen: a grey star on a seen ring.</b> It would keep a mark on the picture for a day after there’s nothing new. The viewer shows the star beside the time instead.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Is the star enough next to Moss and Teal?</h3>
+          <p><b>Yes. Its shape and its place carry it, not its shade.</b></p>
+          <ul class="notes">
+            <li><b>The ring problem is gone.</b> Nothing green goes around a picture any more, so nothing can look like “the green account’s ring”.</li>
+            <li><b>Three differences that aren’t colour:</b> a star against a lettered disc; top right against bottom right; green on plain against white on green. In the greyscale strip the star is still plainly a star.</li>
+            <li><b>With red-green colour blindness</b> (third strip) the star and a Moss badge come out nearly the same olive. They are still a star at the top and a letter at the bottom. That is the same reliance on the letter that every account colour already has.</li>
+            <li><b>The honest weak point is size.</b> At 28 and 36 pt the star is about 10 pt across. That is why the light green is dark, 4.6:1 on white where a graphic needs 3:1, and why “for close friends” is always spoken to VoiceOver.</li>
+            <li><b>If it’s missed,</b> the story is taken for an ordinary new story, which it also is. Nothing is ever mistaken for an account.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>The token</h3>
+          <div class="tw"><table class="tbl">
+            <tr><th></th><th>Light</th><th>Dark</th></tr>
+            <tr><td>Name</td><td colspan="2"><code>storyCloseFriends</code>, in <code>Tokens.swift</code>, in its own small namespace like the sea colours so it can’t be picked up as a text or tint colour. It colours the star and nothing else.</td></tr>
+            <tr><td>Value</td><td><span class="sw-chip" style="background:#1E8747"></span>#1E8747</td><td><span class="sw-chip" style="background:#55BF7C"></span>#55BF7C</td></tr>
+            <tr><td>In lists</td><td class="n">4.55 on white</td><td class="n">9.13 on black</td></tr>
+            <tr><td>On the name bubble’s glass</td><td class="n">about 4.4</td><td class="n">about 7.8</td></tr>
+            <tr><td>On Chat Info’s page</td><td class="n">4.08 on #F2F2F7</td><td class="n">9.13 on black</td></tr>
+            <tr><td>On cards (member rows, person card)</td><td class="n">4.55 on white</td><td class="n">7.40 on #1C1C1E</td></tr>
+            <tr><td>In the viewer, beside the time</td><td class="n" colspan="2">9.13: always the dark value, on a small black disc</td></tr>
+            <tr><td>Away from Moss / Teal</td><td class="n">25 / 34</td><td class="n">35 / 42 (their badges)</td></tr>
+          </table></div>
+          <p style="margin:12px 0 0">The star always sits on the background colour of whatever it’s on, so these are its real ratios. Glass changes with what’s behind it; the glass figures are for glass over the plain background, which is what the chat’s hard top edge gives. In light mode it is close to the “connected” green on purpose (a small shape needs that contrast); that green only appears as a line of text with a tick in Accounts, and the two never share a screen.</p>
+        </div>
+        <div class="panel">
+          <h3>Rules for the green</h3>
+          <ul class="notes">
+            <li><b>Only the star.</b> Never a ring, text, a button, a tint, or a filled badge.</li>
+            <li><b>Only while new.</b> Seen is the grey ring with no star.</li>
+            <li><b>One star, top right,</b> on the ring. Nowhere else on a picture.</li>
+            <li><b>In the viewer,</b> only the small star beside the time, with no words. VoiceOver still says “for close friends”.</li>
+            <li><b>Not chosen in the viewer:</b> the words “Close friends” beside the star, a label under the name, and a star on that item’s bar.</li>
+            <li><b>Instagram says which it is</b> twice (seen live): in the inbox’s data, which gives the ring its star for free, and on each item of the story, which gives the viewer its star. Never guessed.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="opt">
+      <h3>Where the ring shows: the inbox, new and seen</h3>
+      <p>Decided: rows show both. Re-checked with seen rings in the list: in this sample five of eight rows carry a ring. It holds because the two rings are so unequal: a seen ring is one thin grey line, about as loud as the row separators, and the eye still lands on the solid rings and the dots first. <b>A ringed picture is its own button:</b> it opens the story, and the rest of the row opens the chat (section B).</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="in-all"></div></div></div><figcaption><span class="id">INBOX</span><b>New, seen, close friends</b><p>Maya: unread, new story. Priya and Ana: seen. Jonah: new, for close friends, nothing unread. Dev: new. Saturday Climbs is a group: its two faces never get a ring.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="in-all-d"></div></div></div><figcaption><span class="id">INBOX · DARK</span><b>The same, dark</b><p>Ink turns white, the grey lightens, the star’s green lightens. The seen rings stay the quietest thing on the row.</p></figcaption></figure>
+      </div>
+      <div class="cards" id="clear" style="margin-top:28px"></div>
+      <p class="notch"><b>Not chosen:</b> new stories only; no rings in the list.</p>
+    </div>
+
+    <div class="opt">
+      <h3>Where the ring shows: in chats and in groups</h3>
+      <p>One rule: wherever a person’s picture appears in a chat they’re part of, it carries their ring. The group’s own picture never does, and neither do your own pictures. In a group, the account that watches is the account the group chat belongs to; the person card says so.</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="th-start"></div></div></div><figcaption><span class="id">CHAT</span><b>Name bubble and start of chat</b><p>28 pt in the bubble at the top, 64 pt above the first message. Both open the story.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="info-dm"></div></div></div><figcaption><span class="id">CHAT INFO</span><b>The big picture</b><p>88 pt, here with a seen story. A tap on the picture opens it; the rest of the screen is as today.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="g-thread"></div></div></div><figcaption><span class="id">GROUP · CHAT</span><b>Beside their messages</b><p>The 28 pt faces carry the ring too. A tap opens the person’s card, exactly as today; it never opens the story directly, because these faces sit where people double-tap and hold messages.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="info-group"></div></div></div><figcaption><span class="id">GROUP · CHAT INFO</span><b>The member list</b><p>36 pt, a ring on each member who has a story. A tap opens their card, as today. “You” never has a ring.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="person"></div></div></div><figcaption><span class="id">GROUP · PERSON CARD</span><b>“View Story”, and as whom</b><p>120 pt with the ring. The card gains “View Story” and names the account: the one this group belongs to. With one account that line isn’t there.</p></figcaption></figure>
+      </div>
+      <p class="notch"><b>Not chosen:</b> no ring beside messages (a member’s story would only be found through Chat Info).</p>
+      <div class="panels">
+        <div class="panel wide">
+          <h3>Every place, in one table</h3>
+          <div class="tw"><table class="tbl">
+            <tr><th>Place</th><th>Ring</th><th>A tap on the picture</th><th>Why</th></tr>
+            <tr class="hlr"><td>Name bubble at the top of a chat</td><td>New, close friends, seen</td><td>Opens the story</td><td>Decided. The name opens Chat Info.</td></tr>
+            <tr class="hlr"><td>Start of a chat, Chat Info</td><td>New, close friends, seen</td><td>Opens the story</td><td>Same person, bigger picture.</td></tr>
+            <tr class="hlr"><td>Inbox, General, Archived</td><td>New, close friends, seen</td><td>Opens the story</td><td>Decided. The rest of the row opens the chat; the badge on the picture says which account opens it.</td></tr>
+            <tr class="hlr"><td>Group: member list, faces beside messages</td><td>New, close friends, seen</td><td>Opens the person card, as today</td><td>Decided. The card is where “View Story” and the account are.</td></tr>
+            <tr class="hlr"><td>Group: person card</td><td>New, close friends, seen</td><td>“View Story” button; the picture too</td><td>One deliberate tap, with the account named.</td></tr>
+            <tr><td>The group’s own picture (two faces, or its photo)</td><td>Never</td><td>As today</td><td>A group has no story.</td></tr>
+            <tr><td>Search results, New Message</td><td>None</td><td>As today</td><td>You’re looking for someone, not browsing.</td></tr>
+            <tr><td>Requests (list and chat)</td><td>Never</td><td>As today</td><td>Watching a story tells them you were there. A request promises they can’t tell you’ve read it until you accept.</td></tr>
+            <tr><td>Your own pictures, anywhere</td><td>Never</td><td>As today</td><td>Your own stories aren’t part of this, and after section D your pictures have no ring at all.</td></tr>
+          </table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= B · THE TAP ======================= -->
+  <section id="tap">
+    <h2>B · The tap</h2>
+    <p class="lead">Decided: <b>a ringed picture opens the story; everything else does what it did.</b> In a chat, the picture in the name bubble opens the story and the name opens Chat Info. In a list, a ringed picture opens the story and the rest of the row opens the chat. In a group, a face opens the person’s card, which has “View Story”. A picture with no ring is never a button of its own.</p>
+    <div class="frames" data-cap=".62">
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="tap-inbox"></div></div></div><figcaption><span class="id">INBOX</span><b>A ringed picture is a button</b><p>Dashed circles (drawn just outside the rings so they show): the five pictures that open a story here, new or seen. Northwind, the group and Sam have no ring, so their rows are one target, as today. The story opens as the row’s account: the badge on the picture.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="tap-1"></div></div></div><figcaption><span class="id">CHAT</span><b>Two targets in one bubble</b><p>The picture’s target is a full 44 pt circle on the bubble’s rounded end. The rest is the name’s. With no story, the whole bubble opens Chat Info, as today.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="tap-menu"></div></div></div><figcaption><span class="id">CHAT · MENU</span><b>The second way in</b><p>While a story is up, the ··· menu gains “View Story”, with the account under it. It’s there for Switch Control, keyboards, and anyone who’d rather not aim at the picture.</p></figcaption></figure>
+    </div>
+    <div class="cards" id="inbox-tap" style="margin-top:28px"></div>
+    <p class="notch"><b>Not chosen:</b> the whole name bubble opens the story; the story only in the menu; inbox rows that stay one target (a story would then always be two taps away).</p>
+    <div class="panels">
+      <div class="panel">
+        <h3>In a list: the targets, measured</h3>
+        <div class="tw"><table class="tbl">
+          <tr><th>Touch</th><th>Where</th><th>Does</th></tr>
+          <tr><td>Tap a ringed picture</td><td class="n">a 60 pt circle</td><td>The ring itself: the 52 pt picture plus its ring, well over the 44 pt minimum. Opens the story.</td></tr>
+          <tr><td>Tap anywhere else on the row</td><td>the rest of the 76 pt row</td><td>Opens the chat. That includes the 18 pt strip on the left where the unread dot sits, and the 8 pt between the ring and the name.</td></tr>
+          <tr><td>Tap a picture with no ring, or a group’s two faces</td><td>part of the row</td><td>Opens the chat, as today.</td></tr>
+          <tr><td>Touch and hold, or swipe</td><td>anywhere, picture included</td><td>The row’s menu and swipe actions, as today. Only a clean tap on the picture opens a story; a scroll that starts on it is a scroll.</td></tr>
+        </table></div>
+        <p style="margin:12px 0 0"><b>Which lists:</b> Inbox, General and Archived. <b>Not</b> search results or New Message: no rings show there, so every row is one target, as today. <b>Never</b> requests.</p>
+      </div>
+      <div class="panel">
+        <h3>What a slip costs</h3>
+        <p>Plainly, because this is the trade you accepted:</p>
+        <ul class="notes">
+          <li><b>The notice shows once, ever.</b> After that nothing stands between a tap on a ringed picture and the story.</li>
+          <li><b>A mistaken tap opens the story.</b> If it stays on screen for about a second it counts as seen, and that person sees the row’s account in their viewers. It can’t be taken back.</li>
+          <li><b>Inside that second you can still get out:</b> ✕, or a swipe down or up, sends nothing. The ring stays as it was.</li>
+          <li><b>Seen rings are buttons too.</b> Re-opening a story you’ve already seen tells them nothing new.</li>
+          <li><b>What softens it:</b> the target is only the ring, not a wide strip; the press shows which one you’re on before you lift; sliding off cancels.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Whose account opens it</h3>
+        <ul class="notes">
+          <li><b>In a list:</b> the row’s account. With two or more accounts its badge is on the picture you’re tapping; the same person can have two rows, one per account, each with its own badge.</li>
+          <li><b>In a chat:</b> the chat’s account, named under the name.</li>
+          <li><b>In a group:</b> the account the group chat belongs to; the person card names it.</li>
+          <li><b>In the viewer:</b> “Reply as Alex Studio”, on screen the whole time (section C).</li>
+          <li><b>With one account</b> there is nothing to tell apart, and nothing is shown.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>VoiceOver, Switch Control, large text</h3>
+        <ul class="notes">
+          <li><b>An inbox row stays one element:</b> “Maya Chen, Alex Studio account, unread, new story, sent a reel, 9:41.” Double-tap opens the chat, as today.</li>
+          <li><b>The story is an action on the row:</b> “View story as Alex Studio” (one account: “View story”). It is first in the row’s actions, before Archive, Mark as Read and Mute, and only there when the row has a ring. VoiceOver adds “Actions available” by itself.</li>
+          <li><b>Switch Control and keyboards</b> get the same action in the row’s menu.</li>
+          <li><b>In a chat, two buttons</b> when there’s a story. First: “Maya Chen’s story, new. Button.” Hint: “Opens it as Alex Studio. Maya will see that you viewed it.” Then: “Maya Chen, Alex Studio account. Button.” Hint: “Shows chat info.”</li>
+          <li><b>Close friends:</b> “…’s story, new, for close friends.” <b>Seen:</b> “…’s story, seen.” <b>No story:</b> one button, as today. <b>One account:</b> the hint is “Opens it. Maya will see that you viewed it.”</li>
+          <li><b>Large text:</b> rows grow, the picture, ring and target don’t. The name bubble stops growing near XXL, as today.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>In a chat: the targets, measured</h3>
+        <div class="tw"><table class="tbl">
+          <tr><th>Target</th><th>Size</th><th>Does</th></tr>
+          <tr><td>Picture</td><td class="n">44 × 44 pt</td><td>8 pt edge + 28 pt picture + the 8 pt gap before the name. Opens the story.</td></tr>
+          <tr><td>Name (and account label, with 2+ accounts)</td><td class="n">the rest × 44 pt</td><td>At least 60 pt wide even at the largest text. Opens Chat Info.</td></tr>
+          <tr><td>··· menu</td><td class="n">44 × 44 pt</td><td>“View Story” on top, while a story is up.</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= C · THE VIEWER ======================= -->
+  <section id="viewer">
+    <h2>C · The story viewer</h2>
+    <p class="lead">One person’s story, full screen, then back to where you opened it. It’s a sibling of the video player the app already has: black, the same glass buttons, close at the top left, swipe down or up to leave. Along the bottom, where the chat has “Message as Alex Studio”, the viewer has <b>“Reply as Alex Studio”</b> and a heart. That field is also the account cue: with two or more accounts your picture, badge and account name are in it at all times. With one account it just says “Reply to Maya…”, and no account is named anywhere. There is no next person and no tray of stories.</p>
+    <div class="frames" data-cap=".62">
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-photo"></div></div></div><figcaption><span class="id">S1 · PHOTO</span><b>A photo, second of four</b><p>Bars: one per item. Then who it is and how long ago. At the bottom: the reply field with your picture and badge, and the heart.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-video"></div></div></div><figcaption><span class="id">S2 · VIDEO</span><b>A video</b><p>The same, plus the sound button at the top right. The account stays in the field while it plays. The bar runs for the length of the clip.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-zones"></div></div></div><figcaption><span class="id">S3 · TOUCH</span><b>Where a touch goes</b><p>Left third: previous. Right two thirds: next. Hold anywhere: pause, and everything but the photo hides. Swipe down or up: back to the chat. No double-tap: two quick taps are two skips.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-a11y"></div></div></div><figcaption><span class="id">S4 · WITHOUT GESTURES</span><b>VoiceOver, Switch Control, a keyboard</b><p>Three real buttons appear: Previous, Pause, Next. Nothing moves on by itself; photos wait for you.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-one"></div></div></div><figcaption><span class="id">S5 · ONE ACCOUNT</span><b>With a single account</b><p>Decided: no “Viewing as”, no badge, no account name. Just “Reply to Maya…” and the heart.</p></figcaption></figure>
+    </div>
+
+    <div class="opt">
+      <h3>The first time, and what counts as seen</h3>
+      <p>Decided: the notice is said <b>once, ever, inside the viewer</b>: the first time any story is opened from any account, and never again. The viewer opens, and before anything else it shows the notice on a black screen. <b>Nothing has been asked of Instagram yet</b>: the story is fetched only after “View Story”, so backing out views nothing and costs nothing. Decided too: an item counts as seen after <b>about one second</b> on screen. Skip sooner and it isn’t marked; its bar stays dim, the ring stays “new”, and the next time you open the story it starts on that item.</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-notice"></div></div></div><figcaption><span class="id">N1 · ONCE</span><b>The notice, two or more accounts</b><p>It names the person and the account this story is opening as. “Not Now” closes the viewer and nothing was sent; the notice comes back next time, until you’ve said “View Story” once. Then it’s gone for good, for every account.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-notice-one"></div></div></div><figcaption><span class="id">N2 · ONCE</span><b>The notice, one account</b><p>The same, without naming an account. Shown once.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-skip"></div></div></div><figcaption><span class="id">N3 · A QUICK SKIP</span><b>Under a second doesn’t count</b><p>The second item was skipped at once: its bar is still dim although you’re on the third. Bars fill only for what counted. (The dashed outline is this sheet’s, not the app’s.)</p></figcaption></figure>
+      </div>
+      <div class="cards" id="after-ring" style="margin-top:28px"></div>
+      <div class="panels">
+        <div class="panel">
+          <h3>The notice, exactly</h3>
+          <ul class="notes">
+            <li><b>When:</b> the first time a story is opened, from any account, in a chat, the inbox or a group. Once in the app’s life.</li>
+            <li><b>With two or more accounts</b> that one showing still names the account it is opening as. It does not come back for your other accounts.</li>
+            <li><b>Before anything is sent:</b> no story is fetched, nothing is marked. The viewer is open but empty behind it.</li>
+            <li><b>Two ways out:</b> “View Story” (fetches, plays, and the notice is done) or “Not Now” / ✕ / a swipe (closes; nothing was sent). I’ve assumed “Not Now” doesn’t use it up, so it shows again next time; that is listed under “What’s left”.</li>
+            <li><b>After it,</b> with two or more accounts, the only thing that tells you which account is about to be seen is what’s always on screen: the badge on the picture you tap, and “Reply as Alex Studio” in the viewer. That is why that line never hides.</li>
+            <li><b>VoiceOver</b> reads the title and body on opening and lands on “View Story”.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>The one-second rule</h3>
+          <ul class="notes">
+            <li><b>Seen</b> = the item has been on screen, loaded, for about a second. Then Maya can see the account in her viewers.</li>
+            <li><b>A quick skip</b> (tap, or closing, inside that second): not marked. Bar stays dim, ring stays new.</li>
+            <li><b>Liking or replying counts at once.</b> Both are things Maya sees and both mean you looked, so the item is marked seen immediately, even inside the first second.</li>
+            <li><b>Paused</b> (holding, or the keyboard up) still counts as on screen.</li>
+            <li><b>Back where you came from,</b> the ring turns grey straight away if everything counted; it stays solid if anything didn’t.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="opt">
+      <h3>Replying and liking</h3>
+      <p><b>A reply is a message.</b> It’s sent from the account this chat belongs to and lands in the chat like any other, as “Replied to @Maya Chen’s story” with the story and your words under it; the app already draws that. <b>A like is not a message.</b> It’s a switch: Maya sees a heart beside your name in her viewers, nothing appears in the chat, and you can take it back. The story pauses while the keyboard is up.</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-typing"></div></div></div><figcaption><span class="id">R1 · WRITING</span><b>Keyboard up, story paused</b><p>The placeholder is gone, so the account moves to the line above the field; your picture and badge stay in it. Send is in the account’s colour, like in the chat. The heart steps aside while you type.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-sent"></div></div></div><figcaption><span class="id">R2 · SENT</span><b>Your reply, for a moment</b><p>The reply shows as your bubble above the field, then fades after two seconds. The story carries on. While sending, the bubble is at 60%.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="th-reply"></div></div></div><figcaption><span class="id">R3 · IN THE CHAT</span><b>Where it lands</b><p>Back in the chat: Instagram’s line, the story, your words. Nothing new to build here. The ring is grey; you’ve seen it.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-liked"></div></div></div><figcaption><span class="id">R4 · LIKED</span><b>The heart, on</b><p>A black heart on a white disc. Off, it’s a white outline on dark glass. It’s still on when you come back to this item tomorrow. Tap again to take it back. The account is in the field beside it.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-noreply"></div></div></div><figcaption><span class="id">R5 · REPLIES OFF</span><b>Maya turned replies off</b><p>No field. In its place, the account line and a quiet note. The heart still works.</p></figcaption></figure>
+      </div>
+      <div class="cards" id="reply-states" style="margin-top:28px"></div>
+      <div class="panels">
+        <div class="panel">
+          <h3>The account, at all times (2+ accounts)</h3>
+          <div class="tw"><table class="tbl">
+            <tr><th>Moment</th><th>Where the account is</th></tr>
+            <tr><td>Field empty, photo or video playing</td><td>In the field: your picture, badge, “Reply as <b>Alex Studio</b>”</td></tr>
+            <tr><td>Field focused or holding text</td><td>Your picture and badge in the field; “Replying as <b>Alex Studio</b>” on the line above it; send button in its colour</td></tr>
+            <tr><td>Sending, sent, failed</td><td>The reply bubble in the account’s colour; the field is back to “Reply as…”</td></tr>
+            <tr><td>Replies off; loading; failed; offline</td><td>The same capsule, not a field: “Viewing as <b>Alex Studio</b>”</td></tr>
+            <tr><td>The notice</td><td>Named in the notice</td></tr>
+            <tr><td>Holding to pause</td><td>Hidden with everything else, for as long as you hold</td></tr>
+          </table></div>
+          <p style="margin:12px 0 0">The notice is shown only once, ever, so with two or more accounts this is the one safeguard that is there every time. White text on dark glass throughout, at least 7:1 on any photo; the badge has a thin white edge. With one account none of this exists.</p>
+        </div>
+        <div class="panel">
+          <h3>The heart: plain ink</h3>
+          <ul class="notes">
+            <li><b>Decided: no colour.</b> Off: a white outline on dark glass. On: a black heart on a white disc. Black on white is 21:1 whatever the photo; the disc has a hairline edge so it holds on a white picture.</li>
+            <li><b>Off and on differ twice,</b> and neither difference is a colour: outline or solid, glass or disc.</li>
+            <li><b>Which account liked</b> isn’t on the heart. With two or more accounts it is right beside it: your picture, badge and “Reply as Alex Studio” in the field, or “Viewing as” when there is no field. While you type the heart is hidden.</li>
+            <li><b>No burst of hearts;</b> a light tap of haptics.</li>
+            <li><b>Not chosen:</b> a heart in the account’s colour; red.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Quick emoji reactions: not in this round</h3>
+          <p>A quick reaction looks like a like but is a message: one tap on 😂 would put “Reacted to @Maya Chen’s story” in the chat. Decided: left out for now.</p>
+          <ul class="notes">
+            <li><b>Two actions are easy to keep apart:</b> typing sends a message; the heart doesn’t. A row of emoji between them blurs that, and the most likely slip is the one that messages someone.</li>
+            <li><b>Nothing is lost:</b> the reply field takes the emoji keyboard, so “😂” as a reply is two taps.</li>
+            <li><b>Each new thing the app can send</b> to Instagram has to be proven on the test accounts first; reply and like are already two.</li>
+            <li><b>Later, if wanted:</b> six emoji on the line above the field while it’s focused, where “Replying as” sits.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>VoiceOver and Switch Control</h3>
+          <ul class="notes">
+            <li><b>Like, off:</b> “Like. Button.” Hint: “Maya will see that Alex Studio liked this.” <b>On:</b> “Liked. Button, selected.” Hint: “Double-tap to remove your like.”</li>
+            <li><b>Field:</b> “Reply to Maya’s story, sending as Alex Studio. Text field.” One account: “Reply to Maya’s story. Text field.”</li>
+            <li><b>Send:</b> “Send reply as Alex Studio. Button.” Dimmed until there’s text.</li>
+            <li><b>Focus and pause:</b> the viewer opens on the photo (“Maya Chen’s story, photo, 2 of 4, 3 hours ago”). With VoiceOver on nothing moves by itself, so there’s no race. Entering the field pauses a video, so speech isn’t talked over; leaving it resumes.</li>
+            <li><b>After sending:</b> “Reply sent to Maya.” or “Reply not sent.” is announced, and focus returns to the photo.</li>
+            <li><b>Order:</b> Close, sound, the photo, Previous, Pause, Next, the field, Like.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Not in this round</h3>
+          <ul class="notes">
+            <li><b>Sharing a story onward, mentions,</b> and <b>posting your own story.</b></li>
+            <li><b>Polls, questions, sliders, quizzes, links and other stickers:</b> they show as part of the picture, as Instagram baked them in, but can’t be tapped or answered here. No hint is drawn over them.</li>
+            <li><b>Quick emoji reactions</b> (above).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="opt">
+      <h3>When it can’t show</h3>
+      <p>The app never retries by itself: each “Try Again” is one more question to Instagram, and you decide when to ask.</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-loading"></div></div></div><figcaption><span class="id">S6 · LOADING</span><b>Opening</b><p>The viewer opens at once with who it is; one dim bar until the story arrives. Nothing has been marked as seen.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-failed"></div></div></div><figcaption><span class="id">S7 · FAILED</span><b>It didn’t load</b><p>Says what happened and that nothing was sent.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-expired"></div></div></div><figcaption><span class="id">S8 · ENDED</span><b>It ended before you tapped</b><p>The ring was up to a day old. One button to close, and the ring is gone when you’re back.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="sv-offline"></div></div></div><figcaption><span class="id">S9 · OFFLINE</span><b>No connection</b><p>The ring still shows from the last time the app was online. Nothing is asked of Instagram until “Try Again”.</p></figcaption></figure>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel wide">
+        <h3>Every action, with and without gestures</h3>
+        <div class="tw"><table class="tbl">
+          <tr><th>Action</th><th>Touch</th><th>VoiceOver</th><th>Switch Control, keyboard</th></tr>
+          <tr><td>Next item</td><td>Tap the right two thirds</td><td>“Next” button; or swipe up on the photo</td><td>“Next” button; right arrow</td></tr>
+          <tr><td>Previous item</td><td>Tap the left third (on the first item: starts it again)</td><td>“Previous” button; or swipe down on the photo</td><td>“Previous” button; left arrow</td></tr>
+          <tr><td>Pause and resume</td><td>Touch and hold; let go to resume</td><td>“Pause” button; or a two-finger double tap</td><td>“Pause” button; space bar (outside the field)</td></tr>
+          <tr><td>Reply</td><td>Tap the field, type, Send</td><td>The field, then “Send reply”</td><td>The same; Return sends</td></tr>
+          <tr><td>Like, and take it back</td><td>The heart, 48 pt</td><td>“Like” / “Liked”</td><td>The same button</td></tr>
+          <tr><td>Sound (videos)</td><td>Speaker button, top right, 44 pt</td><td>“Mute” / “Unmute”</td><td>The same button</td></tr>
+          <tr><td>Close</td><td>✕, top left, 44 pt; or swipe down or up</td><td>“Close” button; or the two-finger scrub</td><td>“Close” button; Escape</td></tr>
+          <tr><td>After the last item</td><td colspan="3">The viewer closes back to where you opened it: the chat, the inbox, or the person’s card. It never moves on to another person.</td></tr>
+        </table></div>
+      </div>
+      <div class="panel">
+        <h3>What happens, in order</h3>
+        <ul class="notes">
+          <li><b>Opening</b> asks Instagram once for the story (after the notice, the first time). It starts on the first item that hasn’t counted as seen, or on the first one if they all have.</li>
+          <li><b>Photos</b> stay 5 seconds. <b>Videos</b> play once, with sound, for their length. Then the next item.</li>
+          <li><b>Seen</b> after about a second, or at once on a like or reply.</li>
+          <li><b>One item fails</b> (a video that won’t play): “Couldn’t play this one”, with Try Again and Skip. The others still work.</li>
+          <li><b>The top:</b> the item bars sit where the player has its small grabber; the viewer has no grabber, so two thin bars never stack.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Motion and power</h3>
+        <ul class="notes">
+          <li><b>Nothing you need depends on movement.</b> The bars show how many items there are and which one you’re on even when still; only “how long is left” is animated.</li>
+          <li><b>Reduce Motion:</b> the viewer fades in instead of growing out of the picture. The running bar is drawn full, not filling. Photos don’t move on by themselves; a tap does. A video plays once and rests on its last frame. The sent reply appears and disappears without sliding.</li>
+          <li><b>VoiceOver or Switch Control on:</b> the same “nothing moves on by itself”, plus the three buttons.</li>
+          <li><b>Low Power Mode:</b> the running bar steps a few times a second instead of every frame, and the next video isn’t fetched ahead of time. Timing is unchanged.</li>
+          <li><b>Leaving the app</b> pauses everything; coming back resumes on the same item.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Text size, targets, contrast</h3>
+        <ul class="notes">
+          <li><b>Large text:</b> name, time, the field and the notice grow with the system setting. At the largest sizes the time moves under the name and the field grows to two lines; bars and buttons keep their size.</li>
+          <li><b>Targets:</b> Close and sound 44 pt; the field and the heart 48 pt, 10 pt apart; the three buttons 48 pt.</li>
+          <li><b>Contrast:</b> white text on the top and bottom shades and on dark glass; bars white at full and at 38% over a shade, so they hold on a white photo.</li>
+          <li><b>Colour:</b> the only colour on this screen is your account’s (badge, send button, your reply) and the close-friends star.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>The words</h3>
+        <div class="tw"><table class="tbl">
+          <tr><th>Where</th><th>Text</th></tr>
+          <tr><td>Notice, 2+ accounts</td><td>Maya will see that you viewed it / Instagram shows people who viewed their story. You’re opening this one as Alex Studio (@alexstudio), the account this chat belongs to. Replies and likes come from it too. / View Story · Not Now / You’ll see this once.</td></tr>
+          <tr><td>Notice, one account</td><td>Maya will see that you viewed it / Instagram shows people who viewed their story, so you’ll be in Maya’s list. She sees your replies and likes too. / View Story · Not Now / You’ll see this once.</td></tr>
+          <tr><td>Field</td><td>Reply as Alex Studio · one account: Reply to Maya…</td></tr>
+          <tr><td>While writing</td><td>Replying as Alex Studio</td></tr>
+          <tr><td>Reply states</td><td>Sending… · Sent · Not sent. Tap to retry.</td></tr>
+          <tr><td>Replies off</td><td>Viewing as Alex Studio / Maya turned off replies · one account: Maya turned off replies</td></tr>
+          <tr><td>Failed</td><td>Couldn’t load Maya’s story / Instagram didn’t answer. Nothing was marked as seen. / Try Again · Close</td></tr>
+          <tr><td>Ended</td><td>This story has ended / Stories last 24 hours. Maya’s finished before it could open. / Close</td></tr>
+          <tr><td>Offline</td><td>You’re offline / Maya’s story will open when you’re back online. / Try Again · Close</td></tr>
+          <tr><td>Menu, person card</td><td>View Story, with “as Alex Studio” under it (2+ accounts)</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= D · THE RINGS GO ======================= -->
+  <section id="rings">
+    <h2>D · The account rings go</h2>
+    <p class="lead">Every place the app draws a ring in an account’s colour, as it is now and as it would be. The rule afterwards: <b>your picture never has a ring. With two or more accounts it carries the badge at the bottom right; with one account, nothing.</b> The one exception is where you choose the badge (naming an account, and “Add another?”): there it always shows. Because today’s ring is drawn outside the picture, taking it away moves nothing; only the toolbar stack changes size, by 2 to 4 pt.</p>
+    <div class="cards w3" id="audit"></div>
+
+    <div class="opt">
+      <h3>The hard one: your accounts at the top of the inbox <span class="verdict yes">Decided</span></h3>
+      <p>Here the ring is the only thing that says which account a picture is, and two of your accounts may well share the same photo. And the bottom right corner, where the badge would go, is where the warning badge already sits. Decided: <b>one badge per picture</b>. Normally it’s the account badge; while an account needs you (or is connecting) the warning takes its place, and the banner and the chip under it name the account. The pictures grow from 24 to 30 pt into the room the ring leaves, and sit 6 pt apart (was 4) so a badge never touches the next picture.</p>
+      <div class="cards" id="stack-cases"></div>
+      <div class="frames" data-cap=".62" style="margin-top:28px">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="d-now"></div></div></div><figcaption><span class="id">NOW</span><b>Rings, and a warning</b><p>Two 24 pt pictures with rings. The triangle sits on the ring of the account that needs you.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="d-after"></div></div></div><figcaption><span class="id">AFTER</span><b>Badges; the warning takes one’s place</b><p>Alex shows its badge; Alex Studio shows the triangle instead. The banner’s picture gains the badge it never had. The capsule is 80 pt wide (was 78).</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="d-accounts"></div></div></div><figcaption><span class="id">AFTER · ACCOUNTS</span><b>Accounts</b><p>Pictures without rings, each with its badge. With one account the list has one row and no badge.</p></figcaption></figure>
+      </div>
+    </div>
+
+    <div class="opt">
+      <h3>One account: no badge anywhere</h3>
+      <p>The app already hides the row of account chips and the badges on inbox rows when only one account is connected. Your steer finishes the job. The table says what else changes; the last two rows went a step past your steer, and you accepted them.</p>
+      <div class="panels" style="margin-top:0">
+        <div class="panel wide">
+          <div class="tw"><table class="tbl">
+            <tr><th>Place</th><th>Today, with one account</th><th>After</th></tr>
+            <tr><td>Account chips under the title; badges on inbox rows and on the Requests card</td><td>Hidden already</td><td>No change</td></tr>
+            <tr><td>Your accounts at the top of the inbox</td><td>One picture with a ring</td><td>One picture, 30 pt, in the round glass button</td></tr>
+            <tr><td>The field you type in</td><td>Your picture with ring and badge</td><td>Your picture alone. “Message as Alex” stays, so the idea is familiar when a second account arrives</td></tr>
+            <tr><td>Accounts list; “You” in a group’s members; the signed-out banner</td><td>Ring, and a badge on the first two</td><td>Picture alone</td></tr>
+            <tr><td>Naming an account, its detail page, “Add another?”</td><td>Ring and badge</td><td>No ring; <b>the badge stays</b>, because this is where you choose it</td></tr>
+            <tr><td>Your bubbles, the send button, the faint colour at the top of a chat</td><td>The account’s colour</td><td>No change: it’s still the account’s colour</td></tr>
+            <tr><td>Story viewer</td><td>(new)</td><td>No “Viewing as” line and no badge: the field says “Reply to Maya…” and nothing names an account</td></tr>
+            <tr class="hlr"><td>The account label under the name in a chat, and at the start of a chat <span class="verdict yes" style="margin-left:0">Decided</span></td><td>Shown: “A Alex”</td><td>Hidden with one account: the name stands alone in the bubble. It is a badge with a name; with one account it tells nothing apart.</td></tr>
+            <tr class="hlr"><td>The same label in a request’s bar and under a shared video</td><td>Shown</td><td>Hidden with one account, for the same reason; the request bar then reads “@lena.ortiz wants to message you.” Chat Info keeps its “Account” line: there it answers a question.</td></tr>
+          </table></div>
+        </div>
+      </div>
+      <div class="cards w3" id="one-acct" style="margin-top:20px"></div>
+    </div>
+
+    <div class="panels">
+      <div class="panel wide">
+        <h3>Your pictures, in points: before and after</h3>
+        <div class="tw"><table class="tbl">
+          <tr><th>Place</th><th>Now: photo + gap + ring = across</th><th>After, 2+ accounts</th><th>After, 1 account</th><th>Layout</th></tr>
+          <tr><td>Top of the inbox (stack)</td><td class="n">24 + 1.5 + 1.5 = 30, 4 apart, no badge</td><td class="n">30, 6 apart, badge 12 (or the 14 pt warning)</td><td class="n">30, alone</td><td>Capsule 44 / 80 / 116 pt wide for 1 / 2 / 3 or more (was 44 / 78 / 112)</td></tr>
+          <tr><td>Field you type in</td><td class="n">28 + 1.5 + 1.5 = 34, badge 12</td><td class="n">28, badge 12</td><td class="n">28</td><td>None. The same 28 pt as the other person’s picture in the name bubble</td></tr>
+          <tr><td>Signed-out banner</td><td class="n">32 + 1.5 + 1.5 = 38, no badge</td><td class="n">32, badge 13</td><td class="n">32</td><td>None</td></tr>
+          <tr><td>“You” in a group’s members</td><td class="n">36 + 2 + 2 = 44, badge 14</td><td class="n">36, badge 14</td><td class="n">36</td><td>None</td></tr>
+          <tr><td>Accounts list</td><td class="n">44 + 2 + 2 = 52, badge 18</td><td class="n">44, badge 18</td><td class="n">44</td><td>None</td></tr>
+          <tr><td>Account detail</td><td class="n">56 + 2 + 2 = 64, badge 22</td><td class="n">56, badge 22</td><td class="n">56, badge 22 (you’re editing it)</td><td>None</td></tr>
+          <tr><td>“Log in again” sheet</td><td class="n">64 + 2 + 2 = 72, warning badge</td><td class="n">64, warning badge</td><td class="n">64, warning badge</td><td>None. The title names the account</td></tr>
+          <tr><td>Onboarding: connecting</td><td class="n">88 + 2 + 2 = 96, grey ring</td><td class="n">88</td><td class="n">88</td><td>None</td></tr>
+          <tr><td>Onboarding: “Add another?”</td><td class="n">88 + 2 + 2 = 96, badge 35</td><td class="n">88, badge 35</td><td class="n">88, badge 35 (shown on purpose)</td><td>The empty seat stays 16 pt away</td></tr>
+          <tr><td>Naming an account: the small preview</td><td class="n">24 + 1.5 + 1.5 = 30, badge 12</td><td class="n">24, badge 12</td><td class="n">24, badge 12 (preview)</td><td>None</td></tr>
+        </table></div>
+        <p style="margin:12px 0 0;font-size:13px;color:var(--page-muted)">Not rings on pictures, and unchanged: the thin outline around the selected colour when you pick an account’s colour, and the cut-out edge around every badge (it’s the background colour, not the account’s).</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================= E · TOGETHER ======================= -->
+  <section id="together">
+    <h2>E · How it reads together</h2>
+    <p class="lead">The whole set on the screens you see most: new and seen rings in the inbox with one close friend’s green star, every ringed picture a button, rings on a group’s members, badges in place of account rings, nothing at all with one account, and the viewer with reply and like. Light and dark are fixed per frame here so they can be compared.</p>
+    <div class="opt" style="margin-top:0;border-top:none;padding-top:0">
+      <h3>Inbox</h3>
+      <p>A mix on purpose: Maya is unread with a new story; Jonah’s is new and for close friends, with nothing unread; Priya’s and Ana’s are seen; Dev’s is new; Saturday Climbs is a group; the others have no story.</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-in-2l"></div></div></div><figcaption><span class="id">2 ACCOUNTS · LIGHT</span><b>Badges and rings</b><p>The badge says whose chat it is; the ring says there’s a story. The top left is two faces with badges, no rings.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-in-2d"></div></div></div><figcaption><span class="id">2 ACCOUNTS · DARK</span><b>The same, dark</b><p>White for new, like the unread dot; the star a lighter green; the same quiet grey for seen.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-in-1l"></div></div></div><figcaption><span class="id">1 ACCOUNT · LIGHT</span><b>No badge anywhere</b><p>No chips, no badges, one face at the top left. The only marks on a picture are story rings and the star.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-in-1d"></div></div></div><figcaption><span class="id">1 ACCOUNT · DARK</span><b>The same, dark</b><p>Nothing on the pictures but rings.</p></figcaption></figure>
+      </div>
+    </div>
+    <div class="opt">
+      <h3>Chats</h3>
+      <p>One person, and a group. In the group the ring is on the members, never on the group.</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-th-2l"></div></div></div><figcaption><span class="id">2 ACCOUNTS · LIGHT</span><b>One person, new story</b><p>Maya’s picture is the button. Under her name, the account label. In the field: your picture with its badge, no ring.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-g-2d"></div></div></div><figcaption><span class="id">2 ACCOUNTS · DARK</span><b>A group, members’ stories</b><p>Maya’s is new, Theo’s is seen, Sam has none. The group’s picture at the top has no ring.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-th-1l"></div></div></div><figcaption><span class="id">1 ACCOUNT · LIGHT</span><b>One person, close friends</b><p>The name stands alone (no account label); your picture in the field has no badge. Jonah’s ring carries the green star.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-g-1d"></div></div></div><figcaption><span class="id">1 ACCOUNT · DARK</span><b>A group, one account</b><p>The same rings; no account label under the group’s name.</p></figcaption></figure>
+      </div>
+    </div>
+    <div class="opt">
+      <h3>Viewer</h3>
+      <p>The viewer is always dark. What changes is whether an account is named.</p>
+      <div class="frames" data-cap=".62">
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-sv-2"></div></div></div><figcaption><span class="id">2 ACCOUNTS</span><b>Reply, like, and as whom</b><p>“Reply as Alex Studio” with your picture and badge, always there; a liked heart, black on white.</p></figcaption></figure>
+        <figure><div class="dw"><div class="device"><div class="phone" data-f="e-sv-1"></div></div></div><figcaption><span class="id">1 ACCOUNT</span><b>Reply and like</b><p>“Reply to Jonah…”, the heart, and the close-friends star beside the time. No account anywhere.</p></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= WRAP-UP ======================= -->
+  <section id="wrap">
+    <h2>In short</h2>
+    <div class="panels" style="margin-top:8px">
+      <div class="panel">
+        <h3>The design</h3>
+        <ul class="notes">
+          <li><b>The ring.</b> New: solid ink. Seen: thin grey. No story: nothing. Close friends: the new ring with a green star at the top right, only while new.</li>
+          <li><b>Where.</b> Everywhere a person’s picture appears in a chat they’re part of: inbox rows, the name bubble, start of chat, Chat Info, a group’s members, their card, and beside their messages. Never the group’s own picture, requests, search, or your own pictures.</li>
+          <li><b>The tap.</b> A ringed picture opens the story: in the name bubble and in inbox rows. The name opens Chat Info; the rest of a row opens the chat. In a group, a face opens the card and the card has “View Story”. “View Story” is also in a chat’s ··· menu.</li>
+          <li><b>The viewer.</b> The player’s sibling. Item bars, who and when, close at the top left. At the bottom “Reply as Alex Studio” and a heart. A notice once, ever, inside the viewer, before anything is fetched. Seen after a second, or at once on a like or reply. Ends back where you opened it.</li>
+          <li><b>Reply and like.</b> A reply is a message in the chat. A like is a switch that leaves no message; the heart is plain ink. No quick emoji reactions.</li>
+          <li><b>Account rings go.</b> Your pictures lose their ring in all ten places. Two or more accounts: the badge, and one badge per picture in the top-left stack. One account: no badge, no account label, no “Viewing as”.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>What’s left</h3>
+        <ul class="notes">
+          <li><b>One assumption of mine:</b> “Not Now” on the notice doesn’t use it up; it shows again until you’ve said “View Story” once. Say if it should count as shown.</li>
+          <li><b>Raised by the inbox tap:</b> a story opened from the inbox closes back to the inbox, and a reply sent from there moves that chat to the top of the list, like any message. I’ve drawn it that way; nothing else in the list changes.</li>
+          <li><b>Raised by “once, ever”:</b> if you add a second account later, the notice doesn’t return. From then on the badge on the row and “Reply as…” in the viewer are the only things that say which account will be seen. They are always there.</li>
+          <li><b>Proven on the test accounts</b> (2 December): the ring’s data with real stories up, new, seen and close friends; opening a story; marking seen; replying; liking and un-liking; and that Instagram tells the app, per item, that it is for close friends, that you’ve liked it, and that replies are off (for the whole account at once, old stories included).</li>
+          <li><b>From the technical write-up:</b> whether showing stories changes the App Store listing; Android, which gets the ring for free but needs its own viewer.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>What would change if accepted</h3>
+        <p>Nothing has been edited. In <code>DESIGN.md</code>:</p>
+        <ul class="notes">
+          <li><b>§0, §1:</b> “a ring means a story, never an account”; the one exception to “colour means account” (the close-friends star), with its rules; principle 4 gains “one person’s story at a time; no tray, no next person”.</li>
+          <li><b>§2.1, §2.3:</b> a new screen, the story viewer (M3), reached from I1, T1, T3 and the person card.</li>
+          <li><b>§3.1, §3.2, §3.5:</b> no ring on your pictures; AccountAvatar and AccountStack rewritten (30 pt photos, 6 pt apart, 44 / 80 / 116, one badge per picture).</li>
+          <li><b>§3.3:</b> rows for the viewer: “Reply as”, the notice.</li>
+          <li><b>§3.6:</b> rule 3 gets its exception; rule 6 widened (one account: no badge, no label, no “Viewing as”; the request bar reads “wants to message you”); a new rule 8 (rings are stories; one badge per picture).</li>
+          <li><b>§3.7, §11:</b> the VoiceOver wording here, including the row’s “View story” action; Reduce Motion and Low Power for the viewer.</li>
+          <li><b>I1, I3, I4:</b> rings on rows; the ringed picture as a second target in a row.</li>
+          <li><b>T1, T2, T3, M1:</b> the name bubble’s two targets and the menu item; rings on members, faces and the card; the label hidden with one account.</li>
+          <li><b>§6.7:</b> story replies are described as a small thumbnail above the text; the app shows the story card with the words under it. Bring it in line, and add “sent from the viewer”.</li>
+          <li><b>O4, O6, A1, A2, A3, §7.2:</b> pictures without rings; the banner’s badge; the stack’s single badge.</li>
+          <li><b>§8.1:</b> the new colour. <b>§8.4:</b> “thread header 36” is out of date (28).</li>
+          <li><b>§9, §10, §12, §13:</b> viewer motion; a light haptic for a like; the new strings; StoryRing and StoryViewer in the mapping.</li>
+        </ul>
+        <p style="margin-top:12px">In <code>Tokens.swift</code>: <b>one new colour</b>, <code>storyCloseFriends</code> #1E8747 / #55BF7C, in its own namespace, for the star only. The rings use <code>.primary</code> and <code>.inkSecondary</code>; the heart is white and black. Also to update: <code>specs.md</code>, the CHANGELOG, and the line in the agents’ notes that says the account picture draws a ring outside its frame.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+  <footer class="foot">Ferry Messenger · design v4, 2026-12-02 · stories, final after three rounds of the owner’s decisions. Nothing here is built. Self-contained file: no fonts, images or scripts are fetched.</footer>
+</div>
+
+<script>
+(function(){
+  /* ---------- theme toggle (per-viewer convenience; storage may be unavailable) ---------- */
+  var KEY = 'ferry-design-v4-theme', root = document.documentElement;
+  var buttons = document.querySelectorAll('.seg button');
+  function apply(t){
+    if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === (t || 'auto'))); });
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  apply(saved || 'auto');
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.getAttribute('data-t'); apply(t);
+      try { localStorage.setItem(KEY, t); } catch (e) {}
+    });
+  });
+
+  function I(id, extra){ return '<svg class="i"' + (extra ? ' ' + extra : '') + '><use href="#i-' + id + '"/></svg>'; }
+
+  /* ---------- data: fictional accounts and contacts (the same people as mockups-v3) ---------- */
+  var ACC = {
+    A: {cls:'a-ocean', mk:'A', name:'Alex', handle:'alex.personal', av:'own-a'},
+    S: {cls:'a-ember', mk:'S', name:'Alex Studio', handle:'alexstudio', av:'own-s', pro:true},
+    B: {cls:'a-grape', mk:'B', name:'Band', handle:'nightowls.band', av:'own-b'},
+    M: {cls:'a-teal', mk:'M', name:'Market', handle:'alex.market', av:'own-m'},
+    D: {cls:'a-moss', mk:'D', name:'Dogs', handle:'alex.dogs', av:'own-d'}
+  };
+  var WHO = {
+    maya: {av:'pp pp-maya', name:'Maya Chen', first:'Maya'},
+    jonah: {av:'pp pp-jonah', name:'Jonah Reyes', first:'Jonah'}
+  };
+  /* s: 'new' | 'cf' (new, for close friends) | 'seen' | undefined (no story) */
+  var CH2 = [
+    {n:'Maya Chen', a:'S', av:'pp pp-maya', t:'9:41', un:1, s:'new', pv:I('reel') + ' Sent a reel by @tidepool.films'},
+    {n:'Northwind Coffee', a:'S', av:'br-north', g:'☕', t:'9:12', un:1, pv:'Could you send the invoice for the menu shoot when you get a sec?'},
+    {n:'Priya Raman', a:'A', av:'pp pp-priya', t:'8:50', typing:1, s:'seen', pv:'typing…'},
+    {n:'Jonah Reyes', a:'A', av:'pp pp-jonah', t:'8:31', s:'cf', pv:'You: see you there'},
+    {n:'Saturday Climbs', a:'A', grp:['pp-theo','pp-sam'], t:'Yesterday', pv:'Theo: ' + I('mic') + ' Voice message · 0:21'},
+    {n:'Ana Lucía', a:'S', av:'pp pp-ana', t:'Yesterday', s:'seen', pv:I('photo') + ' Photo'},
+    {n:'Dev Patel', a:'A', av:'pp pp-dev', t:'Mon', s:'new', pv:'You: Here’s the moodboard'},
+    {n:'Sam Okafor', a:'S', av:'pp pp-sam', t:'Sun', pv:'Thanks again, the prints look great'}
+  ];
+  var CH1 = [
+    {n:'Maya Chen', a:'A', av:'pp pp-maya', t:'9:41', un:1, s:'new', pv:I('reel') + ' Sent a reel by @tidepool.films'},
+    {n:'Theo Park', a:'A', av:'pp pp-theo', t:'9:12', un:1, pv:'Thinking the north wall at 9. You in?'},
+    {n:'Priya Raman', a:'A', av:'pp pp-priya', t:'8:50', typing:1, s:'seen', pv:'typing…'},
+    {n:'Jonah Reyes', a:'A', av:'pp pp-jonah', t:'8:31', s:'cf', pv:'You: see you there'},
+    {n:'Saturday Climbs', a:'A', grp:['pp-theo','pp-sam'], t:'Yesterday', pv:'Theo: ' + I('mic') + ' Voice message · 0:21'},
+    {n:'Ana Lucía', a:'A', av:'pp pp-ana', t:'Yesterday', s:'seen', pv:I('photo') + ' Photo'},
+    {n:'Dev Patel', a:'A', av:'pp pp-dev', t:'Mon', s:'new', pv:'You: Here’s the moodboard'},
+    {n:'Sam Okafor', a:'A', av:'pp pp-sam', t:'Sun', pv:'Thanks again, the prints look great'}
+  ];
+
+  /* ---------- pieces ---------- */
+  /* ring metrics by picture size: gap, line (new), line (seen) */
+  function rs(z){
+    var g = z <= 36 ? 1.5 : z <= 52 ? 2 : z <= 64 ? 2.5 : 3, w = z <= 52 ? 2 : z <= 88 ? 3 : 3.5, n = z <= 52 ? 1 : 1.5;
+    return '--z:' + z + 'px;--sg:' + g + 'px;--sw:' + w + 'px;--sn:' + n + 'px;';
+  }
+  /* the close-friends star: green, on a disc of the surface colour that interrupts the ring at the top right */
+  function star(z){
+    var m = z <= 28 ? 13 : z <= 36 ? 14 : z <= 52 ? 18 : z <= 64 ? 20 : z <= 88 ? 24 : 30, off = (z * .16 - m / 2).toFixed(1);
+    return '<span class="star" style="width:' + m + 'px;height:' + m + 'px;right:' + off + 'px;top:' + off + 'px"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span>';
+  }
+  function av(cls, z, story, inner, style){
+    return '<div class="av ' + cls + (story ? ' s-' + story : '') + '" style="' + rs(z) + (style || '') + '">' + (inner || '') + (story === 'cf' ? star(z) : '') + '</div>';
+  }
+  /* the account badge: centre at 84% of the picture, cut out of the surface */
+  function mk(id, z, m, edge){
+    var a = ACC[id]; m = m || Math.max(12, Math.round(z * .4));
+    var off = (z * .16 - m / 2).toFixed(1), r = z <= 32 ? 1.5 : z >= 80 ? 3 : 2;
+    return '<span class="mk ' + a.cls + '" style="width:' + m + 'px;height:' + m + 'px;font-size:' + (m * .55).toFixed(1) + 'px;line-height:' + m + 'px;right:' + off + 'px;bottom:' + off + 'px;' +
+      (edge ? '' : 'box-shadow:0 0 0 ' + r + 'px var(--ring-bg,var(--bg))') + '">' + a.mk + '</span>';
+  }
+  function tag(id, sm, withHandle){
+    var a = ACC[id];
+    return '<span class="tag' + (sm ? ' sm' : '') + ' ' + a.cls + '"><span class="mi ' + (sm ? 's14' : 's16') + '">' + a.mk + '</span><span class="tx">' + a.name +
+      (withHandle ? ' <span class="h">· @' + a.handle + '</span>' : '') + '</span></span>';
+  }
+  function row(c, o){
+    var st = o.story === 'none' ? '' : (c.s || '');
+    var m = o.mark ? mk(c.a, 52, 20) : '';
+    var a = c.grp ? '<div class="grp"><div class="av pp ' + c.grp[0] + '"></div><div class="av pp ' + c.grp[1] + '"></div>' + m + '</div>' : av(c.av, 52, st, (c.g || '') + m);
+    return '<div class="row' + (c.un ? ' un' : '') + '">' + (c.un ? '<span class="dot"></span>' : '') + a +
+      '<div class="tx"><div class="l1"><span class="nm">' + c.n + '</span><span class="tm">' + c.t + '</span></div><div class="pv' + (c.typing ? ' typing' : '') + '">' + c.pv + '</div></div></div>';
+  }
+  function badge(kind){ return kind === 'warn' ? '<span class="sbg">' + I('warnf', 'style="font-size:10px"') + '</span>' : '<span class="sbg"><span class="spin"></span></span>'; }
+  /* the stack as built: 24 pt photos with rings, 4 pt apart */
+  function stackOld(ids, st){
+    st = st || {};
+    var shown = ids.length <= 3 ? ids : ids.slice(0, 2), hidden = ids.slice(shown.length);
+    var h = shown.map(function(id){ var a = ACC[id]; return '<span class="sa ' + a.cls + '"><span class="av own ' + a.av + '"></span>' + (st[id] ? badge(st[id]) : '') + '</span>'; }).join('');
+    if (hidden.length) h += '<span class="sa more">+' + hidden.length + '</span>';
+    return '<span class="gcap glass stk3">' + h + '</span>';
+  }
+  /* proposed: 30 pt photos, 6 pt apart, one badge each (the account's, or the warning). plain = faces only. */
+  function stackNew(ids, st, plain){
+    st = st || {};
+    var multi = ids.length > 1, shown = ids.length <= 3 ? ids : ids.slice(0, 2), hidden = ids.slice(shown.length);
+    var h = shown.map(function(id){ var a = ACC[id];
+      return '<span class="sa"><span class="av ' + a.av + '">' + (st[id] || !multi || plain ? '' : mk(id, 30, 12)) + '</span>' + (st[id] ? badge(st[id]) : '') + '</span>'; }).join('');
+    if (hidden.length){
+      var hb = null;
+      hidden.forEach(function(id){ if (st[id] === 'warn') hb = 'warn'; else if (st[id] === 'busy' && !hb) hb = 'busy'; });
+      h += '<span class="sa more">+' + hidden.length + (hb ? badge(hb) : '') + '</span>';
+    }
+    return '<span class="gcap glass stk4">' + h + '</span>';
+  }
+  function widthOld(n){ var k = Math.min(n, 3); return n <= 1 ? 44 : 14 + k * 30 + (k - 1) * 4; }
+  function widthNew(n){ var k = Math.min(n, 3); return n <= 1 ? 44 : 14 + k * 30 + (k - 1) * 6; }
+  function fbtn(n){ return '<span class="gb glass">' + I('folders') + (n ? '<span class="bdg">' + n + '</span>' : '') + '</span>'; }
+  function chips(ids, top){
+    var h = '<span class="chip all on-all">All <span class="ct">2</span></span>';
+    ids.forEach(function(id){ var a = ACC[id];
+      h += '<span class="chip ' + a.cls + '"><span class="mi">' + a.mk + '</span>' + a.name + (id === 'S' ? ' <span class="ct">2</span>' : '') + '</span>'; });
+    return '<div class="scope" style="top:' + top + 'px">' + h + '</div>';
+  }
+  function bottomBar(){ return '<div class="bb"><div class="srch glass">' + I('search') + 'Search</div><span class="gb glass">' + I('compose') + '</span></div>'; }
+  function banner(id, old){
+    var a = ACC[id];
+    var pic = old ? '<span class="av own ' + a.av + ' ' + a.cls + '" style="--z:32px;--gap:1.5px;--rw:1.5px;margin:3px"></span>'
+                  : '<span class="av ' + a.av + '" style="--z:32px;margin:3px">' + mk(id, 32, 13) + '</span>';
+    return '<div style="position:absolute;left:12px;right:12px;top:160px;z-index:36;border-radius:22px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start" class="glass">' + pic +
+      '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;line-height:20px">' +
+      '<svg class="i" style="color:var(--warn-g);font-size:15px"><use href="#i-warnf"/></svg>' + a.name + ' is signed out</div>' +
+      '<div style="font-size:13px;line-height:18px;color:var(--label-2)">New messages to @' + a.handle + ' aren’t arriving.</div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><span class="sbtn dark">Log In</span><span class="sbtn">Later</span></div></div></div>';
+  }
+  function inbox(o){
+    var ids = o.accs || ['A', 'S'], multi = ids.length > 1, list = multi ? CH2 : CH1;
+    var top = (multi ? 160 : 112) + (o.banner ? 108 : 0);
+    var sw = o.old ? widthOld(ids.length) : widthNew(ids.length), inset = Math.max(sw + 10, 56);
+    var h = '<div class="list" style="top:' + top + 'px">' + list.slice(0, Math.floor((774 - top) / 76)).map(function(c){ return row(c, {mark: multi, story: o.story}); }).join('') + '</div>' +
+      '<div class="edge-top" style="--eh:' + (top + 10) + 'px"></div><div class="edge-bot"></div>' +
+      '<div class="tb">' + (o.old ? stackOld(ids, o.st) : stackNew(ids, o.st)) +
+      '<div class="ntitle" style="left:' + inset + 'px;right:' + inset + 'px"><b>Chats</b></div>' + fbtn(o.badge) + '</div>' +
+      (multi ? chips(ids, 108) : '') + (o.banner ? banner(o.banner, o.old) : '') + bottomBar() + (o.extra || '');
+    return {cls: o.th || '', html: h};
+  }
+
+  /* ---------- thread ---------- */
+  function back(){ return '<span class="gb glass">' + I('chev-l') + '</span>'; }
+  function more(){ return '<span class="gb glass" style="color:var(--acc-ink)">' + I('ellipsis') + '</span>'; }
+  function composer(id, multi){
+    var a = ACC[id];
+    return '<div class="comp"><span class="gb glass">' + I('plus') + '</span><div class="field glass"><span class="av ' + a.av + '" style="--z:28px">' + (multi ? mk(id, 28, 12) : '') + '</span><span class="phd">Message as ' + a.name + '</span>' + I('mic', 'style="font-size:21px;margin-right:6px;color:var(--label-2)"') + '</div></div>';
+  }
+  function header(o){
+    return '<div class="thcap glass">' + (o.pic || av(o.av, 28, o.story)) + '<div class="tt"><b>' + o.name + '</b>' + (o.tag ? tag(o.tag, true) : '') + '</div>' + (o.inner || '') + '</div>';
+  }
+  function msgsMaya(){
+    return '<div class="msgs"><div class="day">Today 9:31</div>' +
+      '<div class="b in first">the light at the dunes yesterday!!</div><div class="gap" style="--g:2px"></div>' +
+      '<div class="media ph-desert" style="width:190px;height:236px;align-self:flex-start"></div><div class="gap" style="--g:2px"></div>' +
+      '<div class="b in last">this is the spot for the shoot</div><div class="gap"></div>' +
+      '<div class="b out first">oh that light</div><div class="gap" style="--g:2px"></div><div class="b out last">book it for saturday</div><div class="meta-r">Seen</div></div>';
+  }
+  function msgsJonah(){
+    return '<div class="msgs"><div class="day">Today 8:24</div>' +
+      '<div class="b in">are we still on for tonight?</div><div class="gap"></div>' +
+      '<div class="b out first">yes! 7 at the pier</div><div class="gap" style="--g:2px"></div><div class="b out last">bringing the camera</div><div class="gap"></div>' +
+      '<div class="b in first">perfect</div><div class="gap" style="--g:2px"></div><div class="b in last">the tide should be out by then</div><div class="gap"></div>' +
+      '<div class="b out">see you there</div><div class="meta-r">Seen</div></div>';
+  }
+  /* o: acc, multi, story, who ('maya'|'jonah'), label (show the account label), inner (zones), extra, th */
+  function thread(o){
+    var a = ACC[o.acc], who = WHO[o.who || 'maya'], multi = o.multi !== false;
+    var h = (o.msgs || (o.who === 'jonah' ? msgsJonah() : msgsMaya())) + '<div class="edge-hard"></div><div class="wash"></div>' +
+      '<div class="tb" style="z-index:41">' + back() + more() + '</div>' +
+      header({av: who.av, name: who.name, story: o.story, tag: multi ? o.acc : null, inner: o.inner}) + composer(o.acc, multi) + (o.extra || '');
+    return {cls: a.cls + (o.th ? ' ' + o.th : ''), html: h};
+  }
+  function threadStart(){
+    var id = 'S';
+    var msgs = '<div class="msgs top"><div class="start">' + av('pp pp-maya', 64, 'new') + '<b>Maya Chen</b><span class="sub">@maya.chen</span>' + tag(id, false) + '</div>' +
+      '<div class="day">Mon 18:02</div><div class="b in first">Hi! Lena gave me your name</div><div class="gap" style="--g:2px"></div>' +
+      '<div class="b in last">Do you have time for a portrait session this month?</div><div class="gap"></div>' +
+      '<div class="b out">I do. Mornings are best</div><div class="meta-r">Seen</div></div>';
+    return thread({acc: id, story: 'new', msgs: msgs});
+  }
+  /* after a reply from the viewer: Instagram's line, the story, what you wrote (as the app already draws story replies) */
+  function threadReply(){
+    var msgs = '<div class="msgs"><div class="day">Today 9:31</div><div class="b in">this is the spot for the shoot</div><div class="gap"></div>' +
+      '<span class="eyb">Replied to @Maya Chen’s story</span>' +
+      '<div class="media ph-dusk" style="width:160px;height:284px;align-self:flex-end"><span class="auth">Story · @maya.chen</span></div><div class="gap" style="--g:2px"></div>' +
+      '<div class="b out">that light!!</div><div class="meta-r">Sent</div></div>';
+    return thread({acc: 'S', story: 'seen', msgs: msgs, extra: '<span class="callout" style="left:16px;top:470px;max-width:150px">Your reply, as a message from Alex Studio</span>'});
+  }
+  /* a group: rings on the members' faces, never on the group's own picture */
+  function groupThread(o){
+    var id = 'A', multi = o.multi !== false;
+    function inRow(avc, story, text, cls, last){ return '<div class="grow-row">' + (last ? av('pp ' + avc, 28, story) : '<span class="sp"></span>') + '<div class="b in ' + cls + '">' + text + '</div></div>'; }
+    var msgs = '<div class="msgs"><div class="day">Today 14:51</div>' +
+      '<div class="sn">Theo Park</div>' + inRow('pp-theo', '', 'Who’s in for Saturday?', 'first', false) + '<div class="gap" style="--g:2px"></div>' + inRow('pp-theo', 'seen', 'Thinking the north wall at 9', 'last', true) +
+      '<div class="sn">Maya Chen</div>' + inRow('pp-maya', 'new', 'In! I’ll bring the rope', '', true) +
+      '<div class="sn">Priya Raman</div>' + inRow('pp-priya', '', 'Can’t this week, have fun', '', true) + '<div class="gap"></div>' +
+      '<div class="b out">Count me in</div><div class="meta-r">Sent</div>' +
+      '<div class="sn">Sam Okafor</div>' + inRow('pp-sam', '', 'I can drive, 3 seats', '', true) + '</div>';
+    var h = msgs + '<div class="edge-hard"></div><div class="wash"></div><div class="tb" style="z-index:41">' + back() + more() + '</div>' +
+      header({pic: '<span class="gav" style="--z:28px">' + I('people') + '</span>', name: 'Saturday Climbs', tag: multi ? id : null}) + composer(id, multi) + (o.extra || '');
+    return {cls: ACC[id].cls + (o.th ? ' ' + o.th : ''), html: h};
+  }
+  function menu(items, nodim){
+    return (nodim ? '' : '<div class="dim"></div>') + '<div class="mpop" style="right:16px;top:106px">' + items.map(function(it){
+      return '<div class="it' + (it[3] ? ' hot' : '') + '">' + I(it[0]) + '<div><b>' + it[1] + '</b>' + (it[2] ? '<small>' + it[2] + '</small>' : '') + '</div></div>'; }).join('') + '</div>';
+  }
+  function tapZones(){
+    return thread({acc:'S', story:'new',
+      inner: '<span class="zone" style="left:-4px;right:-4px;top:-4px;bottom:-4px;border-radius:26px"></span><span class="zone" style="left:41px;top:-4px;bottom:-4px;border-width:0 0 0 1.5px"></span>',
+      extra: '<span class="callout" style="left:56px;top:112px">Picture: the story</span><span class="callout" style="left:176px;top:112px">Name: Chat Info</span>'});
+  }
+  function tapMenu(){
+    return thread({acc:'S', story:'new', extra: menu([['story','View Story','as Alex Studio',1],['info','Chat Info'],['arrow-ur','Open in Instagram'],['archive','Archive']])});
+  }
+
+  /* the inbox: every ringed picture is its own button (a 60 pt circle, the ring itself) */
+  function inboxTap(){
+    var zones = '';
+    CH2.forEach(function(c, i){ if (c.s && !c.grp) zones += '<span class="zone rnd" style="left:15px;top:' + (160 + i * 76 + 3) + 'px;width:66px;height:66px"></span>'; });
+    return inbox({extra: zones + '<span class="callout" style="left:86px;top:214px">Ringed picture: the story</span><span class="callout" style="left:248px;top:214px">The rest: the chat</span>'});
+  }
+
+  /* ---------- Chat Info, groups ---------- */
+  function infoDM(){
+    var id = 'S';
+    var h = '<div class="tb">' + back() + '<div class="ntitle"><b>Chat Info</b></div><span></span></div>' +
+      '<div style="position:absolute;left:0;right:0;top:124px;display:flex;flex-direction:column;align-items:center;gap:6px">' + av('pp pp-maya', 88, 'seen') +
+      '<div style="font-size:22px;line-height:28px;font-weight:700;margin-top:12px">Maya Chen</div><div style="font-size:17px;color:var(--label-2)">@maya.chen</div></div>' +
+      '<div style="position:absolute;left:0;right:0;top:312px"><div class="cells"><div class="cell" style="justify-content:space-between"><span>Account</span>' + tag(id, false, true) + '</div></div>' +
+      '<div class="grp-f">Replies always come from this account.</div>' +
+      '<div class="cells" style="margin-top:22px"><div class="cell" style="gap:14px">' + I('arrow-ur', 'style="font-size:20px"') + '<span>Open in Instagram</span></div><div class="cell" style="gap:14px">' + I('archive', 'style="font-size:20px"') + '<span>Archive</span></div></div></div>' +
+      '<span class="callout" style="left:256px;top:146px;max-width:120px">Seen story: a tap opens it again</span>';
+    return {cls:'grouped a-ember', html:h};
+  }
+  function infoGroup(){
+    var id = 'A';
+    function mem(avc, n, hd, story, you){
+      return '<div class="cell" style="--sep-l:70px;min-height:56px;padding:8px 16px;gap:14px;--bg:var(--cell);--ring-bg:var(--cell)">' +
+        (you ? '<span class="av own-a" style="--z:36px;margin:2px">' + mk('A', 36, 14) + '</span>' : av('pp ' + avc, 36, story, '', 'margin:2px;')) +
+        '<div class="grow"><div style="font-size:17px;line-height:21px">' + n + '</div>' + (hd ? '<div style="font-size:15px;line-height:19px;color:var(--label-2)">@' + hd + '</div>' : '') + '</div></div>';
+    }
+    var h = '<div class="tb">' + back() + '<div class="ntitle"><b>Chat Info</b></div><span></span></div>' +
+      '<div style="position:absolute;left:0;right:0;top:118px;display:flex;flex-direction:column;align-items:center;gap:6px"><span class="gav" style="--z:88px">' + I('people') + '</span>' +
+      '<div style="font-size:22px;line-height:28px;font-weight:700;margin-top:8px">Saturday Climbs</div><div style="font-size:17px;color:var(--label-2)">4 members</div></div>' +
+      '<div style="position:absolute;left:0;right:0;top:296px"><div class="cells"><div class="cell" style="justify-content:space-between"><span>Account</span>' + tag(id, false, true) + '</div></div>' +
+      '<div class="grp-f">Replies always come from this account.</div>' +
+      '<div class="grp-h" style="margin-top:22px;text-transform:uppercase">4 Members</div><div class="cells">' +
+      mem('pp-maya', 'Maya Chen', 'maya.chen', 'new') + mem('pp-sam', 'Sam Okafor', 'sam.okafor') + mem('pp-theo', 'Theo Park', 'theo.climbs', 'seen') + mem('', 'You', 'alex.personal', '', true) + '</div>' +
+      '<div class="grp-f">To add or remove people, use Instagram.</div></div>';
+    return {cls:'grouped a-ocean', html:h};
+  }
+  function person(){
+    var id = 'A';
+    var under = groupThread({}).html;
+    var h = under + '<div class="dim" style="background:rgba(0,0,0,.25)"></div><div class="sheet plain" style="top:386px"><span class="grab"></span>' +
+      '<div class="nt" style="top:44px;--ring-bg:var(--cell)">' + av('pp pp-maya', 120, 'new') +
+      '<h4 style="margin-top:20px">Maya Chen</h4><p style="margin-top:2px;font-size:17px">@maya.chen</p>' +
+      '<div class="btns"><div class="btn acc">View Story</div><div class="btn quiet">' + I('arrow-ur', 'style="font-size:18px;margin-right:6px"') + 'Open in Instagram</div></div>' +
+      '<small style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center">Opens as ' + tag(id, true) + ' Maya will see that you viewed it.</small></div></div>';
+    return {cls:'a-ocean', html:h};
+  }
+
+  /* ---------- story viewer ---------- */
+  function segs(n, cur, part){
+    var h = '';
+    for (var i = 0; i < n; i++) h += '<i' + (i < cur ? ' class="done"' : '') + '>' + (i === cur ? '<b style="width:' + part + '%"></b>' : '') + '</i>';
+    return '<div class="segs">' + h + '</div>';
+  }
+  function viewHead(o){
+    var w = WHO[o.who || 'maya'];
+    return '<div class="sv-h"><span class="gb mg">' + I('xmark') + '</span><div class="who">' + av(w.av, 32) + '<b>' + w.name + '</b>' + (o.time ? '<span>· ' + o.time + '</span>' : '') +
+      (o.cf ? '<span class="cfl"><span class="star"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></span></span>' : '') + '</div>' +
+      (o.sound ? '<span class="gb mg">' + I('speaker') + '</span>' : '') + '</div>';
+  }
+  /* 2+ accounts, when there is nothing to reply to (loading, failed, offline): the same capsule, not a field */
+  function viewingAs(id){
+    var a = ACC[id];
+    return '<div class="vas mg ' + a.cls + '"><span class="av ' + a.av + '" style="--z:28px">' + mk(id, 28, 12, true) + '</span><span>Viewing as <b>' + a.name + '</b></span></div>';
+  }
+  /* the reply field and the heart. o: single, first, text, full, bottom, liked, ink */
+  function replyBar(id, o){
+    var a = ACC[id];
+    var pic = o.single ? '' : '<span class="av ' + a.av + '" style="--z:28px">' + mk(id, 28, 12, true) + '</span>';
+    var mid = o.text ? '<span class="txt">' + o.text + '</span><span class="snd">' + I('arrow-up') + '</span>'
+      : '<span class="phd">' + (o.single ? 'Reply to ' + (o.first || 'Maya') + '…' : 'Reply as <b>' + a.name + '</b>') + '</span>';
+    var field = '<div class="rf mg ' + a.cls + (o.full ? ' full' : '') + (o.single ? ' noav' : '') + '"' + (o.bottom ? ' style="bottom:' + o.bottom + 'px"' : '') + '>' + pic + mid + '</div>';
+    return field + (o.full ? '' : '<span class="hb ' + (o.liked ? 'ink' : 'mg') + '">' + I('heart') + '</span>');
+  }
+  function keyboard(){
+    function keys(n){ var s = ''; for (var i = 0; i < n; i++) s += '<i></i>'; return s; }
+    return '<div class="kb" aria-hidden="true"><div>' + keys(10) + '</div><div>' + keys(9) + '</div><div><i class="w"></i>' + keys(7) + '<i class="w"></i></div><div><i class="w"></i><i class="w"></i><i class="sp"></i><i class="w" style="width:88px"></i></div></div>';
+  }
+  function noticeCard(id, single){
+    var a = ACC[id];
+    return '<div class="nc ' + a.cls + '"><span class="av ' + a.av + '" style="--z:64px">' + (single ? '' : mk(id, 64, 26, true)) + '</span><h4>Maya will see that you viewed it</h4>' +
+      (single ? '<p>Instagram shows people who viewed their story, so you’ll be in Maya’s list. She sees your replies and likes too.</p>'
+              : '<p>Instagram shows people who viewed their story. You’re opening this one as <b>' + a.name + '</b> (@' + a.handle + '), the account this chat belongs to. Replies and likes come from it too.</p>') +
+      '<div class="btns"><div class="btn acc">View Story</div><div class="btn quiet">Not Now</div></div><small>' + 'You’ll see this once.' + '</small></div>';
+  }
+  function viewer(o){
+    var id = o.acc || 'S', a = ACC[id], who = o.who || 'maya', first = WHO[who].first, single = !!o.single;
+    var rb = function(x){ x = x || {}; x.single = single; x.first = first; return replyBar(id, x); };
+    var chip = single ? '' : viewingAs(id);
+    var shades = '<div class="sv-top"></div><div class="sv-bot"></div>';
+    var photo = '<div class="sv-bg ph-dusk"></div>' + shades, video = '<div class="sv-bg ph-sea"></div>' + shades;
+    var head = function(x){ x = x || {}; x.who = who; x.cf = o.cf; return viewHead(x); };
+    var h = '';
+    switch (o.kind) {
+    case 'notice': h = '<div class="segs"><i></i></div>' + head() + noticeCard(id, single); break;
+    case 'loading': h = '<div class="segs"><i></i></div>' + head() + '<div class="sv-c" style="top:388px"><span class="spinner"></span></div>' + chip; break;
+    case 'failed': h = head() + '<div class="sv-c"><b>Couldn’t load Maya’s story</b><span class="s">Instagram didn’t answer. Nothing was marked as seen.</span><div class="row2"><span class="pill-btn glass">' + I('retry') + 'Try Again</span><span class="pill-btn glass">Close</span></div></div>' + chip; break;
+    case 'expired': h = head() + '<div class="sv-c"><b>This story has ended</b><span class="s">Stories last 24 hours. Maya’s finished before it could open.</span><div class="row2"><span class="pill-btn glass">Close</span></div></div>'; break;
+    case 'offline': h = head() + '<div class="sv-c"><b>You’re offline</b><span class="s">Maya’s story will open when you’re back online.</span><div class="row2"><span class="pill-btn glass">' + I('retry') + 'Try Again</span><span class="pill-btn glass">Close</span></div></div>' + chip; break;
+    case 'video': h = video + segs(4, 2, 62) + head({time:'1h', sound:1}) + rb(); break;
+    case 'zones': h = photo + segs(4, 1, 45) + head({time:'3h'}) + rb() +
+      '<div class="tapz" style="left:10px;width:118px;bottom:100px"><span>Previous</span></div><div class="tapz" style="left:136px;right:10px;bottom:100px"><span>Next</span><span class="q">Hold anywhere: pause</span><span class="q">Swipe down or up: close</span></div>'; break;
+    case 'a11y': h = photo + '<div class="segs"><i class="done"></i><i class="done"></i><i></i><i></i></div>' + head({time:'3h'}) +
+      '<div class="sv-ctl"><span class="gb mg">' + I('chev-l') + '</span><span class="gb mg">' + I('pause') + '</span><span class="gb mg">' + I('chev-r') + '</span></div>' + rb() +
+      '<span class="callout" style="left:96px;bottom:160px;background:#fff;color:#000">Previous · Pause · Next, 48 pt each</span>'; break;
+    case 'skip': h = photo + '<div class="segs"><i class="done"></i><i class="skip"></i><i><b style="width:30%"></b></i><i></i></div>' + head({time:'3h'}) + rb() +
+      '<span class="callout" style="left:70px;top:128px;background:#fff;color:#000;max-width:200px">Item 2 was skipped in under a second: its bar stays dim, and it isn’t marked seen</span>'; break;
+    case 'typing': h = photo + '<div class="sv-dim"></div>' + segs(4, 1, 45) + head({time:'3h · Paused'}) +
+      (single ? '' : '<div class="mode mg ' + a.cls + '"><span class="mi s16">' + a.mk + '</span><span>Replying as <b>' + a.name + '</b></span></div>') +
+      rb({text:'that light!!', full:true, bottom:310}) + keyboard(); break;
+    case 'sent': h = photo + segs(4, 1, 62) + head({time:'3h'}) + rb() +
+      '<div class="rb ' + a.cls + '"><div class="b out">that light!!</div><span class="stt">' + I('check', 'style="font-size:13px"') + 'Sent · it’s in your chat with Maya</span></div>'; break;
+    case 'liked': h = photo + segs(4, 1, 45) + head({time:'3h'}) + rb({liked:true}) +
+      (o.plain ? '' : '<span class="callout" style="right:14px;bottom:90px;background:#fff;color:#000;max-width:170px">Liked. Tap again to take it back</span>'); break;
+    case 'noreply': h = photo + segs(4, 1, 45) + head({time:'3h'}) +
+      '<div class="rf mg ' + a.cls + '"><span class="av ' + a.av + '" style="--z:28px">' + mk(id, 28, 12, true) + '</span><span class="two"><span>Viewing as <b>' + a.name + '</b></span><small>Maya turned off replies</small></span></div>' +
+      '<span class="hb mg">' + I('heart') + '</span>'; break;
+    default: h = photo + segs(o.n || 4, o.cur == null ? 1 : o.cur, 45) + head({time:'3h'}) + rb({liked:o.liked}) +
+      (o.note ? '<span class="callout" style="left:14px;bottom:90px;background:#fff;color:#000;max-width:190px">' + o.note + '</span>' : '');
+    }
+    return {cls:'black nosb ' + a.cls, html:h};
+  }
+
+  /* ---------- Accounts (after) ---------- */
+  function accountsAfter(){
+    function acct(id, pro){ var a = ACC[id];
+      return '<div class="cell acct" style="--sep-l:72px;padding:12px 16px;--ring-bg:var(--cell)"><span class="av ' + a.av + '" style="--z:44px">' + mk(id, 44, 18) + '</span>' +
+        '<div class="grow"><div class="nm">' + a.name + '</div><div class="hd">@' + a.handle + '</div>' + (pro ? '<div class="pro">Professional · Primary and General</div>' : '') +
+        '<div class="st ok">' + I('checkc') + 'Connected</div></div>' + I('chev-r', 'style="color:var(--label-3);font-size:14px"') + '</div>'; }
+    var under = inbox({accs:['A','S']}).html;
+    var h = under + '<div class="dim" style="z-index:45;background:rgba(0,0,0,.25)"></div><div class="sheet"><div class="stb"><span></span><b>Accounts</b><span class="gb prom">' + I('check') + '</span></div>' +
+      '<div style="position:absolute;left:0;right:0;top:78px"><div class="grp-h" style="text-transform:uppercase">Instagram accounts</div><div class="cells">' +
+      acct('A') + acct('S', true) +
+      '<div class="cell" style="gap:14px">' + I('plus', 'style="font-size:20px"') + '<span>Add Instagram account</span></div></div>' +
+      '<div class="grp-f">Each chat stays tied to the account it belongs to. Touch and hold an account, then drag to reorder the scope bar.</div></div></div>';
+    return {cls:'', html:h};
+  }
+
+  /* ---------- frames ---------- */
+  var FR = {
+    'in-all': function(){ return inbox({th:'fl'}); },
+    'in-all-d': function(){ return inbox({th:'fd'}); },
+    'th-start': threadStart,
+    'info-dm': infoDM,
+    'info-group': infoGroup,
+    'g-thread': function(){ return groupThread({extra: '<span class="callout" style="left:16px;top:300px;max-width:170px">A tap on a face opens the person’s card, as today</span>'}); },
+    'person': person,
+    'sv-cf': function(){ return viewer({kind:'photo', who:'jonah', acc:'A', cf:true, n:3, cur:0}); },
+    'tap-1': tapZones,
+    'tap-inbox': inboxTap,
+    'tap-menu': tapMenu,
+    'sv-photo': function(){ return viewer({kind:'photo', note:'Always on screen: your picture, badge and account'}); },
+    'sv-video': function(){ return viewer({kind:'video'}); },
+    'sv-zones': function(){ return viewer({kind:'zones'}); },
+    'sv-a11y': function(){ return viewer({kind:'a11y'}); },
+    'sv-one': function(){ return viewer({kind:'photo', acc:'A', single:true}); },
+    'sv-notice': function(){ return viewer({kind:'notice'}); },
+    'sv-notice-one': function(){ return viewer({kind:'notice', acc:'A', single:true}); },
+    'sv-skip': function(){ return viewer({kind:'skip'}); },
+    'sv-typing': function(){ return viewer({kind:'typing'}); },
+    'sv-sent': function(){ return viewer({kind:'sent'}); },
+    'th-reply': threadReply,
+    'sv-liked': function(){ return viewer({kind:'liked'}); },
+    'sv-noreply': function(){ return viewer({kind:'noreply'}); },
+    'sv-loading': function(){ return viewer({kind:'loading'}); },
+    'sv-failed': function(){ return viewer({kind:'failed'}); },
+    'sv-expired': function(){ return viewer({kind:'expired'}); },
+    'sv-offline': function(){ return viewer({kind:'offline'}); },
+    'd-now': function(){ return inbox({old:true, st:{S:'warn'}, banner:'S', story:'none'}); },
+    'd-after': function(){ return inbox({st:{S:'warn'}, banner:'S'}); },
+    'd-accounts': accountsAfter,
+    'e-in-2l': function(){ return inbox({th:'fl'}); },
+    'e-in-2d': function(){ return inbox({th:'fd'}); },
+    'e-in-1l': function(){ return inbox({accs:['A'], th:'fl'}); },
+    'e-in-1d': function(){ return inbox({accs:['A'], th:'fd'}); },
+    'e-th-2l': function(){ return thread({acc:'S', story:'new', th:'fl'}); },
+    'e-g-2d': function(){ return groupThread({th:'fd'}); },
+    'e-th-1l': function(){ return thread({acc:'A', who:'jonah', story:'cf', multi:false, th:'fl'}); },
+    'e-g-1d': function(){ return groupThread({multi:false, th:'fd'}); },
+    'e-sv-2': function(){ return viewer({kind:'liked', plain:true}); },
+    'e-sv-1': function(){ return viewer({kind:'photo', acc:'A', single:true, who:'jonah', cf:true, n:3, cur:0}); }
+  };
+  document.querySelectorAll('.phone[data-f]').forEach(function(p){
+    var f = FR[p.getAttribute('data-f')];
+    if (!f) return;
+    var r = f();
+    if (r.cls) r.cls.split(' ').forEach(function(c){ if (c) p.classList.add(c); });
+    p.innerHTML = r.html;
+    var cap = p.closest('figure') && p.closest('figure').querySelector('figcaption b');
+    p.setAttribute('role', 'img');
+    if (cap) p.setAttribute('aria-label', 'iPhone frame: ' + cap.textContent);
+  });
+  var sbar = '<div class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="sb-i">' +
+    '<svg width="19" height="12" viewBox="0 0 19 12"><use href="#i-signal"/></svg>' +
+    '<svg width="17" height="12" viewBox="0 0 17 12"><use href="#i-wifi"/></svg>' +
+    '<svg width="27" height="13" viewBox="0 0 27 13"><use href="#i-batt"/></svg></span></div>';
+  var chrome = '<div class="island" aria-hidden="true"></div><div class="home" aria-hidden="true"></div>';
+  /* the viewer hides the status bar, like the player */
+  document.querySelectorAll('.phone').forEach(function(p){ p.insertAdjacentHTML('beforeend', (p.classList.contains('nosb') ? '' : sbar) + chrome); });
+
+  function fill(id, html){ var el = document.getElementById(id); if (el) el.innerHTML = html; }
+  function capsule(cls, story, name, tagId){ return '<span class="thcap stat glass">' + av(cls, 28, story) + '<div class="tt"><b>' + name + '</b>' + (tagId ? tag(tagId, true) : '') + '</div></span>'; }
+
+  /* ---------- A: the ring at every size, light and dark ---------- */
+  function board(th, name){
+    function cells(label, f){ return '<div class="rl">' + label + '</div><div>' + f('') + '</div><div>' + f('seen') + '</div><div>' + f('new') + '</div><div>' + f('cf') + '</div>'; }
+    var dot = '<span class="udot"></span>', nodot = '<span class="udot off"></span>';
+    var h = '<div class="ch"></div><div class="ch">No story</div><div class="ch">Seen</div><div class="ch">New</div><div class="ch">Close friends</div>' +
+      cells('Name bubble, and beside messages in a group<br>28 pt', function(s){ return capsule('pp pp-maya', s, 'Maya'); }) +
+      cells('Group members<br>36 pt', function(s){ return av('pp pp-theo', 36, s); }) +
+      cells('Inbox, 2+ accounts<br>52 pt, unread', function(s){ return dot + av('pp pp-maya', 52, s, mk('S', 52, 20)) + nodot; }) +
+      cells('Inbox, one account<br>52 pt', function(s){ return av('pp pp-jonah', 52, s); }) +
+      cells('Start of chat<br>64 pt', function(s){ return av('pp pp-priya', 64, s); }) +
+      cells('Chat Info<br>88 pt', function(s){ return av('pp pp-ana', 88, s); });
+    return '<div><div class="board ' + th + '"><div class="bgrid">' + h + '</div></div><p style="margin:8px 4px 0;font-size:13px;color:var(--page-muted)"><b style="color:var(--page-ink)">' + name + '.</b> Seen is the same thin grey ring whether or not the story was for close friends.</p></div>';
+  }
+  fill('boards', board('fl', 'Light') + board('fd', 'Dark'));
+
+  /* ---------- A: close friends next to the two green accounts ---------- */
+  function ownB(id, z, m, extra){ var a = ACC[id], l = z <= 32 ? 1.5 : 2;
+    return '<span class="av own ' + a.av + ' ' + a.cls + '" style="--z:' + z + 'px;--gap:' + l + 'px;--rw:' + l + 'px">' + (m ? mk(id, z, m) : '') + (extra || '') + '</span>'; }
+  function ownA(id, z, m, extra){ var a = ACC[id];
+    return '<span class="av ' + a.av + '" style="--z:' + z + 'px">' + (m ? mk(id, z, m) : '') + (extra || '') + '</span>'; }
+  function cfCase(id, th, look){
+    var a = ACC[id];
+    function strip(cls, label){ return '<div class="strip ' + cls + '"><span class="lbl">' + label + '</span>' + av('pp pp-theo', 52, 'new', mk(id, 52, 20)) + av('pp pp-theo', 52, 'cf', mk(id, 52, 20)) + av('pp pp-theo', 52, 'seen', mk(id, 52, 20)) + capsule('pp pp-theo', 'cf', 'Theo Park', id) + '</div>'; }
+    return '<div class="case"><div class="bar col ' + th + '" style="gap:0;padding:14px 16px 16px">' + strip('', 'As drawn') + strip('gray', 'Greyscale') + strip('cvd', 'Red-green colour blindness, simulated') + '</div>' +
+      '<h4>' + a.name + ' (' + (id === 'D' ? 'Moss' : 'Teal') + ') · ' + look + '</h4><p>Ordinary new story · close-friends story · seen · name bubble. ' +
+      (id === 'D' ? 'Two greens on one picture: a star at the top, a lettered disc at the bottom.' : 'Teal leans blue, the star doesn’t; and they are still a star and a letter.') + '</p></div>';
+  }
+  fill('cf-cases', cfCase('D', 'fl', 'light') + cfCase('D', 'fd', 'dark') + cfCase('M', 'fl', 'light') + cfCase('M', 'fd', 'dark'));
+
+  /* ---------- A: clearances in an inbox row ---------- */
+  function clr(t, p, h, w){ return '<div class="case"><div class="bar"><div class="z2">' + h + '</div></div><h4>' + t + '</h4><p><span class="w">' + w + '</span> · ' + p + '</p></div>'; }
+  var udot = '<span class="udot"></span>';
+  fill('clear',
+    clr('New story, unread', 'Ring to the unread dot. The badge sits over the ring, bottom right.', udot + av('pp pp-maya', 52, 'new', mk('S', 52, 20)), '3.3 pt') +
+    clr('Seen story, unread', 'The thin ring leaves a little more room.', udot + av('pp pp-ana', 52, 'seen', mk('S', 52, 20)), '4.3 pt') +
+    clr('Close friends, unread', 'The same ring, a green star top right, the badge bottom right, 7 pt from the star to the name. The most a picture ever carries.', udot + av('pp pp-jonah', 52, 'cf', mk('A', 52, 20)), '3.3 pt') +
+    clr('A group', 'Two faces, never a ring: a group has no story.', udot + '<div class="grp"><div class="av pp pp-theo"></div><div class="av pp pp-sam"></div>' + mk('A', 52, 20) + '</div>', 'No ring'));
+
+  /* ---------- C: the ring after watching ---------- */
+  fill('after-ring',
+    '<div class="case"><div class="bar"><span style="zoom:1.5">' + capsule('pp pp-maya', 'seen', 'Maya Chen') + '</span></div><h4>Every item counted</h4><p>Back in the chat the ring is grey at once, without waiting for Instagram.</p></div>' +
+    '<div class="case"><div class="bar"><span style="zoom:1.5">' + capsule('pp pp-maya', 'new', 'Maya Chen') + '</span></div><h4>One item was skipped in under a second</h4><p>The ring stays new. Opening it again starts on the skipped item.</p></div>' +
+    '<div class="case"><div class="bar"><span style="zoom:1.5">' + capsule('pp pp-maya', 'seen', 'Maya Chen') + '</span></div><h4>Skipped quickly, but liked or replied</h4><p>A like or a reply marks that item seen straight away, whatever the clock says.</p></div>');
+
+  /* ---------- C: reply states and the heart ---------- */
+  function rstate(t, p, bubbleCls, status){
+    return '<div class="case"><div class="bar ph-dusk fd a-ember" style="justify-content:flex-end;align-items:flex-end;min-height:132px"><div class="rb stat"><div class="b out ' + bubbleCls + '">that light!!</div><span class="stt">' + status + '</span></div></div><h4>' + t + '</h4><p>' + p + '</p></div>';
+  }
+  fill('reply-states',
+    rstate('Sending', 'The bubble at 60%. The story has already resumed.', 'wait', 'Sending…') +
+    rstate('Sent', 'Stays two seconds, then fades. It’s in the chat.', '', I('check', 'style="font-size:13px"') + 'Sent') +
+    rstate('Not sent', 'Stays until you act. A tap tries again; your words are never lost. No automatic retry.', '', '<span class="ex">!</span>Not sent. Tap to retry.') +
+    '<div class="case"><div class="bar ph-dusk fd" style="gap:22px;min-height:132px"><span class="hb stat mg">' + I('heart') + '</span><span class="hb stat ink">' + I('heart') + '</span></div>' +
+      '<h4>The heart: off and on</h4><p>Off: a white outline on dark glass. On: a black heart on a white disc. Outline or solid, glass or disc: two differences, neither of them a colour.</p></div>');
+
+  /* ---------- B: a ringed picture in a list ---------- */
+  function prow(inner, hot){ return '<span class="prow' + (hot ? ' hot' : '') + '"><span class="udot"></span>' + inner + '<b>Maya Chen</b></span>'; }
+  var zoneC = '<span class="zone rnd"></span>';
+  function ptap(t, w, p, h){ return '<div class="case"><div class="bar"><div style="zoom:1.35;display:flex;align-items:center">' + h + '</div></div><h4>' + t + '</h4><p><span class="w">' + w + '</span> · ' + p + '</p></div>'; }
+  fill('inbox-tap',
+    ptap('The target', '60 pt circle', 'The ring is the button. 3 pt from the unread dot, 8 pt of row before the name. (The dashed line is drawn just outside the ring so it shows.)', prow('<span class="wrapz">' + av('pp pp-maya', 52, 'new', mk('S', 52, 20)) + zoneC + '</span>')) +
+    ptap('Pressing the picture', 'Opens the story', 'Only the picture dims; the row doesn’t light up. Slide off before lifting and nothing opens.', prow('<span class="wrapz dimmed">' + av('pp pp-maya', 52, 'new', mk('S', 52, 20)) + '</span>')) +
+    ptap('Pressing the row', 'Opens the chat', 'The row lights up; the picture doesn’t dim. Exactly as today.', prow(av('pp pp-maya', 52, 'new', mk('S', 52, 20)), true)) +
+    ptap('No ring', 'One target', 'A picture without a ring is just part of the row.', '<span class="prow"><span class="udot off"></span>' + av('pp pp-sam', 52, '', mk('S', 52, 20)) + '<b>Sam Okafor</b></span>'));
+
+  /* ---------- D: every account ring, before and after ---------- */
+  function fieldMini(pic){ return '<span class="field glass" style="flex:none;width:104px;padding-right:8px">' + pic + '<span class="phd">Message…</span></span>'; }
+  function warnBig(){ return '<span style="position:absolute;right:-8px;bottom:-8px;width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;z-index:3"><svg class="i" style="font-size:19px;color:var(--warn-g)"><use href="#i-warnf"/></svg></span>'; }
+  function seat(){ return '<span style="width:88px;height:88px;border-radius:50%;border:2px dashed var(--label-3);display:grid;place-items:center;color:var(--label-2);font-size:30px;margin-left:16px;flex:none">' + I('plus') + '</span>'; }
+  var AUDIT = [
+    {t:'1 · Your accounts, top of the inbox', p:'The ring was the only account signal here. Pictures grow to 30 pt and gain the badge. Cases below.', zm:1.5,
+      b: stackOld(['A','S']), a2: stackNew(['A','S']), a1: stackNew(['A'])},
+    {t:'2 · The field you type in', p:'Your picture, 28 pt. With one account it’s just your picture; “Message as Alex” still says who’s writing.', zm:1.1,
+      b: fieldMini(ownB('S', 28, 12)), a2: fieldMini(ownA('S', 28, 12)), a1: fieldMini(ownA('A', 28))},
+    {t:'3 · Accounts list', p:'44 pt. The row keeps its height; the picture has 4 pt more air on each side.', zm:1.25,
+      b: ownB('S', 44, 18), a2: ownA('S', 44, 18), a1: ownA('A', 44)},
+    {t:'4 · Account detail', p:'56 pt. This is where the badge is edited, so it shows even with one account.', zm:1,
+      b: ownB('S', 56, 22), a2: ownA('S', 56, 22), a1: ownA('A', 56, 22), c1:'1 account (editing)'},
+    {t:'5 · “Log in again” sheet', p:'64 pt with the warning. No ring, no badge: one badge per picture, and here it’s the warning. The title names the account.', zm:1,
+      b: ownB('S', 64, 0, warnBig()), a2: ownA('S', 64, 0, warnBig()), a1: ownA('A', 64, 0, warnBig())},
+    {t:'6 · Signed-out banner', p:'32 pt. No badge today, so the ring was the only account signal. It gains the badge; the triangle is already in the title.', zm:1.5,
+      b: ownB('S', 32), a2: ownA('S', 32, 13), a1: ownA('A', 32)},
+    {t:'7 · Onboarding: connecting', p:'88 pt with a grey ring “until you pick a colour”. Next to stories a grey ring means “seen”, so it goes.', zm:.75,
+      b: '<span class="av own-a" style="--z:88px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--sep)"></span>', a2: ownA('A', 88), a1: ownA('A', 88), c2:'After', c1:'After'},
+    {t:'8 · Onboarding: “Add another?”', p:'88 pt beside the empty seat. The badge you just chose stays on purpose: this screen is about having more than one.', zm:.5,
+      b: ownB('A', 88, 35) + seat(), a2: ownA('A', 88, 35) + seat(), a1: ownA('A', 88, 35) + seat(), c2:'After', c1:'After'},
+    {t:'9 · Naming an account: the preview', p:'A 24 pt copy of the typing field. A preview of the badge you’re choosing, so it always shows.', zm:1.5,
+      b: ownB('A', 24, 12), a2: ownA('A', 24, 12), a1: ownA('A', 24, 12), c1:'1 account (preview)'},
+    {t:'10 · “You” in a group’s members', p:'36 pt. The others in the list carry story rings; you never do.', zm:1.5,
+      b: ownB('A', 36, 14), a2: ownA('A', 36, 14), a1: ownA('A', 36)}
+  ];
+  function tri(c){
+    function col(el, cap){ return '<div><span class="el" style="--zm:' + (c.zm || 1) + ';--mh:' + Math.round(72 / (c.zm || 1)) + 'px">' + el + '</span><span class="cap">' + cap + '</span></div>'; }
+    return '<div class="case"><div class="tri">' + col(c.b, 'Now') + col(c.a2, c.c2 || '2+ accounts') + col(c.a1, c.c1 || '1 account') + '</div><h4>' + c.t + '</h4><p>' + c.p + '</p></div>';
+  }
+  fill('audit', AUDIT.map(tri).join(''));
+
+  /* ---------- D: the stack, case by case ---------- */
+  var STACK = [
+    {t:'Now · two accounts', w: widthOld(2), p:'24 pt pictures in rings. No badge: the ring is the account.', h: stackOld(['A','S']), old:1},
+    {t:'One account', w: widthNew(1), p:'One 30 pt face in the round button. No ring, no badge.', h: stackNew(['A'])},
+    {t:'Two accounts', w: widthNew(2), p:'The common case. Each face has its badge; 2 pt wider than today.', h: stackNew(['A','S']), rec:1},
+    {t:'Three accounts', w: widthNew(3), p:'All three, 6 pt apart: a badge is 3 pt clear of the next face.', h: stackNew(['A','S','B'])},
+    {t:'Four or more', w: widthNew(4), p:'First two, then the count. Never wider than this.', h: stackNew(['A','S','B','M'])},
+    {t:'One needs you', w: widthNew(2), p:'The warning takes that picture’s badge. The banner and the chip below name it.', h: stackNew(['A','S'], {S:'warn'})},
+    {t:'Connecting', w: widthNew(2), p:'A small spinner in the badge’s place, until it’s connected.', h: stackNew(['A','S'], {A:'busy'})},
+    {t:'Not chosen · faces only', w: widthNew(2), p:'No badge at all; the chips below carry it. Cleaner, but two accounts with the same photo look identical.', h: stackNew(['A','S'], null, true)}
+  ];
+  fill('stack-cases', STACK.map(function(c){
+    return '<div class="case' + (c.rec ? ' rec' : '') + '"><div class="bar"' + (c.old ? ' style="outline:1.5px dashed var(--anno-line);outline-offset:-1.5px"' : '') + '><div class="z2">' + c.h + '</div></div>' +
+      '<h4>' + c.t + '</h4><p><span class="w">' + c.w + ' pt</span> · ' + c.p + '</p></div>';
+  }).join(''));
+
+  /* ---------- D: one account, the name bubble ---------- */
+  fill('one-acct',
+    '<div class="case"><div class="bar"><span style="zoom:1.5">' + capsule('pp pp-jonah', 'new', 'Jonah Reyes', 'A') + '</span></div><h4>Two or more accounts</h4><p>The account label stays under the name, as today.</p></div>' +
+    '<div class="case"><div class="bar"><span style="zoom:1.5">' + capsule('pp pp-jonah', 'new', 'Jonah Reyes') + '</span></div><h4>One account <span class="verdict yes" style="margin-left:2px">Decided</span></h4><p>The name alone. The label appears the moment a second account is connected.</p></div>');
+
+  /* Frame scale: rows of frames compare side by side on wide screens (data-cap), one per line at phone width. */
+  function fit(){
+    document.querySelectorAll('.frames').forEach(function(f){
+      var w = f.clientWidth, cap = +(f.getAttribute('data-cap') || 1);
+      var s = w < 700 ? Math.min(1, w / 415) : Math.min(cap, w / 415);
+      f.style.setProperty('--s', s.toFixed(4));
+    });
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.querySelector('main'));
+})();
+</script>
+</body>
+</html>

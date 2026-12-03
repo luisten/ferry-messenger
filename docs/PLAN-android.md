@@ -147,6 +147,25 @@ count before each run; the baseline costs the same actions once more.
 
 When Android moves its pin past one of these, the Kotlin side changes in the same step. Newest first.
 
+- **Stories (iOS 1.10, design v4, proven live 2026-12-02).** The engine now says who has a story up. Nothing breaks
+  if Android ignores it: moving the pin needs **no Kotlin change**, as long as an unknown update kind is skipped.
+  - **A new update kind, `Stories`** (no room): `{"kind": "Stories", "account", "stories": {"<user ID>": {"seen",
+    "until", "close_friends_until"} | null}}`, sent when a mailbox page, a thread read or a story read changes
+    someone's ring (`null`: no story any more). Keep them by account, then user. The ring: none once `until` (ms) has
+    passed by the phone's clock; grey when `seen`; else new, with the close-friends star while `close_friends_until`
+    is still ahead. Never from a request's thread. iOS: `AppModel.stories`, `Story.ring`.
+  - **Four exports**, with their JNI functions in `jni_android.c`: `story(room, user)` → `{reel, seq}` or `{ended:
+    true, seq}` (one read; `reel` is `{user, items: [{id, ts, video, url, preview, w, h, duration, liked, can_reply,
+    close_friends, seen}], start, reply_room}`); `storySeen(room, user, item)` once an item has been on screen for
+    about a second; `storyLike(room, user, item, on)`; `storyReply(room, user, item, text, otid)` → `{id, room}`, with
+    a local echo in `reply_room` under `otid` (dropped if it fails: a retry there would send plain text). The rules
+    are the engine's (`core/chat/stories.go`): never in a request, "seen" once per item and only past Instagram's seen
+    time, a like or a reply counts as seen.
+  - **What Android has to build:** the ring on people's pictures and the viewer (DESIGN §3.8 and M3;
+    `mockups-v4-stories.html`). The engine's tests: `core/chat/stories_test.go`; its goldens `engine_stories.json` and
+    `engine_story.json`.
+  - "Load video" on a shared story now uses the same query (the old endpoint answers 500): no Kotlin change.
+
 - **A link's card is the link, not Meta's shim (after 1.7, seen on Android 2026-11-17).** A link Instagram previews
   comes in the share's `target_url` behind a redirect: the card's host read `l.facebook.com` on the sender's side and
   `l.instagram.com` on the receiver's, and a tap went through it. `core/chat`'s `share` now unwraps it (`unshim`): on

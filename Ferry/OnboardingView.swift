@@ -98,9 +98,8 @@ private struct ConnectingView: View {
                     let bobbing = health == .syncing && motion != .still
                     TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !bobbing || motion != .running)) { timeline in
                         FerryDeck(width: 150, bob: bobbing ? Crossing.pose(at: timeline.date.timeIntervalSinceReferenceDate).bob : 0) {
-                            // Neutral ring until O5 picks a color (DESIGN O4).
+                            // No mark until O5 picks one, and no ring: a grey ring is a story that's been seen.
                             AccountAvatar(identity: nil, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "", size: 88)
-                                .overlay { Circle().strokeBorder(Color(.separator), lineWidth: 2).padding(-4) }
                         }
                         .animation(.smooth(duration: 0.6), value: bobbing)  // settles when synced
                     }
@@ -264,7 +263,7 @@ private struct AddAnotherView: View {
         ScrollView {
             VStack(spacing: 16) {
                 // Room aboard (DESIGN O6, O1's echo): your account and a free seat on one deck. Side by side, never over
-                // each other (principle 9): 16 pt is 12 pt past the ring drawn outside the frame.
+                // each other (principle 9), 16 pt apart. The mark shows even for one account: this is where it was chosen.
                 FerryDeck(width: 210) {
                     HStack(spacing: 16) {
                         AccountAvatar(identity: model.identities[loginID], avatarURL: login?.profile?.avatar, initial: login?.displayName ?? "",

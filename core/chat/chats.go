@@ -33,11 +33,19 @@ type Chats struct {
 	drafts map[string]string
 	// DEBUG: a real chat shown as a request (`FERRY_DEBUG_AS_REQUEST`), so every request rule applies to it.
 	ForcedRequest string
+
+	// Stories (stories.go), by FBID: what Instagram says of each person's, their Instagram user ID (a reel's ID), the
+	// items of the story last read (by `pk`), and the items we've told Instagram we saw.
+	stories   map[string]story
+	userIDs   map[string]string
+	reels     map[string]map[string]reelItem
+	storySent map[string]bool
 }
 
 func New(account string) *Chats {
 	return &Chats{Account: account, rooms: map[string]*room{}, byLong: map[string]string{}, fbidByUserID: map[string]string{},
-		typingGen: map[string]int{}, readAt: map[string]int64{}, typingAt: map[string]int64{}, drafts: map[string]string{}}
+		typingGen: map[string]int{}, readAt: map[string]int64{}, typingAt: map[string]int64{}, drafts: map[string]string{},
+		stories: map[string]story{}, userIDs: map[string]string{}, reels: map[string]map[string]reelItem{}, storySent: map[string]bool{}}
 }
 
 // The state parts of `Room.apply` and `Room.prepend` (Room.swift), for the fields this engine reads.
@@ -248,6 +256,7 @@ func (c *Chats) Thread(t Thread) Envelope {
 	for _, u := range t.Users {
 		if u.ID != "" && u.FBID != "" {
 			c.fbidByUserID[u.ID] = u.FBID
+			c.userIDs[u.FBID] = u.ID
 		}
 	}
 	return env

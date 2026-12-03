@@ -15,6 +15,7 @@ struct RootView: View {
                 OnboardingView { onboarding = false }
             } else {
                 NavigationStack(path: $path) { InboxView(path: $path) }
+                    .storyHost()  // one viewer for the inbox, a chat and Chat Info; a sheet has its own
             }
         }
         .onChange(of: model.needsOnboarding, initial: true) { _, needed in if needed { onboarding = true; path = [] } }
@@ -99,7 +100,7 @@ struct ConnectionBanner: View {
     @ViewBuilder private var leading: some View {
         if case .account(let id) = banner, let login = model.accounts.first(where: { $0.id == id }) {
             AccountAvatar(identity: model.identities[id], avatarURL: login.profile?.avatar, initial: login.displayName,
-                          size: 32, showsMark: false)
+                          size: 32, showsMark: model.hasSeveralAccounts)
         }
     }
 

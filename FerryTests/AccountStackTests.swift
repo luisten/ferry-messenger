@@ -20,7 +20,7 @@ final class AccountStackTests: XCTestCase {
         }
     }
 
-    /// Two and a count, never three and a count: the capsule stays 112 pt at most.
+    /// Two and a count, never three and a count: the capsule stays 116 pt at most.
     func testFromFourAccountsTheFirstTwoAndACount() {
         let names = ["Alex", "Alex Studio", "Band", "Market", "Shop", "Club"]
         for count in 4...6 {
@@ -28,6 +28,14 @@ final class AccountStackTests: XCTestCase {
             XCTAssertEqual(stack.shown.map(\.name), ["Alex", "Alex Studio"])  // Accounts order
             XCTAssertEqual(stack.hidden.count, count - 2)
         }
+    }
+
+    /// One badge per picture, and it's the account's mark only when there's another account to tell it from.
+    func testMarksShowFromTwoAccounts() {
+        XCTAssertFalse(Inbox.AccountStack([account("Alex")]).showsMarks)
+        XCTAssertFalse(Inbox.AccountStack([account("Alex", .needsLogin)]).showsMarks)
+        XCTAssertTrue(Inbox.AccountStack([account("Alex"), account("Alex Studio")]).showsMarks)
+        XCTAssertTrue(Inbox.AccountStack(["Alex", "Alex Studio", "Band", "Market"].map { account($0) }).showsMarks)
     }
 
     func testNoAccountsShowNothing() {

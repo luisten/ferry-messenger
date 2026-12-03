@@ -225,8 +225,10 @@ struct AccountTag: View {
     }
 }
 
-/// One of *your* accounts: its Instagram avatar with a gap and a ring in the account color, mark at bottom-right.
-/// The ring is drawn outside the frame (like the mockup's box-shadow), so `size` is the photo's size.
+/// One of *your* accounts: its Instagram picture, with the account's mark at bottom-right. Never a ring: a ring is a
+/// story (design v4). The mark says whose the picture is, so it shows with two or more accounts
+/// (`AppModel.hasSeveralAccounts`), and always where it's being chosen (O5, O6, A2); the mark's cut-out reaches about
+/// 3 pt past the picture.
 struct AccountAvatar: View {
     let identity: AccountIdentity?
     let avatarURL: String?
@@ -235,14 +237,10 @@ struct AccountAvatar: View {
     var showsMark = true
 
     var body: some View {
-        let line: CGFloat = size <= 32 ? 1.5 : 2
         MXCImage(mxc: avatarURL, size: size, initial: initial)
             .overlay {
-                if let identity { Circle().strokeBorder(identity.color.fill, lineWidth: line).padding(-2 * line) }
-            }
-            .overlay {
                 if showsMark, let identity {
-                    AccountMark(identity: identity, size: max(12, size * 0.4), ring: line).position(x: size * 0.84, y: size * 0.84)
+                    AccountMark(identity: identity, size: max(12, size * 0.4), ring: size <= 32 ? 1.5 : 2).position(x: size * 0.84, y: size * 0.84)
                 }
             }
     }
