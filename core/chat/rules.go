@@ -237,8 +237,8 @@ func (c *Chats) DraftRecipient(id string) (user string, ok bool) {
 	return user, ok
 }
 
-// Load is a thread from a mailbox page or a read, with what follows from it: the draft it replaces moves there, and
-// (DEBUG) the chat shown as a request is one here too.
+// Load is a thread from a mailbox page or a read, with what follows from it: the draft it replaces moves there,
+// (DEBUG) the chat shown as a request is one here too, and its people's story rings (never a request's: stories.go).
 func (c *Chats) Load(t Thread) []Envelope {
 	env := c.Thread(t)
 	out := []Envelope{env}
@@ -254,6 +254,9 @@ func (c *Chats) Load(t Thread) []Envelope {
 		if j := r.bridgeUpdate(func(channel map[string]any) { channel["com.beeper.message_request"] = true }); j != nil {
 			out = append(out, c.put(env.Room, r, *j))
 		}
+	}
+	if !r.isRequest() {
+		out = append(out, c.storiesOf(t.Users)...)
 	}
 	return out
 }

@@ -61,6 +61,7 @@ ONE(deleteThread, IGDeleteThread)
 TWO(search, IGSearch)
 TWO(openDM, IGOpenDM)
 TWO(resolveMedia, IGResolveMedia)
+TWO(story, IGStory)
 TWO(unsend, IGUnsend)
 ONE(markRead, IGMarkRead)
 ONE(session, IGSession)
@@ -109,6 +110,29 @@ JNIEXPORT jbyteArray FN(edit)(JNIEnv *env, jclass c, jbyteArray room, jbyteArray
   char *a = in(env, room), *b = in(env, message), *d = in(env, text);
   jbyteArray r = out(env, IGEdit(a, b, d));
   free(a), free(b), free(d);
+  return r;
+}
+
+JNIEXPORT jbyteArray FN(storySeen)(JNIEnv *env, jclass c, jbyteArray room, jbyteArray user, jbyteArray item) {
+  char *a = in(env, room), *b = in(env, user), *d = in(env, item);
+  jbyteArray r = out(env, IGStorySeen(a, b, d));
+  free(a), free(b), free(d);
+  return r;
+}
+
+JNIEXPORT jbyteArray FN(storyLike)(JNIEnv *env, jclass c, jbyteArray room, jbyteArray user, jbyteArray item,
+                                   jboolean on) {
+  char *a = in(env, room), *b = in(env, user), *d = in(env, item);
+  jbyteArray r = out(env, IGStoryLike(a, b, d, on));
+  free(a), free(b), free(d);
+  return r;
+}
+
+JNIEXPORT jbyteArray FN(storyReply)(JNIEnv *env, jclass c, jbyteArray room, jbyteArray user, jbyteArray item,
+                                    jbyteArray text, jbyteArray otid) {
+  char *a = in(env, room), *b = in(env, user), *d = in(env, item), *e = in(env, text), *f = in(env, otid);
+  jbyteArray r = out(env, IGStoryReply(a, b, d, e, f));
+  free(a), free(b), free(d), free(e), free(f);
   return r;
 }
 

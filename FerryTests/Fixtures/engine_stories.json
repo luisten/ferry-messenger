@@ -1,0 +1,59 @@
+{
+ "close_friends": [
+  {
+   "kind": "Stories",
+   "stories": {
+    "@ig_17841400000000302": {
+     "seen": false,
+     "until": 1796315269000,
+     "close_friends_until": 1796315269000
+    }
+   }
+  }
+ ],
+ "close_friends_then_new": [
+  {
+   "kind": "Stories",
+   "stories": {
+    "@ig_17841400000000302": {
+     "seen": false,
+     "until": 1796315708000,
+     "close_friends_until": 1796315269000
+    }
+   }
+  }
+ ],
+ "new": [
+  {
+   "kind": "Stories",
+   "stories": {
+    "@ig_17841400000000302": {
+     "seen": false,
+     "until": 1796289663000
+    }
+   }
+  }
+ ],
+ "partly_seen": [
+  {
+   "kind": "Stories",
+   "stories": {
+    "@ig_17841400000000302": {
+     "seen": false,
+     "until": 1796314023000
+    }
+   }
+  }
+ ],
+ "seen": [
+  {
+   "kind": "Stories",
+   "stories": {
+    "@ig_17841400000000302": {
+     "seen": true,
+     "until": 1796289663000
+    }
+   }
+  }
+ ]
+}

@@ -42,6 +42,16 @@ enum Scenery {
     static var foam: Color { Color(UIColor(rgb: 0x9ED6E2)) }
 }
 
+/// The close-friends star (design v4): the one colour in the app that is neither an account nor a status, so it's
+/// kept to that one small shape on a new story's ring, and beside the time in the viewer. Never a ring, text, a tint
+/// or a filled badge; a namespace, like the sea's, so it can't be picked up as one. 4.55 on white, 4.08 on #F2F2F7;
+/// dark 9.13 on black, 7.40 on #1C1C1E.
+enum StoryColor {
+    static var closeFriends: Color { dynamic(light: 0x1E8747, dark: 0x55BF7C) }
+    /// In the viewer the star sits on black whatever the appearance.
+    static var closeFriendsOnBlack: Color { Color(UIColor(rgb: 0x55BF7C)) }
+}
+
 /// A colour that follows light/dark mode and Increase Contrast.
 private func dynamic(light: UInt32, dark: UInt32, lightHigh: UInt32? = nil, darkHigh: UInt32? = nil) -> Color {
     traitColor { traits in

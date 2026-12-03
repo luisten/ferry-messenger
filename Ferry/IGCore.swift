@@ -129,6 +129,35 @@ nonisolated enum IGCore {
         _ = try result(call([room]) { IGMarkRead($0[0]) })
     }
 
+    // MARK: Stories (the engine's rules: core/chat/stories.go)
+
+    /// A story opened from a chat: one read, never in a request. Nil when it has ended; its ring comes as an update,
+    /// up to `seq`.
+    @concurrent static func story(_ room: String, user: String) async throws -> (reel: Story.Reel?, seq: Int) {
+        struct Answer: Decodable {
+            var reel: Story.Reel?
+            var seq: Int?
+        }
+        let answer = try JSONDecoder().decode(Answer.self, from: result(call([room, user]) { IGStory($0[0], $0[1]) }))
+        return (answer.reel, answer.seq ?? 0)
+    }
+
+    /// An item has been on screen for about a second: the engine tells Instagram once per item, and only when
+    /// Instagram doesn't have it as seen. The ring's change comes as an update, up to the returned `seq`.
+    @concurrent static func storySeen(_ room: String, user: String, item: String) async throws -> Int {
+        try answer(call([room, user, item]) { IGStorySeen($0[0], $0[1], $0[2]) }).seq ?? 0
+    }
+
+    /// Our like on an item, or taking it back. Not a message; it counts as having seen the item.
+    @concurrent static func storyLike(_ room: String, user: String, item: String, on: Bool) async throws -> Int {
+        try answer(call([room, user, item]) { IGStoryLike($0[0], $0[1], $0[2], on ? 1 : 0) }).seq ?? 0
+    }
+
+    /// A reply to an item: a message in our DM with them (`otid`: its local echo's). It counts as having seen the item.
+    @concurrent static func storyReply(_ room: String, user: String, item: String, text: String, otid: String) async throws -> String? {
+        try answer(call([room, user, item, text, otid]) { IGStoryReply($0[0], $0[1], $0[2], $0[3], $0[4]) }).id.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     /// The app went to the background: every socket closes, retries stop and folder paging waits, so nothing new
     /// starts while the app isn't on screen. Chats stay.
     @concurrent static func pause() async { _ = call([]) { _ in IGPause(); return nil } }

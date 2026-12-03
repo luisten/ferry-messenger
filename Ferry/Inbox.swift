@@ -196,7 +196,8 @@ nonisolated enum Inbox {
     }
 
     /// On screen the account's tag ends the title ("@lena.ortiz wants to message [S Studio]"), so the words stop at
-    /// "message"; VoiceOver reads one sentence with the account's name instead.
+    /// "message"; VoiceOver reads one sentence with the account's name instead. With one account (`account` nil) there's
+    /// no tag: "… wants to message you."
     static func requestTitle(requester: String, account: String?) -> RequestTitle {
         guard let account else { return RequestTitle(shown: "\(requester) wants to message you.", spoken: "\(requester) wants to message you.") }
         return RequestTitle(shown: "\(requester) wants to message", spoken: "\(requester) wants to message \(account).")
@@ -205,8 +206,8 @@ nonisolated enum Inbox {
     // MARK: Account stack (DESIGN §3.5)
 
     /// The inbox toolbar's accounts, side by side and never over each other (principle 9): all of them up to three,
-    /// else the first two and a "+N" disc, so the capsule is never wider than 112 pt. A problem is a badge on the
-    /// avatar of the account it's about, or on "+N" when that account is behind it.
+    /// else the first two and a "+N" disc, so the capsule is never wider than 116 pt. Each picture has one badge: its
+    /// account's mark, or its problem in the mark's place; "+N" has the problem of an account behind it.
     struct AccountStack: Equatable, Sendable {
         enum Status: Equatable, Sendable {
             case needsYou, connecting
@@ -233,6 +234,9 @@ nonisolated enum Inbox {
             shown = Array(accounts.prefix(count))
             hidden = Array(accounts.dropFirst(count))
         }
+
+        /// With one account nothing needs telling apart: its picture has no mark (a problem still shows).
+        var showsMarks: Bool { shown.count + hidden.count > 1 }
 
         /// The "+N" disc's badge: needs-you wins over connecting.
         var hiddenStatus: Status? {
@@ -261,8 +265,8 @@ nonisolated enum Inbox {
     }
 
     /// The inbox subtitle in an account scope: "@handle", "@handle · Primary" for a professional account (General is in
-    /// the Folders menu), or just "Primary" beside a 112 pt stack (three or more accounts), where the title has about
-    /// 120 pt. The handle is still in Chat Info and Accounts.
+    /// the Folders menu), or just "Primary" beside a 116 pt stack (three or more accounts), where the title has about
+    /// 116 pt. The handle is still in Chat Info and Accounts.
     static func scopeSubtitle(handle: String?, isProfessional: Bool, accounts: Int) -> String {
         guard let handle else { return "" }
         guard isProfessional else { return "@\(handle)" }

@@ -124,17 +124,24 @@ there anyway. Apple silicon Macs: on by default, turned off (untested there). EU
 app and no income from it you're most likely a **non-trader**; a trader's address, phone and email are shown on the
 store page).
 
-### Version page (1.8)
+### Version page (1.10)
 
-- **Promotional text (170):** Just your Instagram direct messages: no feed, no stories, no ads. Several accounts side
+1.10 adds the stories of the people you chat with, so the 1.8 text's "no stories" went (the user's call, 2026-12-03:
+keep it light, one bullet and one review sentence).
+
+- **Promotional text (170):** Just your Instagram direct messages: no feed, no Explore, no ads. Several accounts side
   by side, each in its own colour.
+- **What's New (1.10):** Watch, reply to and like the stories of the people you chat with. Your own pictures no longer
+  have a coloured ring.
 - **Description:**
 
-  > Ferry Messenger is a calm place for your Instagram direct messages, and only them. No feed, no stories, no reels,
-  > no ads: you open it, read and answer your chats, and close it.
+  > Ferry Messenger is a calm place for your Instagram direct messages, and only them. No feed, no Explore, no ads:
+  > you open it, read and answer your chats, and close it.
   >
   > • Several accounts at once, each with its own colour, so you always know who you're writing as.
   > • Chats, photos, videos, voice messages, GIFs, shared posts and reels, replies and reactions.
+  > • Stories of the people you chat with: a ring on their picture, one tap to watch, reply or like. No row of
+  >   stories, and nobody you don't chat with.
   > • Requests from people you don't follow wait in Requests until you accept or delete them.
   > • Archive chats and mark them unread, on your iPhone.
   > • Private by design: you log in on Instagram's own page, your session stays in your iPhone's Keychain, and the
@@ -168,7 +175,9 @@ store page).
   >
   > There is no server: the app talks only to Instagram, from the phone, while it is open. It has no notifications and
   > no in-app purchases. Messages from people the user doesn't follow arrive in Requests, where they can be deleted
-  > without the sender knowing they were read. The source code is public at https://github.com/luisten/ferry-messenger.
+  > without the sender knowing they were read. A ring on a contact's picture means they have an Instagram story;
+  > tapping it shows that one story, and the app tells the user once that the person can see they viewed it. There is
+  > no story feed. The source code is public at https://github.com/luisten/ferry-messenger.
 
 ### Screenshots
 
@@ -187,8 +196,23 @@ accounts, a thread with photos and reactions, the group, requests, Accounts, wel
 
 ### Build and upload
 
-**On the Mac Mini's screen (Screen Sharing), never over SSH:** each attempt to sign or upload over SSH logged the
-developer account out of Xcode (2026-11-23), and the upload failed anyway (`exportArchive Failed to Use Accounts`).
+**Automatic:** the signed tag's release workflow uploads the App Store build (`release.yml`'s `app-store` job, after
+the GitHub release); then add the version in App Store Connect, pick the build once it's processed, and submit it.
+It archives unsigned and signs at export with an **App Store Connect API key**, so Apple signs with the team's
+cloud-managed distribution certificate: no certificate on the runner, no Apple ID. An unsigned archive records no team
+("No Team Found in Archive"), so the export options get `teamID`. Tried from the Mac Mini, whose keychain has no
+distribution certificate, on 2026-12-02 (1.9, build 202612021220, unused). If the job fails, re-run it alone.
+
+**Once:** a Team Key (App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys; its
+`.p8` downloads only once, and lives at `~/.appstoreconnect/private_keys/AuthKey_<Key ID>.p8` on the Mac Mini, mode
+600). In GitHub, Settings → Environments → `app-store`, deployment limited to tags `v*`: the secrets `ASC_KEY_P8` (the
+file's contents), `ASC_KEY_ID` and `ASC_ISSUER_ID`, and the variable `DEVELOPMENT_TEAM` (the team ID).
+
+**By hand,** the fallback, **on the Mac Mini's screen (Screen Sharing):** Xcode's own upload signs in as the Apple ID,
+which works only from Xcode's window. Over SSH (2026-11-23), and from a Claude Code session on the Mac's own desktop
+(2026-12-02), it failed with `exportArchive Failed to Use Accounts` and logged the account out of Xcode. The same
+upload with the API key (`-authenticationKeyPath`, `-authenticationKeyID`, `-authenticationKeyIssuerID`, as in
+`release.yml`) works from anywhere.
 
 1. `git pull` on `main`, then `core/build.sh` (a Terminal over SSH is fine for this: nothing is signed).
 2. `Config/Local.xcconfig` gives `FERRY_BUNDLE_PREFIX = com.luisten` and the team ID. For the build, also set
@@ -205,9 +229,7 @@ developer account out of Xcode (2026-11-23), and the upload failed anyway (`expo
    automatic. The first one made the team's Apple Distribution certificate.
 4. Apple processes the build (5–30 minutes, an email); then it can be picked on the version page.
 
-The first upload: 1.8 (202611231324), 2026-11-23. For uploads with no screen at all (CI), an App Store Connect API key
-(Users and Access → Integrations → Team Keys, role App Manager) passed to `xcodebuild` with `-authenticationKeyPath`,
-`-authenticationKeyID` and `-authenticationKeyIssuerID`, and `scripts/ExportOptions-AppStore.plist` for the export.
+The first upload: 1.8 (202611231324), 2026-11-23; 1.9 (202612021131) the same way, 2026-12-02.
 
 ## Risks
 
