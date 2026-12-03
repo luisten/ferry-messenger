@@ -386,6 +386,7 @@ struct StoryViewer: View {
             .font(.caption.weight(.medium))
             .padding(.horizontal, 10).frame(minHeight: reply.state == .failed ? 44 : 26)
             .background(.black.opacity(0.66), in: .capsule)
+            .accessibilityElement(children: .combine)  // one line for VoiceOver: the label and its glyph were two
             .accessibilityIdentifier("story.replyState")
         }
         .transition(.opacity)

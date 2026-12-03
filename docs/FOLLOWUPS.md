@@ -44,7 +44,6 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 26 | Deleting a request: whether the requester sees "Seen" | The engine doesn't mark the chat read before `IGDeleteThread`, but Instagram's side is untested | Check once with a real request (#6) | S |
 | 51 | The player's failed state for a **share** (Try Again beside Open in Instagram) never seen on screen | Built in design v3, seen only for a plain video | Look once by hand with `FERRY_DEBUG_PLAYER_FAILS=1` on a reel | S |
 | 54 | Not yet recorded on a phone: the launch screen's white status bar (`UIStatusBarStyleLightContent`, DESIGN §18.2 "verify on device"), the icon among real wallpapers, Low Power Mode holding Welcome still (unit-tested rule; the simulator has no Low Power switch) | Device-only behaviour | One cold launch on the iPhone in light and dark; Welcome with Low Power on | S |
-| 66 | Stories as built (1.10) have only run on the made-up data and on the live run's captures: the requests are the ones proven on 2026-12-02, but the app itself hasn't asked Instagram | The ring in a real inbox, opening a story, "seen" turning the ring grey, a like, a reply (its echo replacing the local text bubble with the story's card), a video item, the close-friends star, and "Load video" on a shared story through the new query | A story on one dummy (the user posts it), then the other dummy in the `com.example.ferry-messenger` build with `FERRY_DEBUG_CAPTURE`: about 2 launches, 2 story reads, and 4 writes (2 "seen", a like, a reply); count them (C6) | S |
 
 ## Deferred by decision
 
@@ -68,6 +67,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 25 | No media cache cap | `MediaCache.trim`: 500 MB, trimmed to 400 MB (`MediaTrimTests`) |
 | 34 | A thread opened slightly short of its end | Fixed with #17 |
 | 49 | `AccountAvatar` drew its ring outside its frame, so layout never counted it | Gone with the ring (1.10, design v4): the frame is the picture |
+| 66 | Stories as built (1.10) had only run on made-up data and captures | Checked live 2026-12-03 (the spike's "Built"): ring, viewer, "seen", like, reply and its echo, the grey ring after the newest item, "Load video" on a shared story |
 | 53 | Welcome's bubbles: the user's own first two accounts or fixed samples | The build's behaviour (your accounts once there are any) kept; DESIGN O1 says so since 2026-11-18 |
 | 61 | A tapped notification for a chat in Requests or General opened the inbox | Gone with the notifications (1.6.3) |
 | 63 | SwiftUI's `<OnScrollGeometryChange Modifier> tried to update multiple times per frame`, once per thread open | Left as is (2026-10-27): SwiftUI's own layout in the push's first frame. Harmless, but never trust the action's `old` (#64) |
