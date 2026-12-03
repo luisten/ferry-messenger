@@ -55,7 +55,6 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 28 | Not built: mute, pin, message search, new groups (DESIGN T1, I1) | — | Pick from here when wanted | — |
 | 31 | Moving a chat to Primary or General from the app (DESIGN I1/I3) | Only Instagram moves chats; the app follows | Capture Instagram's web request for it first | M |
 | 32 | "Business" or "Creator" in Accounts (DESIGN §4.4) | Accounts says "Professional · Primary and General"; Instagram's viewer says nothing finer | Find a field that tells them apart (e.g. `is_business_account`) in a capture | S |
-| 68 | Stories and the App Store: the listing and the review notes describe a DM app ([APP-STORE.md](APP-STORE.md)), and PRIVACY.md doesn't say that a person sees who viewed their story; the Android app gets the rings and rules with `core/` but has no viewer ([PLAN-android §7b](PLAN-android.md)) | 1.10 shows stories of the people you chat with | Before 1.10 goes to review: a line in the description and the review notes, and one in PRIVACY.md; the viewer on Android when its pin moves | S |
 
 ## Closed (kept so their numbers resolve)
 
@@ -68,6 +67,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 34 | A thread opened slightly short of its end | Fixed with #17 |
 | 49 | `AccountAvatar` drew its ring outside its frame, so layout never counted it | Gone with the ring (1.10, design v4): the frame is the picture |
 | 66 | Stories as built (1.10) had only run on made-up data and captures | Checked live 2026-12-03 (the spike's "Built"): ring, viewer, "seen", like, reply and its echo, the grey ring after the newest item, "Load video" on a shared story |
+| 68 | Stories and the App Store text, the review notes and PRIVACY.md | Updated 2026-12-03 for 1.10 (APP-STORE.md "Version page (1.10)", PRIVACY.md "Stories you watch"); App Store Connect is typed in by the user. Android's viewer: PLAN-android §7b |
 | 53 | Welcome's bubbles: the user's own first two accounts or fixed samples | The build's behaviour (your accounts once there are any) kept; DESIGN O1 says so since 2026-11-18 |
 | 61 | A tapped notification for a chat in Requests or General opened the inbox | Gone with the notifications (1.6.3) |
 | 63 | SwiftUI's `<OnScrollGeometryChange Modifier> tried to update multiple times per frame`, once per thread open | Left as is (2026-10-27): SwiftUI's own layout in the push's first frame. Harmless, but never trust the action's `old` (#64) |

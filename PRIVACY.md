@@ -1,6 +1,6 @@
 # Ferry Messenger privacy policy
 
-Last updated: 23 November 2026
+Last updated: 3 December 2026
 
 Ferry Messenger is an app for your Instagram direct messages. It is made by one person, has no server, and collects
 nothing about you.
@@ -13,6 +13,8 @@ nothing about you.
   deletes it from the Keychain.
 - **Your messages, photos and videos** go between your iPhone and Instagram only. The app keeps a copy of recent
   media on your iPhone so chats open quickly; iOS can clear it at any time, and deleting the app deletes it.
+- **Stories you watch.** When you watch someone's story, Instagram shows them that you viewed it, as Instagram's own
+  app does, and they see your likes and replies. The app tells you this the first time.
 - **Your settings** (account names and colours, archived chats) stay on your iPhone.
 
 ## Who the app talks to

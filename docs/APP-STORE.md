@@ -124,17 +124,24 @@ there anyway. Apple silicon Macs: on by default, turned off (untested there). EU
 app and no income from it you're most likely a **non-trader**; a trader's address, phone and email are shown on the
 store page).
 
-### Version page (1.8)
+### Version page (1.10)
 
-- **Promotional text (170):** Just your Instagram direct messages: no feed, no stories, no ads. Several accounts side
+1.10 adds the stories of the people you chat with, so the 1.8 text's "no stories" went (the user's call, 2026-12-03:
+keep it light, one bullet and one review sentence).
+
+- **Promotional text (170):** Just your Instagram direct messages: no feed, no Explore, no ads. Several accounts side
   by side, each in its own colour.
+- **What's New (1.10):** Watch, reply to and like the stories of the people you chat with. Your own pictures no longer
+  have a coloured ring.
 - **Description:**
 
-  > Ferry Messenger is a calm place for your Instagram direct messages, and only them. No feed, no stories, no reels,
-  > no ads: you open it, read and answer your chats, and close it.
+  > Ferry Messenger is a calm place for your Instagram direct messages, and only them. No feed, no Explore, no ads:
+  > you open it, read and answer your chats, and close it.
   >
   > • Several accounts at once, each with its own colour, so you always know who you're writing as.
   > • Chats, photos, videos, voice messages, GIFs, shared posts and reels, replies and reactions.
+  > • Stories of the people you chat with: a ring on their picture, one tap to watch, reply or like. No row of
+  >   stories, and nobody you don't chat with.
   > • Requests from people you don't follow wait in Requests until you accept or delete them.
   > • Archive chats and mark them unread, on your iPhone.
   > • Private by design: you log in on Instagram's own page, your session stays in your iPhone's Keychain, and the
@@ -168,7 +175,9 @@ store page).
   >
   > There is no server: the app talks only to Instagram, from the phone, while it is open. It has no notifications and
   > no in-app purchases. Messages from people the user doesn't follow arrive in Requests, where they can be deleted
-  > without the sender knowing they were read. The source code is public at https://github.com/luisten/ferry-messenger.
+  > without the sender knowing they were read. A ring on a contact's picture means they have an Instagram story;
+  > tapping it shows that one story, and the app tells the user once that the person can see they viewed it. There is
+  > no story feed. The source code is public at https://github.com/luisten/ferry-messenger.
 
 ### Screenshots
 
