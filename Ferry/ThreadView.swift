@@ -163,7 +163,7 @@ struct ThreadView: View {
             .defaultScrollAnchor(.bottom)
             .defaultScrollAnchor(.bottom, for: .sizeChanges)  // meant for prepends; at the end the re-pin below does it
             // Photos and our coloured bubbles don't show through behind the header's capsule.
-            .scrollEdgeEffectStyle(.hard, for: .top)
+            .hardScrollEdge(for: .top)
             .scrollDismissesKeyboard(.interactively)
             // The anchors above don't follow the keyboard or rows that grow after their first layout, and a
             // push (every first open after launch, some reopens) jumps to the top when the navigation bar and composer
@@ -260,7 +260,7 @@ struct ThreadView: View {
                             .frame(minWidth: 44, minHeight: 44).contentShape(.capsule)
                         }
                         .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .capsule)  // a circle until there's a count
+                        .glassSurface(in: .capsule, interactive: true)  // a circle until there's a count
                         .accessibilityLabel("Jump to newest message")
                         .accessibilityValue(newBelow > 0 ? "\(newBelow) new message\(newBelow == 1 ? "" : "s")" : "")
                         .accessibilityIdentifier("thread.jump")
@@ -348,9 +348,9 @@ struct ThreadView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 ThreadHeader(room: room, identity: label) { path.append(.chatInfo(room.id)) }
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .glassSurface(in: .capsule, interactive: true)
             }
-            .sharedBackgroundVisibility(.hidden)  // the header is its own capsule
+            .ownBackground()  // the header is its own capsule
             ToolbarItem(placement: .topBarTrailing) { menu(room) }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -991,7 +991,7 @@ private struct Composer: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(.regular.interactive(), in: .circle)
+                    .glassSurface(in: .circle, interactive: true)
                     .opacity(recording ? 0 : 1)
                     .disabled(recording || attachments.count >= ThreadView.maxAttachments)
                     .accessibilityLabel("Add photos or videos")
@@ -1081,7 +1081,7 @@ private struct Composer: View {
         }
         .padding(.leading, 8).padding(.trailing, 6).padding(.vertical, 4)
         .frame(minHeight: 44)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .glassSurface(in: .rect(cornerRadius: 22))
     }
 
     private func checkPasteboard() {
@@ -1117,7 +1117,7 @@ private struct Composer: View {
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        .glassSurface(in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("composer.attachments")
     }
@@ -1167,7 +1167,7 @@ private struct Composer: View {
                 .accessibilityIdentifier("composer.removePhoto")
         }
         .padding(.leading, 6).padding(.vertical, 4)
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        .glassSurface(in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("composer.attachment")
     }
@@ -1191,7 +1191,7 @@ private struct Composer: View {
                 .accessibilityIdentifier("composer.cancelMode")
         }
         .padding(.leading, 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        .glassSurface(in: .rect(cornerRadius: 16))
     }
 }
 
@@ -1237,10 +1237,10 @@ private struct RequestBar: View {
             }
             HStack(spacing: 10) {
                 Button(role: .destructive, action: delete) { Text("Delete").frame(maxWidth: .infinity, minHeight: Self.buttonLabel) }
-                    .buttonStyle(.glass).foregroundStyle(.statusError)
+                    .glassButtonStyle().foregroundStyle(.statusError)
                     .accessibilityIdentifier("request.delete")
                 Button(action: accept) { Text("Accept").frame(maxWidth: .infinity, minHeight: Self.buttonLabel) }
-                    .buttonStyle(.glassProminent).labelOnTint()
+                    .glassProminentButtonStyle().labelOnTint()
                     .accessibilityIdentifier("request.accept")
             }
             .font(.body.weight(.semibold))
@@ -1255,7 +1255,7 @@ private struct RequestBar: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .glassSurface(in: .rect(cornerRadius: 24))
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
         .accessibilityElement(children: .contain)
@@ -1284,10 +1284,10 @@ private struct RecoveryBar: View {
             Image(systemName: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(.orange)
             Text("\(name) is signed out. Log in again to send and receive messages.").font(.subheadline)
             Spacer(minLength: 0)
-            Button("Log in again", action: logIn).buttonStyle(.glassProminent).labelOnTint().accessibilityIdentifier("thread.relogin")
+            Button("Log in again", action: logIn).glassProminentButtonStyle().labelOnTint().accessibilityIdentifier("thread.relogin")
         }
         .padding(14)
-        .glassEffect(.regular, in: .rect(cornerRadius: 24))
+        .glassSurface(in: .rect(cornerRadius: 24))
         .padding(.horizontal, 12)
         .padding(.bottom, 6)
     }

@@ -1,7 +1,7 @@
 # Follow-ups and code smells
 
 What's left to do, found along the way. The numbers are stable: code, CLAUDE.md and the Android repo cite them as
-"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (69). Items 1–58 were
+"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (70). Items 1–58 were
 collected for Ferry (on its Matrix server); those that only applied to the server and its bridge are gone, and their
 text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a day to 2 days, **L** more.
 
@@ -44,6 +44,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 26 | Deleting a request: whether the requester sees "Seen" | The engine doesn't mark the chat read before `IGDeleteThread`, but Instagram's side is untested | Check once with a real request (#6) | S |
 | 51 | The player's failed state for a **share** (Try Again beside Open in Instagram) never seen on screen | Built in design v3, seen only for a plain video | Look once by hand with `FERRY_DEBUG_PLAYER_FAILS=1` on a reel | S |
 | 54 | Not yet recorded on a phone: the launch screen's white status bar (`UIStatusBarStyleLightContent`, DESIGN §18.2 "verify on device"), the icon among real wallpapers, Low Power Mode holding Welcome still (unit-tested rule; the simulator has no Low Power switch) | Device-only behaviour | One cold launch on the iPhone in light and dark; Welcome with Low Power on | S |
+| 69 | iOS 18 (D24) is built and tested on iOS 27.2 only: Xcode 27.2 offers no iOS 18 simulator (none of 18.0–18.7) and iOS 27 ignores `UIDesignRequiresCompatibility`. The compiler holds every iOS 26 call behind `#available`, but nothing has run on iOS 18 | Layout and behaviour can differ there: the frosted look, the inbox's chips bar and bottom compose button, the login's `WKWebView` and its cookie check, and the thread's bottom pin (FOLLOWUPS #17, #64; tuned on 26 and 27) | Before a release says iOS 18: a debug build on an iPhone on iOS 18 with `FERRY_DEBUG_DEMO=1` (the design tour's screens), then one login on a dummy (the user, by hand) | S |
 
 ## Deferred by decision
 

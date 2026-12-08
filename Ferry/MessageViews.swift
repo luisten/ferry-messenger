@@ -802,7 +802,7 @@ struct DayChip: View {
     var body: some View {
         let chip = Text(Timeline.dayLabel(ts)).font(.caption.weight(.semibold)).foregroundStyle(Color.primary)
             .padding(.horizontal, 12).padding(.vertical, 5)
-            .glassEffect(.regular, in: .capsule)
+            .glassSurface(in: .capsule)
             .frame(maxWidth: .infinity)
         if floating {
             chip.accessibilityHidden(true)  // the inline chip already tells VoiceOver the day

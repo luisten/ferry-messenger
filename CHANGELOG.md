@@ -7,6 +7,11 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+### Changed
+
+- Ferry Messenger now runs on iOS 18 and later (it needed iOS 26), so it installs on the iPhone XS and XR and on
+  iPhones still on iOS 18. There it has the look of iOS 18, without the glass of iOS 26.
+
 ## [1.10] - 2026-12-03
 
 ### Added

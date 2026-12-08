@@ -117,6 +117,12 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
 - **Colors live in `Tokens.swift`.** Small text: `.inkSecondary` (not `.secondary`, 3.4:1), and on an incoming-bubble
   card `.inkSecondaryOnBubble` (inkSecondary is 4.30 on #E9E9EB); status text `.statusOK/.statusWarn/.statusError`
   (not system green/orange/red, 2.2–3.5:1 on white).
+- **iOS 18 and later** (D24; `core/build.sh` builds the Go core for 18.0 too). Liquid Glass and the other iOS 26
+  calls go through `Glass.swift` (`glassSurface`, `glassProminentButtonStyle`, `glassButtonStyle`, `glassBar`,
+  `hardScrollEdge`, `navigationSubtitleIfSupported`, `ownBackground`): the iOS 26 call there, iOS 18's stock look
+  before it (plain frosted, the user's call). Anything else newer than 18 goes behind `#available`. The compiler
+  stops an unguarded call, but Xcode 27.2 offers no iOS 18 simulator, so the iOS 18 path is seen only on a phone
+  (FOLLOWUPS #69).
 - DEBUG switches live in `DebugFixtures.swift` (docs/DEVELOPMENT.md; `FERRY_DEBUG_CAPTURE` in `AppModel.swift`): fake request rooms and a fake group (`FERRY_DEBUG_GROUP`; `FERRY_DEBUG_GROUP_EXTRA=<n>` more unread in it, `…_INCOMING=<s>` one arriving every s seconds, `…_OLDER=<n>` opening from a five-message mailbox copy with older pages to load), an
   account state override, a real chat shown as a request (the engine treats it as one, `IGCore.setDebug`; its sends
   are held back, "Seen" and typing aren't, so the request rule itself keeps them back), onboarding at a given step over the real accounts, made-up data only (`FERRY_DEBUG_DEMO`: two made-up
@@ -344,8 +350,8 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   room when one matches (the engine's `ExistingDM`: receiver + DM channel ID) and only otherwise asks Instagram
   (`IGOpenDM`).
 - SwiftUI `WebPage` drops the `Mobile/15E148` UA suffix a stock `WKWebView` sends; without it instagram.com shows a
-  "tablet app" interstitial. `ConnectSheet` sets `applicationNameForUserAgent` back to the stock value. Don't
-  otherwise change the UA.
+  "tablet app" interstitial. `ConnectSheet` is a stock `WKWebView` since iOS 18 support (`WebPage` needs 26) and
+  still sets `applicationNameForUserAgent` to the stock value. Don't otherwise change the UA.
 
 **SwiftUI on iOS 26**
 
