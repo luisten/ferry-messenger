@@ -146,6 +146,7 @@ struct ConnectSheet: View {
 /// watches (its address, whether it's loading, how far) observed for SwiftUI. Instagram's login is a single-page app:
 /// its address changes without a navigation, which KVO on `url` sees.
 @Observable private final class LoginPage: NSObject, WKNavigationDelegate {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     let view: WKWebView
     private(set) var url: URL?
     private(set) var isLoading = false

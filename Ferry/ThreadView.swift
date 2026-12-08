@@ -716,6 +716,7 @@ struct ThreadView: View {
     private static let spinnerHeight: CGFloat = 44
 
     private final class BottomPin {
+        nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
         var followsEnd = true
         /// Opened unread: the "New messages" line stays near the top, under the last message read, until the user
         /// scrolls (or it turns out that what's new overflows by little, `ScrollEdge.endIsNear`).
@@ -1427,6 +1428,7 @@ struct CameraPicker: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(done: done) }
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
         let done: (Shot?) -> Void
         init(done: @escaping (Shot?) -> Void) { self.done = done }
 

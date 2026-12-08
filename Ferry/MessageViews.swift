@@ -657,12 +657,14 @@ struct EmojiField: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(picked: picked) }
 
     final class Field: UITextField {
+        nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
         override var textInputMode: UITextInputMode? {
             UITextInputMode.activeInputModes.first { $0.primaryLanguage == "emoji" } ?? super.textInputMode
         }
     }
 
     final class Coordinator: NSObject, UITextFieldDelegate {
+        nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
         var picked: (String) -> Void
         init(picked: @escaping (String) -> Void) { self.picked = picked }
 
@@ -877,6 +879,7 @@ struct SwipeToReply: ViewModifier {
         func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
 
         final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+            nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
             func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
                 guard let pan = gesture as? UIPanGestureRecognizer else { return false }
                 let v = pan.velocity(in: nil), t = pan.translation(in: nil)

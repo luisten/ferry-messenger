@@ -121,8 +121,15 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   calls go through `Glass.swift` (`glassSurface`, `glassProminentButtonStyle`, `glassButtonStyle`, `glassBar`,
   `hardScrollEdge`, `navigationSubtitleIfSupported`, `ownBackground`): the iOS 26 call there, iOS 18's stock look
   before it (plain frosted, the user's call). Anything else newer than 18 goes behind `#available`. The compiler
-  stops an unguarded call, but Xcode 27.2 offers no iOS 18 simulator, so the iOS 18 path is seen only on a phone
-  (FOLLOWUPS #69).
+  stops an unguarded call; what it can't see shows on an **iOS 18.6 simulator** (Xcode 27.2's download list has
+  none: the runtime was installed by hand), so run the tests there too (`t` with its `-destination`) (FOLLOWUPS #69).
+- **Every class in the app target has `nonisolated deinit {}`** ("isolated deinit"). With the target's MainActor
+  default, Swift 6.4 makes a class's implicit deinit isolated; built for iOS 18 that goes through
+  `swift_task_deinitOnExecutorMainActorBackDeploy` into iOS 18's runtime, which aborts ("pointer being freed was not
+  allocated", in `TaskLocal::StopLookupScope`) when the object is freed while a task-local is bound outside a task.
+  XCTest's synchronous tests bind one (`MediaKindTests` crashed on 18.6, 2026-12-08); the app binds none, Apple's
+  frameworks might. iOS 26 and 27 are fine. To find one missed: `otool -tV` on the built `Ferry.debug.dylib`, the
+  `…fD` functions that call the shim; only Xcode's generated `ResourceBundleClass` (never instantiated) may be left.
 - DEBUG switches live in `DebugFixtures.swift` (docs/DEVELOPMENT.md; `FERRY_DEBUG_CAPTURE` in `AppModel.swift`): fake request rooms and a fake group (`FERRY_DEBUG_GROUP`; `FERRY_DEBUG_GROUP_EXTRA=<n>` more unread in it, `…_INCOMING=<s>` one arriving every s seconds, `…_OLDER=<n>` opening from a five-message mailbox copy with older pages to load), an
   account state override, a real chat shown as a request (the engine treats it as one, `IGCore.setDebug`; its sends
   are held back, "Seen" and typing aren't, so the request rule itself keeps them back), onboarding at a given step over the real accounts, made-up data only (`FERRY_DEBUG_DEMO`: two made-up
