@@ -27,13 +27,14 @@ extension View {
     }
 
     /// `safeAreaBar(edge:)`: what scrolls under it gets the scroll edge effect. Before iOS 26 the bar material
-    /// sits behind it instead.
+    /// sits behind it instead, as its own layer: `.background(.bar)` makes the content vibrant, and the inbox's
+    /// selected chip (filled `.primary`) came out grey under white text on iOS 18.6 (2026-12-08).
     @ViewBuilder func glassBar(edge: VerticalEdge, @ViewBuilder content: () -> some View) -> some View {
         let content = content()
         if #available(iOS 26, *) {
             safeAreaBar(edge: edge) { content }
         } else {
-            safeAreaInset(edge: edge) { content.background(.bar) }
+            safeAreaInset(edge: edge) { content.background { Rectangle().fill(.bar).ignoresSafeArea() } }
         }
     }
 
