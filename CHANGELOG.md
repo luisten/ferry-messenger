@@ -11,6 +11,8 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 - Ferry Messenger now runs on iOS 18 and later (it needed iOS 26), so it installs on the iPhone XS and XR and on
   iPhones still on iOS 18. There it has the look of iOS 18, without the glass of iOS 26.
+- The login screen now says it's Instagram's own login page, and that Ferry Messenger never sees or stores your
+  username or password, only the session Instagram gives it, kept on your iPhone.
 
 ## [1.10] - 2026-12-03
 

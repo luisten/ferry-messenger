@@ -94,7 +94,7 @@ struct ConnectSheet: View {
                 .disabled(submitting)
                 .accessibilityIdentifier("connect.continue")
             } else {
-                Label("Your password goes only to Instagram. Ferry Messenger keeps the session on this iPhone, in the Keychain.",
+                Label("This is Instagram's own login page. Ferry Messenger never sees or stores your username or password, only the session Instagram gives it, kept on this iPhone in the Keychain.",
                       systemImage: "lock.shield")
                 Text("Instagram may ask you to confirm it's you. Keep your Instagram app or email nearby.")
                     .foregroundStyle(.inkSecondary)

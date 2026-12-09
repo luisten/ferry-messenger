@@ -511,9 +511,9 @@ Ferry's sign-in to its Matrix server. Ferry Messenger has no server, so there's 
   "instagram.com" below in caption, trailing reload button.
 - **Body:** the web view, a `WKWebView` wrapper (SwiftUI's `WebView`/`WebPage` need iOS 26).
   A **fresh non-persistent data store per login** (`WKWebsiteDataStore.nonPersistent()`), default user agent.
-- **Footer (native, glass, collapsible):** shield glyph + "Your password goes only to Instagram. Ferry keeps
-  the session it needs to sync your messages." Second line: "Instagram may ask you to confirm it's you. Keep your
-  Instagram app or email nearby."
+- **Footer (native, glass, collapsible):** shield glyph + "This is Instagram's own login page. Ferry Messenger
+  never sees or stores your username or password, only the session Instagram gives it, kept on this iPhone in the
+  Keychain." Second line: "Instagram may ask you to confirm it's you. Keep your Instagram app or email nearby."
 - **Completion:** watch cookies on every navigation. When `sessionid`, `csrftoken`, `ds_user_id` exist and the URL
   is Instagram's home or inbox (`CookieGate`, the bridge's old `wait_for_url_pattern`), submit and close automatically. Instagram often shows a "Save your login
   info?" page first, which does not match the pattern. So, **as soon as the required cookies exist**, the footer turns
@@ -1201,7 +1201,7 @@ Voice: plain, short, specific. Name the account. Say what happens next. No apolo
 | welcome.cta | Connect Instagram account |
 | welcome.legal | Not affiliated with Instagram or Meta. |
 | connect.title | Log in to Instagram |
-| connect.footer | Your password goes only to Instagram. Ferry keeps the session it needs to sync your messages. |
+| connect.footer | This is Instagram's own login page. Ferry Messenger never sees or stores your username or password, only the session Instagram gives it, kept on this iPhone in the Keychain. |
 | connect.hint | Instagram may ask you to confirm it's you. Keep your Instagram app or email nearby. |
 | connect.ready | Logged in. Continue |
 | connect.submitting | Connecting @%@… |
