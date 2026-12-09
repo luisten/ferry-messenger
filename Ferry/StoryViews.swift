@@ -40,6 +40,7 @@ private struct StoryRing: ViewModifier {
 /// stories don't re-render when one opens.
 @Observable
 final class StoryPresenter {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     var target: Story.Target?
 }
 

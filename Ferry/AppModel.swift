@@ -11,6 +11,7 @@ import os
 /// left here is the app's own: accounts and the Keychain, local echoes, the optimistic Accept, archive, media, toasts.
 @Observable
 final class AppModel {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     /// Every stored account, in the bridge's whoami shape (`IGAdapter.login`) so `Health` and the views stay as they were.
     private(set) var accounts: [BridgeAPI.Login] = []
     /// The stored accounts' IDs: a room whose account was removed hides at once.

@@ -1,7 +1,7 @@
 # Follow-ups and code smells
 
 What's left to do, found along the way. The numbers are stable: code, CLAUDE.md and the Android repo cite them as
-"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (69). Items 1–58 were
+"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (70). Items 1–58 were
 collected for Ferry (on its Matrix server); those that only applied to the server and its bridge are gone, and their
 text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a day to 2 days, **L** more.
 
@@ -44,6 +44,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 26 | Deleting a request: whether the requester sees "Seen" | The engine doesn't mark the chat read before `IGDeleteThread`, but Instagram's side is untested | Check once with a real request (#6) | S |
 | 51 | The player's failed state for a **share** (Try Again beside Open in Instagram) never seen on screen | Built in design v3, seen only for a plain video | Look once by hand with `FERRY_DEBUG_PLAYER_FAILS=1` on a reel | S |
 | 54 | Not yet recorded on a phone: the launch screen's white status bar (`UIStatusBarStyleLightContent`, DESIGN §18.2 "verify on device"), the icon among real wallpapers, Low Power Mode holding Welcome still (unit-tested rule; the simulator has no Low Power switch) | Device-only behaviour | One cold launch on the iPhone in light and dark; Welcome with Low Power on | S |
+| 69 | iOS 18 (D24) on the iOS 18.6 simulator (installed by hand: Xcode 27.2's download list has none): the unit tests and every UI test pass but one. Held on the "New messages" line while messages arrive, a tap on the jump button within about 0.7 s of a new one is lost (the line's re-pin, 3 of 3; 1.4 s later it works; iOS 27.2 never), so `testUnreadOverflowOpensOnTheLineOrAtTheEnd` fails there. Also on 18: rows keep their chevron (`navigationLinkIndicatorVisibility` does nothing there), the bottom bar of Welcome and Onboarding is always frosted, no subtitle under the inbox title | Nothing has run on an iPhone on iOS 18 yet, and no login has gone through the new `WKWebView` on any version | A debug build on an iPhone on iOS 18 with `FERRY_DEBUG_DEMO=1`, then one login on a dummy (the user, by hand); if the lost tap matters, the jump button outside the scroll view | S |
 
 ## Deferred by decision
 

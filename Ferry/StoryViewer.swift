@@ -667,6 +667,7 @@ private extension View {
 /// nothing should move on by itself). From the downloaded file, like the player.
 @Observable
 final class StoryPlayback {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     let player = AVPlayer()
     private(set) var elapsed: Double = 0
     private(set) var duration: Double = 0

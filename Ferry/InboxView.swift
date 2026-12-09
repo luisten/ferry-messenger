@@ -77,7 +77,7 @@ struct InboxView: View {
             else if model.initialSyncDone && rooms.isEmpty { if searching { ContentUnavailableView.search(text: query) } else { emptyState } }
         }
         .overlay(alignment: .top) { wash }
-        .safeAreaBar(edge: .top) {
+        .glassBar(edge: .top) {
             VStack(spacing: 2) {
                 if model.accounts.count > 1 { ScopeBar(scopeID: $scopeID) }  // chips need whoami's accounts
                 if let banner {
@@ -91,20 +91,24 @@ struct InboxView: View {
             .animation(.smooth(duration: 0.35), value: banner)
         }
         .navigationTitle(scopedAccount?.identity?.name ?? "Chats")
-        .navigationSubtitle(subtitle)
+        .navigationSubtitleIfSupported(subtitle)
         .navigationBarTitleDisplayMode(.inline)  // the chips below already say where you are
         .searchable(text: $query, prompt: scopedAccount?.identity.map { "Search \($0.name)" } ?? "Search")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 AccountStackButton { showingAccounts = true }
             }
-            .sharedBackgroundVisibility(.hidden)  // the stack has its own capsule
+            .ownBackground()  // the stack has its own capsule
             ToolbarItem(placement: .topBarTrailing) {
                 FoldersMenu(menu: Inbox.foldersMenu(model.rooms.values, scope: scope, accounts: model.accounts, logins: model.loginIDs,
                                                     seen: model.requestsSeen)) { path.append(.folder($0, scope)) }
             }
-            DefaultToolbarItem(kind: .search, placement: .bottomBar)
-            ToolbarSpacer(.fixed, placement: .bottomBar)
+            if #available(iOS 26, *) {
+                DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                ToolbarSpacer(.fixed, placement: .bottomBar)
+            } else {
+                ToolbarItem(placement: .bottomBar) { Spacer() }  // iOS 18: search stays on top, compose bottom right
+            }
             ToolbarItem(placement: .bottomBar) {
                 // DESIGN I1: compose sits right of the search field in the bottom glass bar.
                 Button("New Message", systemImage: "square.and.pencil") { composing = true }
@@ -580,7 +584,7 @@ struct FolderView: View {
         .navigationLinkIndicatorVisibility(.hidden)
         .overlay { if model.initialSyncDone && rooms.isEmpty { empty } }
         .navigationTitle(folder.title)
-        .navigationSubtitle(scopeAccountName ?? "All accounts")
+        .navigationSubtitleIfSupported(scopeAccountName ?? "All accounts")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.success, trigger: accepted)
         .sensoryFeedback(.impact(weight: .medium), trigger: deleted)
@@ -719,7 +723,7 @@ private struct AccountStackButton: View {
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassSurface(in: .capsule, interactive: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(stack.accessibilityLabel)
         .accessibilityAddTraits(.isButton)

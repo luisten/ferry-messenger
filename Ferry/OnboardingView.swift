@@ -126,9 +126,9 @@ private struct ConnectingView: View {
             }
             .padding(.horizontal, 24)
         }
-        .safeAreaBar(edge: .bottom) {
+        .glassBar(edge: .bottom) {
             Button(action: next) { Text("Continue").font(.headline).frame(maxWidth: .infinity, minHeight: 50) }
-                .buttonStyle(.glassProminent).labelOnTint()
+                .glassProminentButtonStyle().labelOnTint()
                 .disabled(!connected)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
@@ -284,10 +284,10 @@ private struct AddAnotherView: View {
             .padding(.horizontal, 28)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaBar(edge: .bottom) {
+        .glassBar(edge: .bottom) {
             VStack(spacing: 6) {
                 Button(action: connect) { Text("Connect another account").font(.headline).frame(maxWidth: .infinity, minHeight: 50) }
-                    .buttonStyle(.glassProminent).labelOnTint()
+                    .glassProminentButtonStyle().labelOnTint()
                     .accessibilityIdentifier("another.connect")
                 Button("Not now", action: notNow).frame(minHeight: 44).accessibilityIdentifier("another.notNow")
             }

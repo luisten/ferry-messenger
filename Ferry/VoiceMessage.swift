@@ -132,6 +132,7 @@ nonisolated enum VoiceMessage {
 /// held, then puts the audio session back as it was. `VoiceMessage.Hold` decides what each touch means.
 @Observable
 final class VoiceRecorder {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     enum State: Equatable { case idle, recording, reviewing, cancelled }
 
     private(set) var state = State.idle

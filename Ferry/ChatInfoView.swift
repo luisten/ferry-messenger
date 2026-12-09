@@ -190,7 +190,7 @@ struct PersonCard: View {
             }
             if let url = handle.flatMap({ URL(string: "https://www.instagram.com/\($0)/") }) {
                 Link(destination: url) { Label("Open in Instagram", systemImage: "arrow.up.forward.app") }
-                    .buttonStyle(.glass)
+                    .glassButtonStyle()
                     .padding(.top, ring == nil ? 14 : 4)
                     .accessibilityIdentifier("person.openInInstagram")
             }
@@ -215,7 +215,7 @@ struct PersonCard: View {
         var body: some View {
             VStack(spacing: 8) {
                 Button { presenter?.target = target } label: { Text("View Story").frame(maxWidth: 280) }
-                    .buttonStyle(.glassProminent)
+                    .glassProminentButtonStyle()
                     .tint(color ?? Color(.systemGray))
                     .accessibilityHint(Story.openHint(name: name, account: account?.name))
                     .accessibilityIdentifier("person.viewStory")

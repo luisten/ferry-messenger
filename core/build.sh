@@ -27,7 +27,7 @@ sum=$(stamp)
 out=../build/core
 rm -rf "$out" ../build/IGCore.xcframework
 for kind in device sim; do
-  if [ "$kind" = device ]; then sdk=iphoneos; target=arm64-apple-ios26.0; else sdk=iphonesimulator; target=arm64-apple-ios26.0-simulator; fi
+  if [ "$kind" = device ]; then sdk=iphoneos; target=arm64-apple-ios18.0; else sdk=iphonesimulator; target=arm64-apple-ios18.0-simulator; fi
   flags="-isysroot $(xcrun --sdk "$sdk" --show-sdk-path) -target $target"
   mkdir -p "$out/$kind/include"
   CGO_ENABLED=1 GOOS=ios GOARCH=arm64 GOTOOLCHAIN=local \
