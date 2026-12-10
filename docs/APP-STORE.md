@@ -196,8 +196,17 @@ accounts, a thread with photos and reactions, the group, requests, Accounts, wel
 
 ### Build and upload
 
-**Automatic:** the signed tag's release workflow uploads the App Store build (`release.yml`'s `app-store` job, after
-the GitHub release); then add the version in App Store Connect, pick the build once it's processed, and submit it.
+**Automatic** (D25, since 1.11): the signed tag's release workflow uploads the App Store build (`release.yml`'s
+`app-store` job, after the GitHub release), then `app-store-review` puts it up for review with
+`scripts/app_store_submit.swift`: it waits for Apple to process the build (up to an hour), makes the version (or renames
+one being prepared), sets **What's New** in every localization from the version's CHANGELOG.md section (one "• " line
+per entry, "Fixed: " before fixes), picks the build, sets **release once approved**, and submits. Everything else on
+the version page (promotional text, description, keywords, screenshots, review notes) should carry over from the last
+version, as when a version is added by hand (unconfirmed until 1.11's run); change it in App Store Connect before
+tagging if a release needs it. The key needs the **App Manager** (or Admin) role: a Developer key can upload but not
+submit. If that job fails, re-run it alone: it reuses the version and the build.
+`swift scripts/app_store_submit.swift 1.11 --whats-new` prints the text; `… 1.11 <build> --dry-run` (with `ASC_KEY_ID`,
+`ASC_ISSUER_ID` and `ASC_KEY_PATH`) reads App Store Connect and changes nothing.
 It archives unsigned and signs at export with an **App Store Connect API key**, so Apple signs with the team's
 cloud-managed distribution certificate: no certificate on the runner, no Apple ID. An unsigned archive records no team
 ("No Team Found in Archive"), so the export options get `teamID`. Tried from the Mac Mini, whose keychain has no
