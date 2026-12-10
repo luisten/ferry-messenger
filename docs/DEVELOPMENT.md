@@ -257,7 +257,8 @@ The App Store (on it since 1.8, 2026-11-24): [APP-STORE.md](APP-STORE.md), the p
 ```text
 feature branch ──PR──▶ rc ──CI tags v1.9-rc.N──▶ scripts/update-iphone.sh --rc ──▶ your iPhone
                        │
-                       └──PR, merge commit──▶ main ──git tag -s v1.9──▶ GitHub release; then the App Store build
+                       └──PR, merge commit──▶ main ──scripts/release-tag.sh on MacBot (v1.9)──▶ GitHub release;
+                                                     then the App Store build, submitted for review
 hotfix/… from main ──PR──▶ main, tag v1.9.1, then merge main into rc
 ```
 
@@ -278,18 +279,21 @@ hotfix/… from main ──PR──▶ main, tag v1.9.1, then merge main into rc
    Accounts shows its label, "Ferry Messenger 1.9-RC2" (`FERRY_PRERELEASE`: the script passes it, `Config/Base.xcconfig`
    keeps it empty, and the release workflow refuses it). `MARKETING_VERSION` stays numbers only, as iOS requires.
 4. **The release**, once a candidate has done its time on your phone: a pull request from `rc` to `main` that moves
-   Unreleased in CHANGELOG.md into `## [X.Y] - YYYY-MM-DD` (the day you tag) with its compare link at the bottom, and
-   names the issues it closes ("Closes #12, closes #15": an issue closes only when its fix reaches `main`). Merge it
-   with **Create a merge commit**, never a squash: a squash leaves `rc` apart from `main` (the next release's pull
+   Unreleased in CHANGELOG.md into `## [X.Y] - YYYY-MM-DD` (the day it's opened) with its compare link at the bottom,
+   and names the issues it closes ("Closes #12, closes #15": an issue closes only when its fix reaches `main`). Merge
+   it with **Create a merge commit**, never a squash: a squash leaves `rc` apart from `main` (the next release's pull
    request shows old commits again, or conflicts) and takes the commits the Android app pins `core/` at off `main`.
-   Then sign the tag, on `main`:
+   **That merge is the last thing you do** (D25): Claude, on MacBot, signs and pushes the tag with MacBot's own key:
 
    ```sh
-   git switch main && git pull && git tag -s v1.9 -m "Ferry Messenger v1.9" && git push origin v1.9
+   git switch main && git pull --ff-only && scripts/release-tag.sh
    ```
 
-   The release workflow publishes the GitHub release, then uploads the App Store build ([APP-STORE.md](APP-STORE.md)
-   "Build and upload"): in App Store Connect, add the version, pick that build and submit it for review.
+   It tags only a merged pull request from `rc` or `hotfix/…` whose version is new and has its CHANGELOG section
+   (`--dry-run` checks without tagging). The release workflow publishes the GitHub release, uploads the App Store
+   build, and submits it for review with What's New from CHANGELOG.md; Apple releases it once approved
+   ([APP-STORE.md](APP-STORE.md) "Build and upload"). Your own key still signs a release (`git tag -s v1.9 -m "Ferry
+   Messenger v1.9" && git push origin v1.9`) if MacBot can't.
 5. **A fix that can't wait** for what's in `rc`: a `hotfix/…` branch from `main` with its own version (1.9.1), a pull
    request to `main`, the tag as above; then merge `main` into `rc`, whose version must stay above it.
 
@@ -297,7 +301,8 @@ A release is a **signed tag** `vX.Y`. When one is pushed, `.github/workflows/rel
 against the publisher's key, checks that the app's version (`MARKETING_VERSION`) matches, builds the core and an
 unsigned `.ipa`, and publishes a GitHub release with the `.ipa`, its SHA-256 and `source.json`, the AltStore and
 SideStore source ([Update to a new version](#update-to-a-new-version)); its `app-store` job then uploads the App Store
-build ([APP-STORE.md](APP-STORE.md) "Build and upload"). An unsigned tag, or one signed by another key, publishes nothing. AltStore and SideStore sign the `.ipa` with the installer's own Apple account. The `.ipa` is
+build and `app-store-review` submits it ([APP-STORE.md](APP-STORE.md) "Build and upload"). An unsigned tag, or one
+signed by a key not in `RELEASE_SIGNERS`, publishes nothing. AltStore and SideStore sign the `.ipa` with the installer's own Apple account. The `.ipa` is
 `com.luisten.ferry-messenger` (`FERRY_BUNDLE_PREFIX`, so the source can name it) and stamped `FERRY_DISTRIBUTION=ipa`,
 so the app leaves updates to AltStore or SideStore. `scripts/make-source.sh <Ferry.app> <ipa> <tag>` makes the source
 from the built app (version, build, minimum iOS, usage descriptions) and the `.ipa` (size, SHA-256); run it on a
@@ -324,14 +329,22 @@ Release build to check it (`python3 -m json.tool`).
    echo "ferry-release namespaces=\"git\" $(cut -d' ' -f1,2 ~/.ssh/ferry_release.pub)"
    ```
 
-**Check a release yourself:** this repo's releases are signed with this key:
+**MacBot's key** (D25), set up 2026-12-10, which `scripts/release-tag.sh` signs with: `~/.ssh/ferry_release_macbot`
+(ed25519), its passphrase only in MacBot's login Keychain (the generic password `ferry-release-signing`, which the
+script reads to load the key into the SSH agent while it runs). It's the second line of `RELEASE_SIGNERS`, as
+`ferry-release-macbot`, so `git tag -v` names which key signed a release; deleting that line takes the right away. A new
+one: `ssh-keygen -t ed25519 -f ~/.ssh/ferry_release_macbot` with a random passphrase, the passphrase into the Keychain
+on stdin (`security -i`, so it's never on a command line), its line into `RELEASE_SIGNERS`.
+
+**Check a release yourself:** this repo's releases are signed with one of these keys (MacBot's since 1.11):
 
 ```text
 ferry-release namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ0tGhxJ/SkRdKUe31bHZHr3KsAYriOV/AW39lo/v/Er
+ferry-release-macbot namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKdUigJEVpzXmYAVSRrqCihu++e/GI078KKxw9pQdxC+
 ```
 
 ```sh
-echo 'ferry-release namespaces="git" ssh-ed25519 …' > /tmp/allowed_signers   # the line above
+printf '%s\n' 'ferry-release …' 'ferry-release-macbot …' > /tmp/allowed_signers   # the two lines above
 git -c gpg.ssh.allowedSignersFile=/tmp/allowed_signers tag -v v1.0
 ```
 
