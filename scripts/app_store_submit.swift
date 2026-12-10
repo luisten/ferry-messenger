@@ -149,6 +149,10 @@ let editable: Set<String> = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "RE
 let (_, versions) = try await api("GET", "/v1/apps/\(appID)/appStoreVersions?filter[platform]=IOS"
     + "&fields[appStoreVersions]=versionString,appStoreState,releaseType&limit=20")
 func storeState(_ item: JSON) -> String { attributes(item)["appStoreState"] as? String ?? "?" }
+if dryRun {
+    let recent = items(versions).prefix(3).map { "\(attributes($0)["versionString"] ?? "?") \(storeState($0))" }
+    say("Recent versions: \(recent.joined(separator: ", "))")
+}
 var versionID = ""
 if let same = items(versions).first(where: { attributes($0)["versionString"] as? String == version }) {
     guard editable.contains(storeState(same)) else {
