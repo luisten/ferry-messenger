@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 /// `Caches/media/<name>.<ext>`, with progress and in-flight dedupe, and plays from there.
 @Observable
 final class MediaCache {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     /// Downloads in flight: fraction done (0…1) by URL. The cards' progress rings read it.
     private(set) var progress: [String: Double] = [:]
     /// URLs whose last download failed (the card offers a retry).

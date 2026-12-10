@@ -129,7 +129,7 @@ private struct AccountRow: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("accounts.row")
             if login.health == .needsLogin {
-                Button("Log in", action: logIn).buttonStyle(.glassProminent).labelOnTint().accessibilityIdentifier("accounts.logIn")
+                Button("Log in", action: logIn).glassProminentButtonStyle().labelOnTint().accessibilityIdentifier("accounts.logIn")
             }
         }
         .padding(.vertical, 4)
@@ -301,7 +301,7 @@ struct ReloginSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 4)
             Button { connecting = true } label: { Text("Log in again").frame(maxWidth: .infinity) }
-                .buttonStyle(.glassProminent).labelOnTint().controlSize(.large)
+                .glassProminentButtonStyle().labelOnTint().controlSize(.large)
                 .accessibilityIdentifier("relogin.logIn")
             Button("Not now") { dismiss() }.accessibilityIdentifier("relogin.notNow")
         }
@@ -311,7 +311,7 @@ struct ReloginSheet: View {
             // A3 mockup's close button, well away from "Log in again".
             Button("Close", systemImage: "xmark") { dismiss() }
                 .labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(Color.primary)
-                .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
+                .frame(width: 44, height: 44).glassSurface(in: .circle, interactive: true)
                 .padding(12)
                 .accessibilityIdentifier("relogin.close")
         }

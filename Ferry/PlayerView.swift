@@ -216,6 +216,7 @@ private struct Scrubber: View {
 /// AVQueuePlayer + AVPlayerLooper on the cached file (D10: reels loop), plus what the overlay shows.
 @Observable
 final class LoopingPlayback {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     let player = AVQueuePlayer()
     private(set) var isPlaying = false
     private(set) var elapsed: Double = 0
@@ -309,6 +310,7 @@ struct PlayerLayer: UIViewRepresentable {
     func updateUIView(_ view: LayerView, context: Context) {}
 
     final class LayerView: UIView {
+        nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
         override class var layerClass: AnyClass { AVPlayerLayer.self }
         var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }  // layerClass guarantees it
     }
@@ -423,6 +425,7 @@ struct PhotoViewer: View {
 /// (confirmed on a real bridged note, so no AVAudioFile fallback was needed).
 @Observable
 final class VoicePlayback {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
     /// The note playing, or paused part-way; nil when none is.
     private(set) var current: String?
     private(set) var isPlaying = false

@@ -33,7 +33,7 @@ struct WelcomeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in viewport = height }
-        .safeAreaBar(edge: .bottom) {  // a bar: the scroll edge effect softens what passes under it
+        .glassBar(edge: .bottom) {  // a bar: the scroll edge effect softens what passes under it
             VStack(spacing: 12) {
                 Button(action: connect) {
                     Text("Connect Instagram account")
@@ -42,7 +42,7 @@ struct WelcomeView: View {
                         .padding(.vertical, large ? 8 : 0)
                         .frame(maxWidth: .infinity, minHeight: 50)
                 }
-                .buttonStyle(.glassProminent).labelOnTint()
+                .glassProminentButtonStyle().labelOnTint()
                 .accessibilityIdentifier("welcome.connect")
                 if !large { legal }
             }

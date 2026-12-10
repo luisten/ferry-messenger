@@ -44,7 +44,7 @@ struct RootView: View {
             Text(text)
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 16).padding(.vertical, 10)
-                .glassEffect(.regular, in: .capsule)
+                .glassSurface(in: .capsule)
                 .padding(.top, 4)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .task(id: text) {
@@ -78,7 +78,7 @@ struct ConnectionBanner: View {
                 if copy.button != nil || isAboutAccounts {
                     HStack(spacing: 8) {
                         if let button = copy.button {
-                            Button(button, action: action).buttonStyle(.glassProminent).labelOnTint().accessibilityIdentifier("banner.action")
+                            Button(button, action: action).glassProminentButtonStyle().labelOnTint().accessibilityIdentifier("banner.action")
                         }
                         if isAboutAccounts {
                             Button("Later") { model.hiddenBanner = banner }.buttonStyle(.bordered).accessibilityIdentifier("banner.later")
@@ -92,7 +92,7 @@ struct ConnectionBanner: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .glassSurface(in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("banner")
     }

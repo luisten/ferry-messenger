@@ -1,5 +1,6 @@
 # Release: a signed tag vX.Y becomes a GitHub release with an unsigned .ipa and its AltStore/SideStore source, then
-# an App Store build uploaded to App Store Connect (docs/DEVELOPMENT.md, "Releases"; docs/APP-STORE.md, "Build and upload").
+# an App Store build uploaded to App Store Connect and submitted for review, released by Apple once approved (D25;
+# docs/DEVELOPMENT.md, "Releases"; docs/APP-STORE.md, "Build and upload").
 # Nothing is published unless the tag is annotated, signed by a key in the RELEASE_SIGNERS repository variable (a
 # variable, so a push can't change who's trusted) and matches the app's MARKETING_VERSION. Never talks to Instagram.
 # The App Store Connect API key lives in the app-store environment, which only v* tags can use.
@@ -115,6 +116,8 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 40
     environment: app-store
+    outputs:
+      build: ${{ steps.upload.outputs.build }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
     steps:
@@ -136,6 +139,7 @@ jobs:
       # An unsigned archive records no team, so the export options name it (vars.DEVELOPMENT_TEAM, kept out of git).
       # The build number is a UTC timestamp: every upload needs a new one.
       - name: Archive, sign and upload
+        id: upload
         env:
           TEAM: ${{ vars.DEVELOPMENT_TEAM }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -155,4 +159,34 @@ jobs:
             -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           rm -f "$RUNNER_TEMP/AuthKey.p8"
-          echo "Uploaded Ferry Messenger ${GITHUB_REF_NAME#v} ($build) to App Store Connect: pick it on the version page and submit it for review." >>"$GITHUB_STEP_SUMMARY"
+          echo "build=$build" >>"$GITHUB_OUTPUT"
+          echo "Uploaded Ferry Messenger ${GITHUB_REF_NAME#v} ($build) to App Store Connect." >>"$GITHUB_STEP_SUMMARY"
+
+  # Its own job, so a failure here re-runs alone, without a new upload. Waits for Apple to process the build (up to an
+  # hour), then the version, What's New from CHANGELOG.md, the build, "release once approved", and the submission
+  # (scripts/app_store_submit.swift; the key needs the App Manager or Admin role).
+  app-store-review:
+    name: App Store submission
+    needs: app-store
+    runs-on: xcode-27
+    timeout-minutes: 75
+    environment: app-store
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Submit for review
+        env:
+          BUILD: ${{ needs.app-store.outputs.build }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$BUILD" ] || { echo "::error::No build number from the upload job."; exit 1; }
+          (umask 077 && printf '%s\n' "$ASC_KEY_P8" >"$RUNNER_TEMP/AuthKey.p8")
+          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8"' EXIT
+          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" swift scripts/app_store_submit.swift "${GITHUB_REF_NAME#v}" "$BUILD" | tee "$RUNNER_TEMP/submit.log"
+          { echo "### App Store"; echo; sed 's/^/    /' "$RUNNER_TEMP/submit.log"; } >>"$GITHUB_STEP_SUMMARY"

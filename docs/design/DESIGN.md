@@ -5,7 +5,7 @@ Version 1, 2026-10-12; inbox v2 2026-10-14 (D14, [`mockups-v2.html`](mockups-v2.
 ([`mockups-v3.html`](mockups-v3.html)); round 2 the same day: the icon in colour (the user's decision), the launch screen
 to match, and a new Welcome. v4 2026-12-02: stories of the people you chat with, and no ring on your own pictures
 ([`mockups-v4-stories.html`](mockups-v4-stories.html), built in 1.10).
-Target: iPhone, portrait, **iOS 26+** (Liquid Glass), SwiftUI. The Android app follows it too.
+Target: iPhone, portrait, **iOS 18+**, SwiftUI: Liquid Glass on iOS 26 and later, iOS 18's stock look before it (`Glass.swift`, D24). The Android app follows it too.
 Companion file: [`mockups.html`](mockups.html). Open it in a browser; the toggle at the top switches light and dark.
 
 Inputs: [`../BRIEF.md`](../BRIEF.md) and notes on an earlier web-wrapper prototype. The design reviews of 2026-10-14
@@ -509,11 +509,11 @@ Ferry's sign-in to its Matrix server. Ferry Messenger has no server, so there's 
 - **Presentation:** `.sheet` at `.large` detent, interactive dismiss disabled while a login is submitting.
 - **Header (native, glass toolbar):** leading xmark (Cancel), principal "Log in to Instagram" with a lock glyph and
   "instagram.com" below in caption, trailing reload button.
-- **Body:** the web view (iOS 26 SwiftUI `WebView`/`WebPage`, or a `WKWebView` wrapper if cookie access needs it).
+- **Body:** the web view, a `WKWebView` wrapper (SwiftUI's `WebView`/`WebPage` need iOS 26).
   A **fresh non-persistent data store per login** (`WKWebsiteDataStore.nonPersistent()`), default user agent.
-- **Footer (native, glass, collapsible):** shield glyph + "Your password goes only to Instagram. Ferry keeps
-  the session it needs to sync your messages." Second line: "Instagram may ask you to confirm it's you. Keep your
-  Instagram app or email nearby."
+- **Footer (native, glass, collapsible):** shield glyph + "This is Instagram's own login page. Ferry Messenger
+  never sees or stores your username or password, only the session Instagram gives it, kept on this iPhone in the
+  Keychain." Second line: "Instagram may ask you to confirm it's you. Keep your Instagram app or email nearby."
 - **Completion:** watch cookies on every navigation. When `sessionid`, `csrftoken`, `ds_user_id` exist and the URL
   is Instagram's home or inbox (`CookieGate`, the bridge's old `wait_for_url_pattern`), submit and close automatically. Instagram often shows a "Save your login
   info?" page first, which does not match the pattern. So, **as soon as the required cookies exist**, the footer turns
@@ -1201,7 +1201,7 @@ Voice: plain, short, specific. Name the account. Say what happens next. No apolo
 | welcome.cta | Connect Instagram account |
 | welcome.legal | Not affiliated with Instagram or Meta. |
 | connect.title | Log in to Instagram |
-| connect.footer | Your password goes only to Instagram. Ferry keeps the session it needs to sync your messages. |
+| connect.footer | This is Instagram's own login page. Ferry Messenger never sees or stores your username or password, only the session Instagram gives it, kept on this iPhone in the Keychain. |
 | connect.hint | Instagram may ask you to confirm it's you. Keep your Instagram app or email nearby. |
 | connect.ready | Logged in. Continue |
 | connect.submitting | Connecting @%@… |
@@ -1282,7 +1282,7 @@ State copy for connection problems is in §7.3.
 | AccountStack | `HStack(spacing: 6)` of 30 pt `AccountAvatar`s (+ "+N" disc) in `.glassEffect(.regular.interactive(), in: .capsule)`; `ToolbarItem.sharedBackgroundVisibility(.hidden)` | **custom (small)** | v3: no overlap; v4: one badge per picture (§3.5) |
 | Story ring | `.storyRing(_:size:)`: a `Circle().strokeBorder` and the star in an `.overlay`, outside the frame; `StoryButton` where the picture opens the story | **custom (small)** | v4 (§3.8), `StoryViews.swift` |
 | Story viewer (M3) | `.fullScreenCover` from `.storyHost()` (the navigation stack, and the person card's sheet); `Image` or `AVPlayerLayer`; one `DragGesture(minimumDistance: 0)` for tap, hold and swipe; `TextField` on glass | **custom** | v4, `StoryViewer.swift`; the data and rules are the engine's |
-| Inline title + subtitle | `.navigationTitle`, `.navigationSubtitle` (iOS 26), `.navigationBarTitleDisplayMode(.inline)` | stock | v2 |
+| Inline title + subtitle | `.navigationTitle`, `.navigationSubtitle` (iOS 26; none on iOS 18), `.navigationBarTitleDisplayMode(.inline)` | stock | v2 |
 | Scope bar | `ScrollView(.horizontal)` of buttons with `.glassEffect`, in `safeAreaBar(edge: .top)` | **custom (small)** | Fallback: `Picker(.segmented)` when ≤ 3 accounts |
 | Folders menu | `ToolbarItem(.topBarTrailing)` `Menu` of `Button`s pushing the folder screen | stock, custom badge | v2; the system `.badge` is always red, so a label-colored overlay |
 | Requests card | `Button` in the first `List` row | **custom (small)** | v2 |
@@ -1291,7 +1291,7 @@ State copy for connection problems is in §7.3.
 | Connection banner | `VStack` with `.glassEffect(in: .rect(cornerRadius: 20))` | **custom (small)** | |
 | Empty states | `ContentUnavailableView` | stock | |
 | Loading rows | `.redacted(reason: .placeholder)` | stock | |
-| Search | `.searchable`, `.searchScopes` | stock | iOS 26 bottom placement |
+| Search | `.searchable`, `.searchScopes` | stock | iOS 26 bottom placement; on top on iOS 18 |
 | New message | `.sheet` + `Form`/`List`, custom From chips | mostly stock | |
 | Thread list | `ScrollView` + `LazyVStack` + `.defaultScrollAnchor(.bottom)` + `.scrollPosition` | stock containers | [$$] fallback in §14 |
 | Thread header | `ToolbarItem(.principal)` with one `.glassEffect(in: .capsule)`; `.scrollEdgeEffectStyle(.hard, for: .top)` | custom content | v3 |
@@ -1310,7 +1310,7 @@ State copy for connection problems is in §7.3.
 | Accounts / Account detail | `Form`, `Section`, `Toggle`, `Picker`, `LabeledContent`, `.onMove` | stock | |
 | Color / mark editor | `LazyVGrid` of swatches, `TextField` | custom (small) | |
 | Re-login sheet | `.sheet` + `.presentationDetents([.medium])` | stock container | |
-| Connect sheet | SwiftUI `WebView`/`WebPage` (iOS 26) or `WKWebView` representable | stock-ish | per-login non-persistent data store |
+| Connect sheet | `WKWebView` representable (SwiftUI's `WebView` needs iOS 26) | stock-ish | per-login non-persistent data store |
 | Onboarding | `TabView(.page)` is **not** used; a small `NavigationStack` of steps | custom content | |
 | Welcome scene (O1) | `TimelineView(.animation(minimumInterval: 1/30, paused:))` around a `Canvas` (sea) and `FerryShape`s (`.offset`, `.rotationEffect(anchor: .bottom)`) | **custom (small)** | Round 2. `FerryShape` = the icon's paths in 1024 units; O2, O4 and O6 reuse it |
 | Share | `ShareLink` | stock | |

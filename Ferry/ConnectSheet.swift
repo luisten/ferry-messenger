@@ -12,7 +12,7 @@ struct ConnectSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var attempt = 0
-    @State private var page: WebPage?
+    @State private var page: LoginPage?
     @State private var store: WKWebsiteDataStore?
     @State private var gate = CookieGate.Result.waiting(missing: [])
     @State private var submitting = false
@@ -30,7 +30,7 @@ struct ConnectSheet: View {
                             .accessibilityIdentifier("connect.cancel")
                     }
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Reload", systemImage: "arrow.clockwise") { page?.reload() }
+                        Button("Reload", systemImage: "arrow.clockwise") { page?.view.reload() }
                             .disabled(page == nil || submitting)
                     }
                 }
@@ -54,7 +54,8 @@ struct ConnectSheet: View {
                     .buttonStyle(.borderedProminent).labelOnTint()
             }
         } else if let page {
-            WebView(page)
+            LoginWebView(page: page)
+                .id(ObjectIdentifier(page))  // "Try again" makes a new page: a new view for it, not the old one kept
                 .accessibilityIdentifier("connect.web")
                 .overlay(alignment: .top) {
                     if page.isLoading { ProgressView(value: page.estimatedProgress) }
@@ -93,7 +94,7 @@ struct ConnectSheet: View {
                 .disabled(submitting)
                 .accessibilityIdentifier("connect.continue")
             } else {
-                Label("Your password goes only to Instagram. Ferry Messenger keeps the session on this iPhone, in the Keychain.",
+                Label("This is Instagram's own login page. Ferry Messenger never sees or stores your username or password, only the session Instagram gives it, kept on this iPhone in the Keychain.",
                       systemImage: "lock.shield")
                 Text("Instagram may ask you to confirm it's you. Keep your Instagram app or email nearby.")
                     .foregroundStyle(.inkSecondary)
@@ -108,14 +109,14 @@ struct ConnectSheet: View {
     private func start() {
         page = nil; store = nil; gate = .waiting(missing: [])
         // Fresh memory-only store per attempt: nothing reaches disk and accounts never share a session.
-        var configuration = WebPage.Configuration()
+        let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        // Not a spoof: WebPage leaves out the "Mobile/15E148" suffix that a stock WKWebView sends on iPhone, and
-        // without it instagram.com shows its "tablet app" interstitial instead of the login form.
+        // Not a spoof: the "Mobile/15E148" suffix a stock WKWebView sends on iPhone, set anyway (SwiftUI's WebPage
+        // left it out): without it instagram.com shows its "tablet app" interstitial instead of the login form.
         configuration.applicationNameForUserAgent = "Mobile/15E148"
-        let page = WebPage(configuration: configuration, navigationDecider: LogoutBlocker())
-        page.load(URLRequest(url: CookieStep.instagram.url))
-        store = configuration.websiteDataStore
+        let page = LoginPage(configuration: configuration)
+        page.view.load(URLRequest(url: CookieStep.instagram.url))
+        store = page.view.configuration.websiteDataStore
         self.page = page
     }
 
@@ -141,11 +142,40 @@ struct ConnectSheet: View {
     }
 }
 
-/// Logging out in this web view would kill the session the app just received.
-private struct LogoutBlocker: WebPage.NavigationDeciding {
-    func decidePolicy(for action: WebPage.NavigationAction,
-                      preferences: inout WebPage.NavigationPreferences) async -> WKNavigationActionPolicy {
+/// The login's web view, a stock `WKWebView` (SwiftUI's `WebView` and `WebPage` need iOS 26), with what the sheet
+/// watches (its address, whether it's loading, how far) observed for SwiftUI. Instagram's login is a single-page app:
+/// its address changes without a navigation, which KVO on `url` sees.
+@Observable private final class LoginPage: NSObject, WKNavigationDelegate {
+    nonisolated deinit {}  // not isolated: iOS 18 can abort in an isolated one (CLAUDE.md, "isolated deinit")
+    let view: WKWebView
+    private(set) var url: URL?
+    private(set) var isLoading = false
+    private(set) var estimatedProgress = 0.0
+    @ObservationIgnored private var observations: [NSKeyValueObservation] = []
+
+    init(configuration: WKWebViewConfiguration) {
+        view = WKWebView(frame: .zero, configuration: configuration)
+        super.init()
+        view.navigationDelegate = self
+        // WebKit sends these on the main thread.
+        observations = [
+            view.observe(\.url) { [weak self] view, _ in MainActor.assumeIsolated { self?.url = view.url } },
+            view.observe(\.isLoading) { [weak self] view, _ in MainActor.assumeIsolated { self?.isLoading = view.isLoading } },
+            view.observe(\.estimatedProgress) { [weak self] view, _ in
+                MainActor.assumeIsolated { self?.estimatedProgress = view.estimatedProgress }
+            },
+        ]
+    }
+
+    /// Logging out in this web view would kill the session the app just received.
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         if let url = action.request.url, InstagramLogin.isLogoutURL(url) { return .cancel }
         return .allow
     }
+}
+
+private struct LoginWebView: UIViewRepresentable {
+    let page: LoginPage
+    func makeUIView(context: Context) -> WKWebView { page.view }
+    func updateUIView(_ view: WKWebView, context: Context) {}
 }
