@@ -81,6 +81,18 @@ func (c *Chats) storiesOf(users []IGUser) (out []Envelope) {
 	return out
 }
 
+// Rings are the story rings of a mailbox page read again (`Back`), those that changed, for chats already here and
+// not requests. Nothing else of the page is taken: the socket brought what came meanwhile, and a page's copy of a
+// chat lacks what its read had (reactions, edits: P1).
+func (c *Chats) Rings(threads []Thread) (out []Envelope) {
+	for _, t := range threads {
+		if r := c.rooms[RoomID(c.Account, t.ID)]; r != nil && !r.isRequest() {
+			out = append(out, c.storiesOf(t.Users)...)
+		}
+	}
+	return out
+}
+
 // storyOf is whose story `user` (a room's user ID) names in `room`: someone else in a chat this engine made. Never in
 // a request: watching tells them we were there, and a request promises they can't tell we've read it until we accept.
 func (c *Chats) storyOf(room, user string) (fbid string, err error) {

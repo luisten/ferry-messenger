@@ -7,6 +7,13 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a chat where someone reacted to your message now marks the reaction as seen on Instagram too. Before, Ferry
+  Messenger showed the chat as read while Instagram's app still had the reaction unread.
+- A story posted while Ferry Messenger was in the background now shows its ring when you come back to the app, not
+  only after the app is closed and opened again.
+
 ## [1.11] - 2026-12-10
 
 ### Changed
