@@ -520,6 +520,7 @@ func login(cookiesJSON string) (map[string]any, error) {
 	debugMu.Unlock()
 	n := a.do(func(c *chat.Chats) (out []chat.Envelope) {
 		c.Name, c.Avatar, c.ForcedRequest = v.FullName, v.ProfilePicURL, forced
+		c.Back(now()) // this page's rings are fresh: the next return reads them again only a minute on
 		for _, t := range threads {
 			out = append(out, c.Load(t)...)
 		}
@@ -1108,8 +1109,7 @@ func IGStory(room, user *C.char) *C.char {
 	})
 }
 
-// An item of the story just read has been on screen for about a second (the app's clock): "seen", when the rule says
-// to. `{seq}`.
+// An item of the story just read has shown (the app says when): "seen", when the rule says to. `{seq}`.
 //
 //export IGStorySeen
 func IGStorySeen(room, user, item *C.char) *C.char {
@@ -1241,8 +1241,8 @@ func IGUnsend(room, message *C.char) *C.char {
 
 // "Seen" on their newest message, when the chat is unread and isn't a request (rules.go; the app calls this on open and
 // on each new message while the chat shows): the chat reads at once (an update, before Instagram is asked), then the
-// same two requests the bridge makes (handlematrix.go:323). If they fail, the chat is unread again, so the next open
-// tries again. `{seq}`.
+// same two requests the bridge makes (handlematrix.go:323). If they fail, or the second answers that the read wasn't
+// taken, the chat is unread again, so the next open tries again. `{seq}`.
 //
 //export IGMarkRead
 func IGMarkRead(room *C.char) *C.char {
@@ -1257,11 +1257,12 @@ func IGMarkRead(room *C.char) *C.char {
 		meta := slidetypes.MarkReadMetadata{IGThreadIGID: long}
 		_, err = a.cli.MarkRead(a.ctx, &slidetypes.MarkReadRequest{Metadata: meta, Data: slidetypes.MarkReadData{MessageID: id, ItemID: new("")}})
 		if err == nil {
-			var resp any
-			resp, err = a.cli.MarkReadValidation(a.ctx, &slidetypes.MarkReadRequest{
+			resp, verr := a.cli.MarkReadValidation(a.ctx, &slidetypes.MarkReadRequest{
 				Metadata: meta, Data: slidetypes.MarkReadData{MessageID: id, MessageTimestampMS: jsontime.UnixMilliString{Time: time.UnixMilli(ms)}},
 			})
-			_, err = wire(a.id, "mark-read", resp, err)
+			if _, err = wire(a.id, "mark-read", resp, verr); err == nil && (resp == nil || !resp.Validated) {
+				err = errors.New("Instagram didn't take the read") // it stayed unread (live 2026-12-11: a message ID it didn't know)
+			}
 		}
 		if err != nil {
 			a.do(func(c *chat.Chats) []chat.Envelope { return c.Unread(r.room) })
@@ -1354,7 +1355,8 @@ func IGPause() {
 	}
 }
 
-// The app is active again: every account's socket reconnects, and Instagram's client catches up on what it missed.
+// The app is active again: every account's socket reconnects, and Instagram's client catches up on what it missed;
+// the inbox's first page is read again for its story rings (readRings).
 //
 //export IGUnpause
 func IGUnpause() {
@@ -1366,12 +1368,36 @@ func IGUnpause() {
 	for _, a := range accounts {
 		if !a.stale {
 			a.connect()
+			go a.readRings()
 		}
 	}
 	for id, r := range retries {
 		if r.timer == nil {
 			r.start(id)
 		}
+	}
+}
+
+// readRings reads the inbox's first page again for its people's story rings, when the rule says to (chat.Back: at
+// most once a minute): no live event tells of a story, so one posted while the app was away showed only after a
+// relaunch. One read, the launch's own (`PolarisDirectInboxQuery`); only the rings are taken from it (chat.Rings).
+// Then `InboxRead`, read or not: the app's "Updating…" waits for it (design v5 D).
+func (a *account) readRings() {
+	defer push(map[string]any{"account": a.id, "kind": "InboxRead"})
+	a.chats.Lock()
+	due := a.chats.Back(now())
+	a.chats.Unlock()
+	if !due {
+		return
+	}
+	resp, err := a.cli.GetMailbox(a.ctx)
+	if err != nil || resp.Mailbox == nil {
+		return
+	}
+	resp.Mailbox.Token = ""
+	threads, _, err := chat.Mailbox(must(wire(a.id, "inbox-rings", resp.Mailbox, nil)))
+	if err == nil {
+		a.do(func(c *chat.Chats) []chat.Envelope { return c.Rings(threads) })
 	}
 }
 

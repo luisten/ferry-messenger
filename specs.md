@@ -261,9 +261,9 @@ picture, then back to where you were. Never your own, never anyone you have no c
   After the last item it closes back to where it was opened. It opens on the first item Instagram doesn't have as seen.
   VoiceOver and Switch Control get Previous, Pause and Next buttons and nothing moves on by itself; under Reduce
   Motion photos wait for a tap and the running bar is drawn full; a keyboard has the arrows, space and Escape.
-- **Seen.** An item counts once it has been on screen, loaded, for about a second, or at once on a like or a reply:
-  then the other person sees the chat's account in that item's viewers. A quicker skip sends nothing and its bar stays
-  dim. Instagram keeps one seen time per story, so once the newest item has counted the ring is grey (at once, without
+- **Seen.** An item counts as soon as it shows, loaded, as in Instagram's app, or on a like or a reply: then the
+  other person sees the chat's account in that item's viewers. One skipped while it was loading sends nothing and its
+  bar stays dim; the "seen"s go out one at a time, in the order the items showed. Instagram keeps one seen time per story, so once the newest item has counted the ring is grey (at once, without
   waiting for Instagram), whatever was skipped before it; an item at or before that time is never sent again.
 - **Reply.** A field at the bottom, "Reply as X" with your picture and mark (two or more accounts; "Reply to Maya…"
   with one). The reply is a message in your chat with that person, from that chat's account: it shows for a moment as

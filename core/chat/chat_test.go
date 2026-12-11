@@ -442,6 +442,10 @@ func TestLiveReactionMakesItsLogEntry(t *testing.T) {
 	if reactionLogLine("❤", true) != "Liked a message" || reactionLogLine("❤\ufe0f", false) != "Liked a message" {
 		t.Error("a heart is a like")
 	}
+	// "Seen" names it as Instagram does: `~log` is ours, and Instagram left the reaction unread (live 2026-12-11).
+	if _, _, message, _, _ := c.MarkRead(snap.Room); message != "mid.$log1" {
+		t.Errorf("Seen on %q", message)
+	}
 	b, _ := json.Marshal(map[string]any{"__typename": "SlideUQPPDeleteReaction", "thread_fbid": "1700000000000301",
 		"message_id": target, "reaction": map[string]any{"log_message_id": "mid.$log1"}})
 	if _, reread := c.Delta(b); reread != "" {

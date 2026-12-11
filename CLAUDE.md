@@ -66,11 +66,12 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   `docs/local/test-accounts.md`; tracked files use the fictional stand-ins `tamoveska` (personal) and `kivostudio`
   (professional), `sample.*` for third parties. `git grep` for the real names must stay empty.
 - **Live checks cost Instagram actions** (ban risk on the dummies): every login, every launch (an index and mailbox
-  load per account, then the rest of the inbox page by page), send, search. Opening a chat with unread incoming
+  load per account, then the rest of the inbox page by page), every return to the app a minute or more after the last
+  inbox read (one mailbox load per account, for story rings), send, search. Opening a chat with unread incoming
   messages is one ("Seen"), so is each typing burst. Count them (C6, Commands) and report them. The engine decides
   them (`core/chat/rules.go`, stage 2): "Seen" (`IGMarkRead`) only when the chat is unread, typing at most once per
   20 s, neither ever in a request; a chat opened is read again at most every 30 s. **Stories** (1.10,
-  `core/chat/stories.go`): the rings cost nothing; opening one is a read; each item on screen for about a second is a
+  `core/chat/stories.go`): the rings cost nothing; opening one is a read; each item that shows (loaded) is a
   write the other person sees (this account in the item's viewers, which can't be taken back), and so are a like and a
   reply. A check needs a story that's up (they last 24 hours): ask the user for one first.
 - **Remove Account** forgets the account here (Keychain, client, chats) and tells Instagram nothing; adding it back
@@ -142,7 +143,8 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   every send and upload blocked (`FERRY_DEBUG_BLOCK_SENDS`), a voice file standing in for the microphone
   (`FERRY_DEBUG_VOICE_FILE`), stand-in accounts in the toolbar stack only (`FERRY_DEBUG_STACK_EXTRA`), failing
   playback (`FERRY_DEBUG_PLAYER_FAILS`), how a made-up story opens (`FERRY_DEBUG_STORY=ended|offline|failed|noreplies`,
-  `…_STORY_VIDEO=<host .mp4>` for a video item, `…_STORY_SECONDS=<n>` for how long a photo stays), a newer release and the profile's expiry in Accounts (`FERRY_DEBUG_LATEST`,
+  `…_STORY_VIDEO=<host .mp4>` for a video item, `…_STORY_SECONDS=<n>` for how long a photo stays), the inbox title's
+  "Updating…" for s seconds on the made-up data (`FERRY_DEBUG_SYNC=<s>`), a newer release and the profile's expiry in Accounts (`FERRY_DEBUG_LATEST`,
   `FERRY_DEBUG_EXPIRY`), the fixture capture (`FERRY_DEBUG_CAPTURE`) and a session Instagram ends for
   one launch (`FERRY_DEBUG_ENDED_SESSION`: a broken `sessionid`, never saved; Instagram wouldn't let the dummies' new
   web sessions be removed from "Where you're logged in").
@@ -269,6 +271,8 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   `reacted_to_message_sender_fbid`). `core/chat` mirrors that (the user's call, 2026-11-10): someone else's log entry is
   a hidden notice (`fi.ferry.reactionLog`), read from the thread or made from the live reaction (`<log_message_id>~log`,
   `reactionLogLine`), and counts toward unread, inbox order and the preview; ours are left out; a removal redacts it.
+  "Seen" on it names the `log_message_id`: with `~log` Instagram answered the validation `false` and kept the reaction
+  unread while Ferry showed it read (live 2026-12-11), so `IGMarkRead` takes a `false` as a failure.
   `Timeline.reduce` drops it, so it's never a row (Android's must too: [PLAN-android §7b](docs/PLAN-android.md)). A
   live reaction's ID is its `log_message_id`, which a read gives its log entry: find a reaction by ID *and* type.
 - **Stories** (live 2026-12-02, `ig_stories_tamo`; [the spike](docs/spikes/2026-11-26-stories.md)): every person in a
@@ -277,7 +281,8 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   The ring is Instagram's own rule: no ring without a latest, seen when the seen time has reached it, else new, and
   for close friends while the besties time is past the seen time too (it can stay under a newer ordinary story).
   Instagram keeps **one seen time per story, not one per item**, and no live event tells of a story: the ring is as
-  fresh as the last read. A person's reel ID is their Instagram user `id` (the mailbox's `pk` is empty). The library's
+  fresh as the last read, so a return to the app reads the inbox's first page again for the rings alone (`chat.Back`,
+  at most once a minute; `chat.Rings`, which leaves the chats as they were). A person's reel ID is their Instagram user `id` (the mailbox's `pk` is empty). The library's
   `FetchReel` (`GET /api/v1/feed/reels_media`) answers 500, six times with its retries, so stories are read with the
   web's `PolarisStoriesV3ReelPageStandaloneQuery` (items oldest first; `seen`; per item `has_liked`, `can_reply`,
   `audience: "besties"`), and "Load video" on a shared story uses it too. "Seen" is `PolarisAPIReelSeenMutation` with

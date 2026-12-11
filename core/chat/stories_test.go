@@ -99,6 +99,33 @@ func TestRingsFollowReadsAndNeverARequest(t *testing.T) {
 	}
 }
 
+// Back on screen, the inbox's first page is read again at most once a minute, and only its rings are taken: a story
+// posted while the app was away shows, the chat keeps what its read had, and a request still has no ring.
+func TestRingsAreReadAgainOnReturn(t *testing.T) {
+	c := New(tamo)
+	if !c.Back(watching) || c.Back(watching+59_999) || !c.Back(watching+60_000) {
+		t.Error("not at most once a minute")
+	}
+	id := c.Load(withRing(t, "seen"))[0].Room
+	events := len(c.rooms[id].events)
+	page := withRing(t, "partly_seen") // a newer item since
+	page.SlideMessages.Edges = nil
+	if s, _ := ringOf(c.Rings([]Thread{page})); s == nil || s.Seen {
+		t.Errorf("a newer item, still seen: %+v", s)
+	}
+	if len(c.rooms[id].events) != events {
+		t.Error("the page's copy replaced the chat")
+	}
+
+	request := withRing(t, "seen")
+	request.SystemFolder = "PENDING"
+	c = New(tamo)
+	c.Load(request)
+	if _, ok := ringOf(c.Rings([]Thread{withRing(t, "partly_seen")})); ok {
+		t.Error("a ring from a request")
+	}
+}
+
 // Opening a story is one read, of the person's Instagram user ID, and only for someone else in a chat of ours whose
 // story is still up.
 func TestOpeningAStory(t *testing.T) {

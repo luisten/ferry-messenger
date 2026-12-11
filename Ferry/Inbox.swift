@@ -273,6 +273,20 @@ nonisolated enum Inbox {
         return accounts >= 3 ? "Primary" : "@\(handle) · Primary"
     }
 
+    /// The inbox title while the app catches up after a launch or a return (design v5 D, the user's pick 2026-12-11).
+    enum SyncTitle: Equatable, Sendable { case updating, slow, done, settled }
+
+    /// "Updating…" from `started`, held at least 0.6 s so a quick catch-up doesn't flicker; "Still updating…" from 8 s;
+    /// once `done`, the title with a tick for 2 s; then the plain title. `next` is when it changes by itself.
+    static func syncTitle(started: Date?, done: Date?, now: Date) -> (title: SyncTitle, next: Date?) {
+        guard let started else { return (.settled, nil) }
+        let slowAt = started.addingTimeInterval(8)
+        guard let done else { return now < slowAt ? (.updating, slowAt) : (.slow, nil) }
+        let tickAt = max(done, started.addingTimeInterval(0.6)), settleAt = tickAt.addingTimeInterval(2)
+        if now < tickAt { return now < slowAt ? (.updating, min(slowAt, tickAt)) : (.slow, tickAt) }
+        return now < settleAt ? (.done, settleAt) : (.settled, nil)
+    }
+
     /// N1: the DM we already have with `userID` on `account`, so tapping a search result opens it without asking
     /// Instagram (the bridge's search omits `dm_room_mxid` even when the DM exists). Requests count too.
     static func existingDM(with userID: String, account: String, in rooms: some Sequence<Room>) -> Room? {

@@ -176,7 +176,7 @@ private struct FromChips: View {
             HStack(spacing: 6) {
                 AccountMark(identity: identity, size: 20, inverted: selected)
                 Text(identity.name).lineLimit(1)
-                if login.health.needsUser { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                if login.health.needsUser { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.statusWarn) }
             }
             .font(.subheadline.weight(.medium))
             .foregroundStyle(selected ? Color.white : Color.primary)

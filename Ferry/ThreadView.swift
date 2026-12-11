@@ -1282,7 +1282,7 @@ private struct RecoveryBar: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(.orange)
+            Image(systemName: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(.statusWarn)
             Text("\(name) is signed out. Log in again to send and receive messages.").font(.subheadline)
             Spacer(minLength: 0)
             Button("Log in again", action: logIn).glassProminentButtonStyle().labelOnTint().accessibilityIdentifier("thread.relogin")

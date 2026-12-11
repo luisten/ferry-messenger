@@ -51,6 +51,9 @@ nonisolated enum DebugFixtures {
     static let groupExtra = Int(env["FERRY_DEBUG_GROUP_EXTRA"] ?? "") ?? 0
     static let groupIncoming = Double(env["FERRY_DEBUG_GROUP_INCOMING"] ?? "") ?? 0
     static let groupOlder = Int(env["FERRY_DEBUG_GROUP_OLDER"] ?? "") ?? 0
+    /// `FERRY_DEBUG_SYNC=<s>`: with the made-up data, the inbox title says "Updating…" for s seconds on each open, then
+    /// ticks (design v5 D); without it nothing shows, as the made-up accounts never connect.
+    static let syncSeconds = Double(env["FERRY_DEBUG_SYNC"] ?? "")
     static let demo = env["FERRY_DEBUG_DEMO"] == "1" || demoOne
     static let demoOne = env["FERRY_DEBUG_DEMO"] == "one"
     static let onboardingStep = env["FERRY_DEBUG_ONBOARDING"].flatMap { $0.isEmpty ? nil : $0 }

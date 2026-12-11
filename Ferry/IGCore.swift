@@ -142,7 +142,7 @@ nonisolated enum IGCore {
         return (answer.reel, answer.seq ?? 0)
     }
 
-    /// An item has been on screen for about a second: the engine tells Instagram once per item, and only when
+    /// An item has shown: the engine tells Instagram once per item, and only when
     /// Instagram doesn't have it as seen. The ring's change comes as an update, up to the returned `seq`.
     @concurrent static func storySeen(_ room: String, user: String, item: String) async throws -> Int {
         try answer(call([room, user, item]) { IGStorySeen($0[0], $0[1], $0[2]) }).seq ?? 0
