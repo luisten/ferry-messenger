@@ -7,6 +7,8 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+## [1.12] - 2026-12-11
+
 ### Added
 
 - When you open Ferry Messenger or come back to it, the title says "Updating…" while it catches up with Instagram,
@@ -264,7 +266,8 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 - First public release: your Instagram direct messages, from all your accounts in one inbox, talking to Instagram
   straight from your iPhone.
 
-[unreleased]: https://github.com/luisten/ferry-messenger/compare/v1.11...HEAD
+[unreleased]: https://github.com/luisten/ferry-messenger/compare/v1.12...HEAD
+[1.12]: https://github.com/luisten/ferry-messenger/compare/v1.11...v1.12
 [1.11]: https://github.com/luisten/ferry-messenger/compare/v1.10...v1.11
 [1.10]: https://github.com/luisten/ferry-messenger/compare/v1.9...v1.10
 [1.9]: https://github.com/luisten/ferry-messenger/compare/v1.8...v1.9
