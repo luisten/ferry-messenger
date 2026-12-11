@@ -144,7 +144,7 @@ struct ConnectionBanner: View {
 private struct BannerTitleStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            configuration.icon.foregroundStyle(.orange)
+            configuration.icon.foregroundStyle(.statusWarn)
             configuration.title
         }
     }

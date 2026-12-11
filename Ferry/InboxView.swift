@@ -278,7 +278,7 @@ private struct ScopeBar: View {
                 if let identity { AccountMark(identity: identity, size: 18, inverted: selected) }
                 Text(label).lineLimit(1)
                 if let health, health.needsUser {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.statusWarn)
                 } else if let health, health.isBusy {
                     ProgressView().controlSize(.mini).tint(text)
                 } else if count > 0 {
