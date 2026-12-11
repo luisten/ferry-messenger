@@ -136,11 +136,8 @@ nonisolated enum Story {
         #endif
         return 5
     }
-    /// An item counts as seen once it has been on screen, loaded, for this long.
-    static let seenAfter: Duration = .seconds(1)
-
     /// How full item `index`'s bar is while `current` shows at `progress` (0…1): bars before it fill only for what
-    /// counted as seen (now, or by Instagram's account of it), so a quick skip stays dim.
+    /// counted as seen (now, or by Instagram's account of it), so one skipped before it loaded stays dim.
     static func barFill(index: Int, current: Int, progress: Double, counted: Bool) -> Double {
         if index == current { return min(max(progress, 0), 1) }
         return index < current && counted ? 1 : 0

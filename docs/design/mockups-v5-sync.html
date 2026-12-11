@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferry Design v5 · Up to date</title>
+<style>
+/* Proposal sheet: saying "updating" when the app opens, and a tick when everything is in (2026-12-11). Same spec-sheet
+   language as mockups-v4-stories.html: page header, rows of iPhone frames (393 x 852 pt) with captions, then panels.
+   Colour plan unchanged: monochrome chrome; the only chromatic colour belongs to an account (Ocean = Tamo Veska "T",
+   Ember = Kivo Studio "K", professional) or is a status with its glyph (the green tick, the orange triangle).
+   Self-contained: no external resources. Every frame is forced light (.fl) or dark (.fd). */
+:root{
+  --page-bg:#E8EAEE; --page-surface:#F6F7F9; --page-ink:#121317; --page-muted:#5B5E66; --page-line:rgba(18,19,23,.10);
+  --bezel:#1C1C1F; --bezel-rim:#4B4B51; --shadow:rgba(20,22,30,.28);
+  --anno-tag:#121317; --anno-tag-ink:#FFFFFF;
+  --ocean:#1F5FD6; --ember:#C2410C;
+  --on-color:#FFFFFF;
+  --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-round:ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+/* app colours, light (Tokens.swift: inkSecondary #6C6C72, statusOK #1F7A35, statusWarn #B25000) */
+:root,.fl{
+  --bg:#FFFFFF; --label:#000000; --label-2:#6C6C72; --label-3:#AEAEB2;
+  --sep:rgba(60,60,67,.20); --fill:rgba(120,120,128,.12); --fill-2:rgba(120,120,128,.24); --ph:#E5E5EA;
+  --glass:rgba(255,255,255,.62); --glass-sheen:rgba(255,255,255,.60); --glass-rim:rgba(255,255,255,.95);
+  --glass-edge:rgba(0,0,0,.07); --glass-drop:rgba(0,0,0,.10);
+  --bar18:rgba(249,249,249,.94); --mat18:rgba(120,120,128,.14); --pill-bg:rgba(250,250,252,.94);
+  --ok:#1F7A35; --warn:#B25000;
+  --ocean-ink:#1F5FD6; --ocean-wash:rgba(31,95,214,.12);
+  --ember-ink:#C2410C; --ember-wash:rgba(194,65,12,.12);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page-bg:#0D0E11; --page-surface:#16171B; --page-ink:#F1F2F4; --page-muted:#A3A6AD; --page-line:rgba(255,255,255,.10);
+    --bezel:#1A1A1D; --bezel-rim:#55555C; --shadow:rgba(0,0,0,.6);
+    --anno-tag:#F1F2F4; --anno-tag-ink:#0D0E11;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page-bg:#0D0E11; --page-surface:#16171B; --page-ink:#F1F2F4; --page-muted:#A3A6AD; --page-line:rgba(255,255,255,.10);
+  --bezel:#1A1A1D; --bezel-rim:#55555C; --shadow:rgba(0,0,0,.6);
+  --anno-tag:#F1F2F4; --anno-tag-ink:#0D0E11;
+  color-scheme:dark;
+}
+.fd{
+  --bg:#000000; --label:#FFFFFF; --label-2:#A1A1A8; --label-3:#5C5C61;
+  --sep:rgba(84,84,88,.62); --fill:rgba(120,120,128,.26); --fill-2:rgba(120,120,128,.40); --ph:#2C2C2E;
+  --glass:rgba(40,40,44,.58); --glass-sheen:rgba(255,255,255,.07); --glass-rim:rgba(255,255,255,.16);
+  --glass-edge:rgba(255,255,255,.06); --glass-drop:rgba(0,0,0,.45);
+  --bar18:rgba(22,22,24,.94); --mat18:rgba(120,120,128,.30); --pill-bg:rgba(44,44,48,.94);
+  --ok:#30D158; --warn:#FF9F0A;
+  --ocean-ink:#7FAAF7; --ocean-wash:rgba(31,95,214,.24);
+  --ember-ink:#F59A6B; --ember-wash:rgba(194,65,12,.24);
+  color-scheme:dark;
+}
+.fl{color-scheme:light}
+
+/* ---------- page ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page-bg);color:var(--page-ink);font-family:var(--font);font-size:15px;line-height:1.45;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1480px;margin:0 auto;padding-inline:max(16px, env(safe-area-inset-left, 0px));padding-block:32px 72px}
+.head{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-end;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid var(--page-line)}
+.head h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:750;text-wrap:balance}
+.head .sub{margin:8px 0 0;color:var(--page-muted);max-width:78ch}
+.head .sub b{color:var(--page-ink)}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(120,120,128,.16);gap:2px}
+.seg button{all:unset;cursor:pointer;padding:6px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--page-muted)}
+.seg button[aria-pressed="true"]{background:var(--page-surface);color:var(--page-ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg button:focus-visible{outline:2px solid var(--page-ink);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:20px;align-items:center}
+.legend .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--page-muted);font-weight:600}
+.legend .note{font-size:13px;color:var(--page-muted);max-width:110ch}
+.pr{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pr span{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--page-line);color:var(--page-ink)}
+.pr span.new{background:var(--page-ink);color:var(--page-bg);border-color:transparent}
+section{margin-top:64px}
+section > h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--page-muted);margin:0 0 6px;font-weight:700}
+section > h2 .big{display:block;margin-top:6px;font-size:26px;line-height:1.15;letter-spacing:-.3px;text-transform:none;color:var(--page-ink);font-weight:720}
+section > .lead{margin:6px 0 22px;max-width:92ch;color:var(--page-muted)}
+section > .lead b{color:var(--page-ink)}
+.verdict{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--page-line);color:var(--page-muted);vertical-align:5px;margin-left:10px;white-space:nowrap}
+.verdict.yes{background:var(--page-ink);color:var(--page-bg);border-color:transparent}
+.frames{display:flex;flex-wrap:wrap;gap:36px 20px;align-items:flex-start}
+figure{margin:0;width:calc(415px * var(--s,1));max-width:100%}
+figure.rec .dw{outline:3px solid var(--page-ink);outline-offset:7px;border-radius:calc(66px * var(--s,1))}
+figcaption{margin-top:14px;max-width:100%}
+figcaption .id{display:block;font:600 11.5px/1.2 var(--font);letter-spacing:.04em;color:var(--page-muted);margin-bottom:3px;font-variant-numeric:tabular-nums}
+figcaption b{font-size:14.5px;line-height:1.3}
+figcaption p{margin:5px 0 0;color:var(--page-muted);font-size:13px;line-height:1.4}
+.dw{position:relative;width:calc(415px * var(--s,1));height:calc(874px * var(--s,1));max-width:100%}
+.device{position:absolute;left:0;top:0;width:415px;height:874px;padding:11px;border-radius:66px;background:var(--bezel);
+  box-shadow:inset 0 0 0 1.5px var(--bezel-rim),0 30px 60px -24px var(--shadow);transform:scale(var(--s,1));transform-origin:0 0}
+
+/* ---------- iOS primitives (from mockups-v4-stories.html) ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--label);isolation:isolate;
+  font-family:var(--font);font-size:17px;line-height:22px;letter-spacing:-.2px;text-align:left}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;z-index:80;color:var(--label);pointer-events:none}
+.sb-t,.sb-i{width:134px;display:flex;justify-content:center;align-items:center;gap:6px;padding-top:4px}
+.sb-t{font-weight:600;font-size:17px;letter-spacing:-.3px}
+.sb-i svg{fill:currentColor}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:90}
+.home{position:absolute;bottom:8px;left:50%;width:139px;height:5px;margin-left:-69.5px;border-radius:3px;background:var(--label);z-index:90}
+.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.glass{background:linear-gradient(180deg,var(--glass-sheen),transparent 58%),var(--glass);
+  -webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);
+  box-shadow:inset 0 .5px 0 var(--glass-rim),inset 0 0 0 .5px var(--glass-edge),0 6px 18px var(--glass-drop),0 1px 2px var(--glass-drop)}
+.gb{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:var(--label);flex:none}
+.gcap{height:44px;border-radius:22px;display:flex;align-items:center;padding:0 4px;color:var(--label);flex:none}
+.tb{position:absolute;top:56px;left:16px;right:16px;height:44px;display:flex;justify-content:space-between;align-items:center;z-index:40}
+.ntitle{position:absolute;left:96px;right:96px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;gap:1px}
+.ntitle b{font-size:17px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.edge-top{position:absolute;left:0;right:0;top:0;height:var(--eh,160px);z-index:30;pointer-events:none;background:linear-gradient(var(--bg) 0%,var(--bg) 62%,transparent 100%)}
+.edge-bot{position:absolute;left:0;right:0;bottom:0;height:120px;z-index:30;pointer-events:none;background:linear-gradient(transparent,var(--bg) 78%)}
+.wash{position:absolute;left:0;right:0;top:0;height:200px;z-index:31;pointer-events:none;background:linear-gradient(var(--acc-wash),transparent)}
+.a-ocean{--acc:var(--ocean);--acc-ink:var(--ocean-ink);--acc-wash:var(--ocean-wash)}
+.a-ember{--acc:var(--ember);--acc-ink:var(--ember-ink);--acc-wash:var(--ember-wash)}
+
+/* avatars: CSS placeholders only, no photos */
+.av{position:relative;flex:none;width:var(--z,52px);height:var(--z,52px);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--z,52px) * .5);line-height:1}
+.av.pp::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 39%,rgba(255,255,255,.40) 0 15.5%,transparent 16.5%),radial-gradient(ellipse 31% 23% at 50% 89%,rgba(255,255,255,.34) 0 97%,transparent 100%)}
+.pp-maya{background:radial-gradient(circle at 28% 22%,#ffd9b8 0 18%,transparent 58%),radial-gradient(circle at 78% 84%,#6e3f30 0 22%,transparent 64%),linear-gradient(140deg,#e7a47c,#a3644d)}
+.pp-jonah{background:radial-gradient(circle at 25% 25%,#cfe3ee 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#2f4a5c 0 24%,transparent 66%),linear-gradient(140deg,#93b6ca,#4f6f83)}
+.pp-ana{background:radial-gradient(circle at 25% 25%,#ffd4df 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#7c3a55 0 24%,transparent 66%),linear-gradient(140deg,#e9a6b9,#9a5670)}
+.pp-priya{background:radial-gradient(circle at 25% 25%,#fbe7b2 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#7a5a22 0 24%,transparent 66%),linear-gradient(140deg,#e7c27a,#9b7636)}
+.pp-theo{background:radial-gradient(circle at 25% 25%,#e2ebc4 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#46592c 0 24%,transparent 66%),linear-gradient(140deg,#b5c58a,#61733f)}
+.pp-lena{background:radial-gradient(circle at 25% 25%,#ece3fb 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#4d3d78 0 24%,transparent 66%),linear-gradient(140deg,#c2b2e6,#6d5a9a)}
+.pp-sam{background:radial-gradient(circle at 25% 25%,#e7e7ea 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#45454d 0 24%,transparent 66%),linear-gradient(140deg,#b9b9c0,#6a6a73)}
+.pp-dev{background:radial-gradient(circle at 25% 25%,#d6f0ea 0 16%,transparent 58%),radial-gradient(circle at 80% 80%,#2c5b52 0 24%,transparent 66%),linear-gradient(140deg,#94c9bd,#4b8075)}
+.br-north{background:#3B2A20}
+.br-kestrel{background:linear-gradient(140deg,#e9f1e7,#c9dccb)}
+.own-t{background:radial-gradient(circle at 34% 30%,#d5e4f6 0 17%,transparent 50%),radial-gradient(ellipse 60% 40% at 50% 96%,#24364f 0 60%,transparent 64%),linear-gradient(150deg,#86a4ca,#46648c)}
+.own-k{background:radial-gradient(circle at 30% 28%,#ffd76a 0 17%,transparent 40%),radial-gradient(circle at 72% 70%,#7fc8ff 0 19%,transparent 44%),linear-gradient(140deg,#f7a1c4,#9b7bd8)}
+.grp{position:relative;flex:none;width:52px;height:52px}
+.grp > .av{position:absolute;--z:36px}
+.grp > .av:first-child{left:0;top:0}
+.grp > .av:nth-child(2){right:0;bottom:0;box-shadow:0 0 0 2px var(--bg)}
+/* story rings (v4): outside the picture */
+.av.s-new::after,.av.s-seen::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.av.s-new::after{inset:-4px;border:2px solid var(--label)}
+.av.s-seen::after{inset:-3px;border:1px solid var(--label-2)}
+
+/* AccountMark */
+.mk{position:absolute;border-radius:50%;background:var(--acc);color:var(--on-color);font-family:var(--font-round);font-weight:700;text-align:center;letter-spacing:0;z-index:2}
+.mi{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--on-color);font:700 10px/1 var(--font-round);letter-spacing:0}
+.mi.s16{width:16px;height:16px;font-size:9px}
+.mi.inv{background:#fff;color:var(--acc)}
+
+/* scope chips */
+.scope{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;padding:0 16px;overflow:hidden;z-index:35}
+.chip{height:34px;border-radius:17px;padding:0 12px 0 8px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;background:var(--fill);color:var(--label);white-space:nowrap;flex:none;letter-spacing:-.2px}
+.chip.all{padding:0 14px}
+.chip .ct{font-size:13px;color:var(--label);opacity:.6;font-variant-numeric:tabular-nums;font-weight:500}
+.chip.on-all{background:var(--label);color:var(--bg)}
+.chip.on-all .ct{color:var(--bg);opacity:.85}
+.chip.on-acc{background:var(--acc);color:#fff}
+.chip.on-acc .ct{color:#fff;opacity:.85}
+.chip .cs{font-size:13px}
+.chip .cs.okg{color:var(--ok)}
+.chip.on-all .cs.okg{color:inherit;--bg:var(--label)}
+.chip .cs.wg{color:var(--warn)}
+
+/* chat rows (76 pt pitch, as built) */
+.list{position:absolute;left:0;right:0}
+.row{position:relative;display:flex;gap:12px;padding:10px 16px 0 22px;height:76px;background:var(--bg)}
+.row .dot{position:absolute;left:5px;top:31px;width:10px;height:10px;border-radius:50%;background:var(--label)}
+.row .tx{flex:1;min-width:0;border-bottom:.5px solid var(--sep);padding-bottom:8px}
+.row .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.row .nm{font-size:17px;font-weight:600;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:15px;color:var(--label-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .pv{font-size:15px;line-height:20px;color:var(--label-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px}
+.row.un .pv,.row.un .tm{color:var(--label)}
+.row .pv .i{font-size:15px;margin-top:-2px}
+/* first-load placeholders (PlaceholderRow: redacted, no shimmer) */
+.row.ph .tx{border-bottom:none}
+.phc{width:52px;height:52px;border-radius:50%;background:var(--ph);flex:none}
+.phb{display:block;height:13px;border-radius:4px;background:var(--ph)}
+.row.ph .l1{align-items:center;margin-top:4px}
+
+/* bottom bar */
+.bb{position:absolute;left:16px;right:16px;bottom:30px;display:flex;gap:10px;z-index:40}
+.srch{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;gap:8px;padding:0 16px;color:var(--label-2);font-size:17px;white-space:nowrap;overflow:hidden}
+.srch .i{font-size:19px}
+.bb .gb{width:48px;height:48px}
+
+/* the account stack: 30 pt pictures 6 pt apart, one badge each */
+.stk4{gap:6px;padding:0 7px}
+.sa{position:relative;width:30px;height:30px;flex:none;display:grid;place-items:center}
+.sa > .av{--z:30px}
+.sbg{position:absolute;right:-2.2px;bottom:-2.2px;width:14px;height:14px;border-radius:50%;background:var(--bg);display:grid;place-items:center;z-index:3}
+.sbg svg{width:10px;height:10px}
+.sbg svg.big{width:12px;height:12px}
+
+/* banner */
+.bnr{position:absolute;left:12px;right:12px;z-index:36;border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.bnr .t{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;line-height:20px}
+.bnr .t .i{color:var(--warn);font-size:15px}
+.bnr .d{font-size:13px;line-height:18px;color:var(--label-2)}
+
+/* ================= new in v5 ================= */
+/* A: the status line under the title */
+.sl{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:16px;font-weight:400;color:var(--label-2);white-space:nowrap;letter-spacing:-.1px}
+.sl .sp{font-size:11px;color:var(--label-2)}
+.sl .ok{font-size:13px;color:var(--ok)}
+.sl .wn{font-size:12px;color:var(--warn)}
+/* D: the title itself */
+.ntitle b.tt{display:inline-flex;align-items:center;gap:6px}
+.ntitle b.tt .sp{font-size:15px;color:var(--label-2)}
+.ntitle b.tt .ok{font-size:16px;color:var(--ok)}
+/* B: the pill */
+.pill{position:absolute;left:50%;transform:translateX(-50%);height:32px;border-radius:16px;display:flex;align-items:center;gap:7px;padding:0 14px 0 10px;
+  font-size:13px;line-height:16px;font-weight:600;color:var(--label);white-space:nowrap;z-index:38;letter-spacing:-.1px}
+.pill.glass{background:linear-gradient(180deg,var(--glass-sheen),transparent 58%),var(--pill-bg)}
+.pill .sp{font-size:14px;color:var(--label-2)}
+.pill .ok{font-size:16px;color:var(--ok)}
+.pill .mi{margin:0 -1px 0 1px}
+/* iOS 18's stock look: plain frosted bars, no glass, search on top, compose bottom right */
+.bar18{position:absolute;left:0;right:0;top:0;z-index:33;background:var(--bar18);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 .5px 0 var(--sep)}
+.tb18{position:absolute;top:52px;left:16px;right:16px;height:44px;display:flex;justify-content:space-between;align-items:center;z-index:40}
+.cap18{height:44px;border-radius:22px;display:flex;align-items:center;background:var(--mat18)}
+.fb18{font-size:23px;color:var(--label);display:grid;place-items:center;width:44px;height:44px}
+.srch18{position:absolute;left:16px;right:16px;height:36px;border-radius:10px;background:var(--fill);display:flex;align-items:center;gap:6px;padding:0 8px;color:var(--label-2);font-size:17px;z-index:40}
+.srch18 .i{font-size:17px}
+.bot18{position:absolute;left:0;right:0;bottom:0;height:83px;z-index:40;background:var(--bar18);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 -.5px 0 var(--sep)}
+.bot18 .i{position:absolute;right:18px;top:12px;font-size:24px;color:var(--label)}
+
+/* annotations inside frames (spec layer, not app UI) */
+.callout{position:absolute;z-index:75;font:600 11px/1.25 var(--font);letter-spacing:0;padding:5px 8px;border-radius:9px;background:var(--anno-tag);color:var(--anno-tag-ink);max-width:190px;pointer-events:none}
+.ring-anno{position:absolute;z-index:74;border:1.5px dashed var(--label);border-radius:50%;pointer-events:none}
+code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(120,120,128,.16);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+
+/* close-ups: crops of the same frames at full size, light and dark */
+.split{display:grid;grid-template-columns:auto minmax(320px,1fr);gap:24px;margin-top:40px;align-items:start}
+@media (max-width:1240px){ .split{grid-template-columns:minmax(0,1fr)} }
+.bwrap{background:var(--page-surface);border:1px solid var(--page-line);border-radius:28px;padding:18px 18px 20px;min-width:0;overflow-x:auto}
+.bwrap h3{margin:0 0 4px;font-size:17px;letter-spacing:-.2px}
+.bwrap > p{margin:0 0 14px;color:var(--page-muted);font-size:13.5px;max-width:80ch}
+.sboard{display:grid;grid-template-columns:132px 393px 393px;gap:12px;align-items:center;min-width:954px}
+.sboard .sh{font:700 11px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--page-muted)}
+.sboard .lb b{display:block;font-size:14px;line-height:1.25;color:var(--page-ink)}
+.sboard .lb span{display:block;font-size:12.5px;line-height:1.35;color:var(--page-muted);margin-top:3px}
+.crop{position:relative;width:393px;overflow:hidden;border-radius:18px;box-shadow:0 0 0 1px var(--page-line)}
+.crop > .phone{position:absolute;left:0;border-radius:0}
+
+/* panels */
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px;align-items:start;margin-top:28px}
+.side{display:grid;gap:16px}
+.panel{background:var(--page-surface);border:1px solid var(--page-line);border-radius:28px;padding:20px;min-width:0}
+.panel.wide{grid-column:1 / -1}
+.panel h3{margin:0 0 8px;font-size:17px;letter-spacing:-.2px}
+.panel > p{margin:4px 0 12px;color:var(--page-muted);font-size:14px}
+.panel > p b{color:var(--page-ink)}
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--page-line)}
+.tbl th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--page-muted);font-weight:700;border-top:none}
+.tbl td:first-child{color:var(--page-muted)}
+.tbl td.y{font-weight:600}
+.tbl.cmp td:nth-child(2),.tbl.cmp th:nth-child(2){background:rgba(120,120,128,.09)}
+.notes{margin:0;padding-left:18px;color:var(--page-muted);font-size:14px}
+.notes li{margin:6px 0}
+.notes b{color:var(--page-ink)}
+.pros li::marker{content:"+  ";color:var(--page-ink);font-weight:700}
+.cons li::marker{content:"–  ";color:var(--page-ink);font-weight:700}
+.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--page-line);color:var(--page-muted);font-size:13px}
+.notch{margin:16px 0 0;font-size:13.5px;color:var(--page-muted);max-width:110ch}
+.notch b{color:var(--page-ink)}
+.finding{margin-top:28px;border:2px solid var(--page-ink);border-radius:28px;padding:20px 22px;background:var(--page-surface)}
+.finding h3{margin:0 0 6px;font-size:19px;letter-spacing:-.2px}
+.finding p{margin:6px 0 0;max-width:110ch}
+.finding p.m{color:var(--page-muted)}
+.finding ul{margin:10px 0 0;padding-left:18px;max-width:110ch}
+.finding li{margin:5px 0}
+.decided ol{margin:6px 0 0;padding-left:20px;columns:2 400px;column-gap:40px;color:var(--page-muted);font-size:14px}
+.decided li{margin:0 0 8px;break-inside:avoid}
+.decided li b{color:var(--page-ink)}
+.word{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--page-ink);white-space:nowrap}
+.word .i{font-size:14px}
+.word .g{color:#1F7A35}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .word .g{color:#30D158} }
+:root[data-theme="dark"] .word .g{color:#30D158}
+
+/* the timeline */
+.tline{margin-top:6px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 14px;align-items:center;min-width:760px}
+.tline .ln{font-size:13px;line-height:1.3;color:var(--page-ink);font-weight:600}
+.tline .ln span{display:block;font-weight:400;color:var(--page-muted);font-size:12px}
+.lane{display:flex;height:34px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),var(--page-line) calc(100%/12 - 1px) calc(100%/12))}
+.lane i{font-style:normal;display:flex;align-items:center;gap:5px;padding:0 9px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;min-width:0}
+.lane i.u{background:repeating-linear-gradient(135deg,rgba(120,120,128,.22) 0 6px,rgba(120,120,128,.12) 6px 12px);color:var(--page-ink)}
+.lane i.k{background:var(--page-surface);box-shadow:inset 0 0 0 1.5px var(--page-ink);border-radius:8px;color:var(--page-ink)}
+.lane i.b{background:rgba(178,80,0,.12);box-shadow:inset 0 0 0 1.5px rgba(178,80,0,.55);color:var(--page-ink);border-radius:8px}
+.lane i.z{color:var(--page-muted);font-weight:500}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--page-muted);font-variant-numeric:tabular-nums;padding:0 1px}
+.lane .i{font-size:13px}
+.lane .gk{color:#1F7A35}
+.lane .wk{color:#B25000}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" stroke-width="2"/><path d="M15.6 15.6 20 20" stroke-width="2.2"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-compose" viewBox="0 0 24 24"><path d="M11 4.5H6.8A2.8 2.8 0 0 0 4 7.3v9.9A2.8 2.8 0 0 0 6.8 20h9.9a2.8 2.8 0 0 0 2.8-2.8V13"/><path d="M18.2 3.8a1.9 1.9 0 0 1 2.7 2.7l-8.6 8.6-3.6.9.9-3.6z"/></symbol>
+    <symbol id="i-reel" viewBox="0 0 24 24"><rect x="7" y="7" width="13" height="13" rx="3"/><path d="M4 16.5V7.5A3.5 3.5 0 0 1 7.5 4h9"/><path d="M11.8 10.6v5.8l4.6-2.9z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.8"/><circle cx="9" cy="10" r="1.6"/><path d="M3.8 17.2l5-4.4 4 3.4 2.8-2.3 4.6 4"/></symbol>
+    <symbol id="i-folders" viewBox="0 0 24 24"><path d="M4 14.6 5.9 9.5A2 2 0 0 1 7.8 8.2h8.4a2 2 0 0 1 1.9 1.3l1.9 5.1V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 14.6h4.3l1.1 2h5.2l1.1-2H20"/><path d="M7.2 4.6h9.6"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 19 12"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="5.2" y="5.5" width="3.2" height="6.5" rx="1"/><rect x="10.4" y="3" width="3.2" height="9" rx="1"/><rect x="15.6" y="0" width="3.2" height="12" rx="1"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 17 12"><path d="M8.5 2.3c2.5 0 4.8 1 6.5 2.6l1.3-1.3A11 11 0 0 0 8.5.4 11 11 0 0 0 .7 3.6L2 4.9a9.2 9.2 0 0 1 6.5-2.6z"/><path d="M8.5 5.9c1.5 0 2.9.6 3.9 1.6l1.3-1.3a7.4 7.4 0 0 0-10.4 0l1.3 1.3c1-1 2.4-1.6 3.9-1.6z"/><path d="M8.5 9.3c.6 0 1.1.2 1.5.6L8.5 11.5 7 9.9c.4-.4.9-.6 1.5-.6z"/></symbol>
+    <symbol id="i-batt" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" opacity=".45"/></symbol>
+    <symbol id="i-warnf" viewBox="0 0 24 24"><path d="M10.27 3.6a2 2 0 0 1 3.46 0l8.5 14.9a2 2 0 0 1-1.73 3H3.5a2 2 0 0 1-1.73-3z" fill="currentColor" stroke="none"/><path d="M12 9.2v4.9" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="17.4" r="1.35" fill="#fff" stroke="none"/></symbol>
+    <!-- checkmark.circle.fill: the check is a cut-out, so it shows the surface behind it (white in light, black in dark) -->
+    <symbol id="i-okc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.2" fill="currentColor" stroke="none"/><path d="M7.4 12.3l3.1 3.1 6-6.4" fill="none" style="stroke:var(--bg,#fff)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- the system spinner, at rest: eight spokes, the head at the top -->
+    <symbol id="i-spin" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none">
+      <path d="M12 7.4V2.4"/><path d="M8.75 8.75 5.21 5.21" opacity=".86"/><path d="M7.4 12H2.4" opacity=".72"/><path d="M8.75 15.25 5.21 18.79" opacity=".6"/>
+      <path d="M12 16.6v5" opacity=".5"/><path d="M15.25 15.25l3.54 3.54" opacity=".4"/><path d="M16.6 12h5" opacity=".32"/><path d="M15.25 8.75l3.54-3.54" opacity=".25"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>Ferry Design v5 · Up to date</h1>
+      <p class="sub"><b>Four ways to say “updating” when you open the app, and to show a tick once everything is in.</b> You said you count to five every time you open the app, and close it if nothing has appeared. Each option says “updating” the moment the app is back, says when it’s done, then goes quiet. One is recommended; the questions at the end are yours. Nothing here is built.</p>
+      <div class="pr" aria-label="Design principles">
+        <span>Colour means account</span><span>A ring means a story</span><span>Accounts side by side</span><span class="new">Say it in words, then go quiet</span><span class="new">Nothing moves under your finger</span>
+      </div>
+    </div>
+    <div class="seg" role="group" aria-label="Theme of this page">
+      <button type="button" data-t="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-t="light" aria-pressed="false">Light</button>
+      <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+  <div class="legend">
+    <span class="k">Accounts (fictional)</span>
+    <span id="lg-t"></span><span id="lg-k"></span>
+    <span class="note">Contacts are fictional; pictures are drawn placeholders. Every phone is labelled Light or Dark and keeps that look whatever the switch says. The status bar always reads 9:41; each caption gives the time since the app came back.</span>
+  </div>
+
+  <div class="finding" id="today">
+    <h3>Checked against the app first: what you see today</h3>
+    <ul>
+      <li><b>Starting the app from cold:</b> eight grey placeholder rows until every account’s first inbox page is in. Meanwhile the account pictures at the top left and the chips show a small spinner each (they are “connecting”). After that, older chats and the Requests and General folders keep loading with nothing on screen.</li>
+      <li><b>Coming back to the app (most opens): nothing.</b> Every connection was closed when you left, so nothing runs in the background. On return each account reconnects, Instagram sends what you missed, and each account reads its inbox again for story rings (at most once a minute). The list changes as the answers land, and <b>nothing says when that’s finished.</b> That silence is the five-second count.</li>
+      <li><b>Trouble already has its own words:</b> the banner under the chips (“Can’t reach Instagram”, or “Kivo Studio is signed out”, “Reconnecting to Kivo Studio…”), and “Can’t reach Instagram” across the screen when the very first load fails twice.</li>
+    </ul>
+    <p class="m">So the gap is narrow: “updating” and “done” on an ordinary open. Every option fills only that gap and leaves trouble to the banners as they are.</p>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h3>“Up to date”, defined</h3>
+      <p>For <b>every signed-in account in view</b>: its connection has said <i>Connected</i>, and its inbox read (the launch’s, or the return’s) has answered. Usually <b>1–3 s</b> on a return; longer on a cold start or a poor network.</p>
+      <ul class="notes">
+        <li><b>Messages:</b> what Instagram sends on reconnect, and what’s unread.</li>
+        <li><b>Status:</b> each account’s connection.</li>
+        <li><b>Stories:</b> the rings, from the inbox read.</li>
+        <li><b>Not covered:</b> an account that needs you (signed out, an Instagram error). That one is the banner’s.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>One thing the engine has to add</h3>
+      <p>The app hears <i>Connected</i> today. The return’s inbox read happens inside the engine (<code>IGUnpause</code>), and nothing tells the app when it answers.</p>
+      <ul class="notes">
+        <li>Every option needs <b>one signal per account</b> for that: an update when the read answers.</li>
+        <li>When the once-a-minute rule skips the read, <i>Connected</i> alone means done.</li>
+        <li>With no signal at all, <i>Connected</i> alone would come a little early (before new story rings land), but never late.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel decided" style="margin-top:24px" id="shared">
+    <h3>What every option shares</h3>
+    <ol>
+      <li><b>When it runs:</b> at a cold start, on every return from the background, and on pull to refresh. Not after Control Center or a system alert (the app never paused), not when you come back from a chat, and not for a connection blip under 2 s while you’re looking.</li>
+      <li><b>Timing:</b> “Updating…” at once, held at least <b>0.6 s</b> so a fast return doesn’t flicker. The tick for <b>2 s</b>, then it fades (0.3 s). From <b>8 s</b>, “Still updating…”, naming the account that’s behind once the others are done.</li>
+      <li><b>One status at a time:</b> when a banner shows, it replaces the indicator. Nothing says “offline” twice.</li>
+      <li><b>Scope:</b> it covers what you’re looking at. All covers every account; an account’s scope covers that one.</li>
+      <li><b>The tick only shows if you’re looking:</b> if you’re in a chat when it finishes, nothing is replayed when you come back.</li>
+      <li><b>VoiceOver:</b> nothing is announced on an ordinary open; the words are on the element for anyone who goes to it. One low-priority announcement, “Chats up to date”, after a cold start (there was nothing to read before) or after “Still updating” was shown. At most one per open.</li>
+      <li><b>Reduce Motion:</b> nothing slides or bounces; things fade or swap. The system spinner is the only thing that turns. With motion on, the tick draws itself in (iOS 26’s Draw On); on iOS 18 it simply appears.</li>
+      <li><b>Never:</b> a haptic or a sound (every open would buzz), a ring around your own pictures (a ring is a story), the system’s <code>.badge</code> (always red), colour without its glyph and words, or anything that pushes the list down where you might be tapping.</li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <div class="panel wide">
+      <h3>How long each thing stays on screen</h3>
+      <p>Seconds from the app coming back. The shaded lane is the indicator saying “updating”; the outlined block is the tick; after that, nothing.</p>
+      <div class="tw"><div class="tline" id="tline"></div></div>
+    </div>
+    <div class="panel wide">
+      <h3>The words, the same in every option</h3>
+      <div class="tw"><table class="tbl">
+        <tr><th>State</th><th>Words</th><th>Glyph</th><th>Colour</th><th>Notes</th></tr>
+        <tr><td>Updating</td><td class="y">Updating…</td><td>the system spinner</td><td><code>.inkSecondary</code></td><td>One word for a cold start and a return alike; the placeholder rows already say “loading”.</td></tr>
+        <tr><td>Slow, nobody done</td><td class="y">Still updating…</td><td>spinner</td><td><code>.inkSecondary</code></td><td>From 8 s.</td></tr>
+        <tr><td>Slow, one behind</td><td class="y">Still updating Kivo Studio…</td><td>spinner</td><td><code>.inkSecondary</code></td><td>Its chip and picture show their spinner, as they already do while an account connects. Two or more behind: “Still updating 2 accounts…”.</td></tr>
+        <tr><td>Done</td><td class="y">Up to date</td><td><code>checkmark.circle.fill</code></td><td>glyph <code>.statusOK</code>, words <code>.inkSecondary</code></td><td>The same glyph and green as “Connected” in Accounts and onboarding.</td></tr>
+        <tr><td>Done, one account signed out</td><td class="y">Tamo Veska up to date</td><td><code>checkmark.circle.fill</code></td><td>as above</td><td>Only after its banner was put off with “Later”: it names what the tick covers (question 4).</td></tr>
+        <tr><td>Offline, signed out</td><td>the banner’s own words</td><td>its triangle</td><td><code>.statusWarn</code></td><td>Unchanged (DESIGN §7.3).</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+<main>
+  <!-- ======================= A ======================= -->
+  <section id="opt-a">
+    <h2>Option A <span class="verdict yes">Recommended</span><span class="big">A status line under the title</span></h2>
+    <p class="lead">Mail’s idea. “Chats” keeps its place; a small line under it says <b>“Updating…”</b> with the system spinner, then <b>“Up to date”</b> with the green tick you already know from Accounts, and then the line goes. In an account’s scope the line stands in for the @handle for those few seconds.</p>
+    <div class="frames" data-cap=".54">
+      <figure class="rec"><div class="dw"><div class="device"><div class="phone" data-f="a1"></div></div></div><figcaption><span class="id">A1 · LIGHT · 0 s</span><b>Updating…</b><p>Back from the background. The list is what you left; the line says it’s being checked. The title moves up 8 pt to make room.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="a2"></div></div></div><figcaption><span class="id">A2 · LIGHT · 1.8 s</span><b>Up to date</b><p>Three chats came in at the top. The tick says that’s everything: both accounts are connected and both inboxes have answered.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="a3"></div></div></div><figcaption><span class="id">A3 · LIGHT · 3.8 s</span><b>Settled</b><p>The line has gone and the title is back in the middle. Exactly today’s inbox.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="a4"></div></div></div><figcaption><span class="id">A4 · DARK · 8 s</span><b>Still updating Kivo Studio…</b><p>Tamo Veska is done (Theo’s message is in); Kivo Studio isn’t. The line names it; its chip and picture show their spinner.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="a5"></div></div></div><figcaption><span class="id">A5 · DARK · OFFLINE</span><b>The banner takes over</b><p>No connection. The line steps aside the moment the banner shows, and the banner says what’s wrong.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="a6"></div></div></div><figcaption><span class="id">A6 · DARK · ONE ACCOUNT</span><b>The same line</b><p>No chips and no badges with one account, so the words carry it all.</p></figcaption></figure>
+    </div>
+    <div class="split">
+      <div class="bwrap"><h3>Every state at full size</h3><p>The top of the same phones, at 1:1.</p><div class="sboard" id="board-a"></div></div>
+      <div class="side">
+        <div class="panel"><h3>Good</h3><ul class="notes pros">
+          <li><b>Words, where you look first:</b> the title is the first thing anyone reads on a screen.</li>
+          <li><b>Covers nothing, pushes nothing:</b> the list never moves.</li>
+          <li><b>It’s iOS’s own idiom</b> for exactly this (Mail), so it reads as part of the screen, not as a notification.</li>
+          <li><b>One place for every state,</b> including “Still updating Kivo Studio…”.</li>
+          <li><b>Quiet:</b> two short phrases, then nothing.</li>
+        </ul></div>
+        <div class="panel"><h3>Not so good</h3><ul class="notes cons">
+          <li><b>Small</b> (13 pt). You’ll learn to look there; it won’t grab you.</li>
+          <li>The title <b>shifts up 8 pt</b> while the line shows, and back (instant under Reduce Motion). Switching scope already does this today.</li>
+          <li>In an account’s scope the <b>@handle is hidden</b> for a few seconds.</li>
+          <li>The bar stops growing text near XXL (the same cap as the chat’s header).</li>
+        </ul></div>
+        <div class="panel"><h3>How it’s built</h3><ul class="notes">
+          <li>The title becomes a <code>ToolbarItem(.principal)</code>: “Chats” (or the account’s name) over the status line, with <code>.ownBackground()</code> on iOS 26 so there’s no capsule, as the chat’s header does. The <b>same view on iOS 18</b>, which has no <code>navigationSubtitle</code>: iOS 18 gains the @handle line too.</li>
+          <li>Cheaper to try first: <code>navigationSubtitle(Text)</code> on iOS 26. <b>Unverified:</b> whether the bar keeps an SF Symbol and its colour inside that <code>Text</code> (a 10-minute check). A spinner can’t go there at all.</li>
+          <li>Spinner <code>ProgressView().controlSize(.mini)</code> tinted <code>.inkSecondary</code>; tick <code>checkmark.circle.fill</code> in <code>.statusOK</code>; words <code>.footnote</code>, <code>.inkSecondary</code> (5.22:1 on white, 8.18 on black).</li>
+        </ul></div>
+        <div class="panel"><h3>VoiceOver</h3><p>On the title: “Chats, heading. Updating.” then “Chats, heading. Up to date.” Nothing is announced on an ordinary open.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= B ======================= -->
+  <section id="opt-b">
+    <h2>Option B<span class="big">A glass pill over the list</span></h2>
+    <p class="lead">A small glass capsule floats just under the chips: <b>“Updating…”</b> with a spinner, then <b>“Up to date”</b> with the tick, then it fades. Like Instagram’s “new messages” pill, but it never takes a tap: a touch goes through it to the row underneath.</p>
+    <div class="frames" data-cap=".54">
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="b1"></div></div></div><figcaption><span class="id">B1 · LIGHT · 0 s</span><b>Updating…</b><p>The pill floats over the first row. The list stays exactly where it was, so a tap underneath still lands on the row it was aimed at.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="b2"></div></div></div><figcaption><span class="id">B2 · LIGHT · 1.8 s</span><b>Up to date</b><p>The tick, for 2 s. New chats have come in under it.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="b3"></div></div></div><figcaption><span class="id">B3 · LIGHT · 3.8 s</span><b>Settled</b><p>Faded away. Nothing is left.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="b4"></div></div></div><figcaption><span class="id">B4 · DARK · 8 s</span><b>Still updating [K] Kivo Studio</b><p>The pill has room to name the account with its badge.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="b5"></div></div></div><figcaption><span class="id">B5 · DARK · OFFLINE</span><b>The banner takes over</b><p>The pill goes as the banner comes in under the chips.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="b6"></div></div></div><figcaption><span class="id">B6 · DARK · ONE ACCOUNT</span><b>The same pill</b><p>No badge in it; the same words.</p></figcaption></figure>
+    </div>
+    <div class="split">
+      <div class="bwrap"><h3>Every state at full size</h3><p>The top of the same phones, at 1:1.</p><div class="sboard" id="board-b"></div></div>
+      <div class="side">
+        <div class="panel"><h3>Good</h3><ul class="notes pros">
+          <li><b>The most noticeable</b> of the four: the easiest to learn and to trust.</li>
+          <li><b>Room</b> for the account’s badge and name when one is slow.</li>
+          <li>It floats: <b>nothing moves</b>, and the title and @handle stay put.</li>
+        </ul></div>
+        <div class="panel"><h3>Not so good</h3><ul class="notes cons">
+          <li><b>Covers the middle of the first row</b> (usually the newest chat) for 2–4 s on every open.</li>
+          <li>Something that appears and disappears on every open: <b>the closest to nagging</b> of the four.</li>
+          <li>A second glass layer right under the chips, competing with them.</li>
+          <li>On a cold start it sits over the placeholders, which already say “loading”.</li>
+        </ul></div>
+        <div class="panel"><h3>How it’s built</h3><ul class="notes">
+          <li>An <code>.overlay(alignment: .top)</code> on the List: it lands under the chips’ bar (the bar is part of the safe area), so the list doesn’t move. <code>glassSurface(in: .capsule)</code> (glass on iOS 26, <code>.regularMaterial</code> on iOS 18). <code>.allowsHitTesting(false)</code>.</li>
+          <li><b>Not</b> in the chips’ bar itself: there it would push the list down and back up on every open (the banner does that, but only when something is wrong).</li>
+          <li><code>ViewThatFits</code>: “Still updating [K] Kivo Studio”, else “Still updating…” at large text sizes.</li>
+        </ul></div>
+        <div class="panel"><h3>VoiceOver</h3><p>A plain element at the top of the list (“Updating”, “Up to date”), gone with the pill.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= C ======================= -->
+  <section id="opt-c">
+    <h2>Option C<span class="big">In the account pictures and the chips</span></h2>
+    <p class="lead">No new element: each account’s badge says it. The mark on each of your pictures (top left) turns into a spinner while that account updates, then a green tick for a moment, then the mark again. The chips do the same, and <b>“All”</b> ticks once every account has.</p>
+    <div class="frames" data-cap=".54">
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="c1"></div></div></div><figcaption><span class="id">C1 · LIGHT · 0 s</span><b>Updating</b><p>Spinners in both badges and on every chip, as at a cold start today.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="c2"></div></div></div><figcaption><span class="id">C2 · LIGHT · 1.8 s</span><b>Up to date</b><p>A green tick in each badge and on each chip; the one that matters is All’s. The badge’s tick is 12 pt (dashed circle).</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="c3"></div></div></div><figcaption><span class="id">C3 · LIGHT · 3.8 s</span><b>Settled</b><p>Marks and counts are back.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="c4"></div></div></div><figcaption><span class="id">C4 · DARK · 8 s</span><b>Still updating</b><p>Tamo Veska’s mark is back; Kivo Studio’s spinner keeps going, and All’s with it. No words.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="c5"></div></div></div><figcaption><span class="id">C5 · DARK · OFFLINE</span><b>The banner takes over</b><p>Both badges spin, as they do today while an account reconnects, and the banner explains.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="c6"></div></div></div><figcaption><span class="id">C6 · DARK · ONE ACCOUNT</span><b>One picture</b><p>No chips and no mark: the picture’s badge spins, ticks, then goes.</p></figcaption></figure>
+    </div>
+    <div class="split">
+      <div class="bwrap"><h3>Every state at full size</h3><p>The top of the same phones, at 1:1.</p><div class="sboard" id="board-c"></div></div>
+      <div class="side">
+        <div class="panel"><h3>Good</h3><ul class="notes pros">
+          <li><b>Nothing new:</b> the existing rule “a status takes the mark’s place” (DESIGN §3.5), on every open.</li>
+          <li><b>Per account,</b> always: you see which one is behind.</li>
+          <li>Covers nothing, moves nothing. The cheapest to build.</li>
+        </ul></div>
+        <div class="panel"><h3>Not so good</h3><ul class="notes cons">
+          <li><b>Tiny:</b> a 14 pt badge in the corner. On most opens you won’t see it, so the count to five stays.</li>
+          <li><b>No words, ever;</b> “still updating” is a spinner that hasn’t stopped.</li>
+          <li>Two or three ticks at slightly different times: no single “done” unless you look at All.</li>
+          <li>With four or more accounts, the hidden ones share the “+N” disc’s badge.</li>
+          <li>A bigger version, a progress ring around each picture, is out: <b>a ring is a story</b>.</li>
+        </ul></div>
+        <div class="panel"><h3>How it’s built</h3><p><code>StatusBadge</code> and the chip’s mini spinner gain an “updating” and a “done” case. Same on iOS 18.</p></div>
+        <div class="panel"><h3>VoiceOver</h3><p>On the pictures: “Accounts: Tamo Veska, Kivo Studio. Kivo Studio updating.” On a chip: “Kivo Studio, updating.”</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= D ======================= -->
+  <section id="opt-d">
+    <h2>Option D<span class="big">The title itself</span></h2>
+    <p class="lead">The way Telegram and WhatsApp do it: the title says what’s happening. <b>“Chats” becomes “Updating…”</b> with a spinner, then comes back with the tick beside it for 2 s, then plain.</p>
+    <div class="frames" data-cap=".54">
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="d1"></div></div></div><figcaption><span class="id">D1 · LIGHT · 0 s</span><b>Updating…</b><p>The biggest words in the bar. You can’t miss them.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="d2"></div></div></div><figcaption><span class="id">D2 · LIGHT · 1.8 s</span><b>Chats, with the tick</b><p>The title comes back with the tick beside it.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="d3"></div></div></div><figcaption><span class="id">D3 · LIGHT · 3.8 s</span><b>Settled</b><p>Just “Chats”.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="d4"></div></div></div><figcaption><span class="id">D4 · DARK · 8 s</span><b>Still updating…</b><p>No room in the title for the account’s name; Kivo Studio’s chip and picture spin.</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="d5"></div></div></div><figcaption><span class="id">D5 · DARK · OFFLINE</span><b>The banner takes over</b><p>The title is “Chats” again; the banner says why. (Telegram would say “Waiting for network…” in the title; here the banner already does.)</p></figcaption></figure>
+      <figure><div class="dw"><div class="device"><div class="phone" data-f="d6"></div></div></div><figcaption><span class="id">D6 · DARK · ONE ACCOUNT</span><b>The same</b><p>The title, the tick, then “Chats”.</p></figcaption></figure>
+    </div>
+    <div class="split">
+      <div class="bwrap"><h3>Every state at full size</h3><p>The top of the same phones, at 1:1.</p><div class="sboard" id="board-d"></div></div>
+      <div class="side">
+        <div class="panel"><h3>Good</h3><ul class="notes pros">
+          <li><b>Unmissable,</b> with no new element.</li>
+          <li>A pattern many people know from Telegram and WhatsApp.</li>
+          <li>Nothing shifts: the same line, the same size.</li>
+        </ul></div>
+        <div class="panel"><h3>Not so good</h3><ul class="notes cons">
+          <li>The screen’s name <b>disappears on every open</b>.</li>
+          <li>In an account’s scope it’s <b>the account’s name</b> that goes, against “the account is always legible” (principle 2).</li>
+          <li>No room to name a slow account.</li>
+          <li>A tick next to “Chats” can read as a “verified” badge.</li>
+        </ul></div>
+        <div class="panel"><h3>How it’s built</h3><p>The same principal item as A, with one line. Same on iOS 18.</p></div>
+        <div class="panel"><h3>VoiceOver</h3><p>The screen’s heading changes (“Updating”, then “Chats”). A heading that changes on every open is the most confusing of the four for VoiceOver.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= compare + recommend ======================= -->
+  <section id="compare">
+    <h2>Side by side</h2>
+    <div class="panel" style="margin-top:12px"><div class="tw"><table class="tbl cmp">
+      <tr><th></th><th>A · Status line (recommended)</th><th>B · Pill</th><th>C · Badges</th><th>D · Title</th></tr>
+      <tr><td>Where</td><td>Under the title</td><td>Over the first row</td><td>Your pictures, the chips</td><td>The title</td></tr>
+      <tr><td>Says it in words</td><td class="y">Yes</td><td class="y">Yes</td><td>No</td><td class="y">Yes</td></tr>
+      <tr><td>Names a slow account</td><td class="y">By name</td><td class="y">Badge and name</td><td>Its spinner</td><td>No (its chip spins)</td></tr>
+      <tr><td>Covers content</td><td>No</td><td>Part of the first row, 2–4 s</td><td>No</td><td>No</td></tr>
+      <tr><td>Moves something</td><td>The title, 8 pt</td><td>No</td><td>No</td><td>No</td></tr>
+      <tr><td>Hides something, briefly</td><td>The @handle, in a scope</td><td>Part of a row</td><td>Marks and counts</td><td>The title, or the account’s name</td></tr>
+      <tr><td>How noticeable</td><td>Medium</td><td>High</td><td>Low</td><td>High</td></tr>
+      <tr><td>iOS 18</td><td>Same (principal item)</td><td>Same (material)</td><td>Same</td><td>Same</td></tr>
+      <tr><td>To build</td><td>Small</td><td>Small</td><td>Smallest</td><td>Small</td></tr>
+      <tr><td>To check first</td><td>A custom title in the bar on iOS 26</td><td>The overlay under the chips</td><td>Nothing</td><td>As A</td></tr>
+    </table></div></div>
+    <p class="notch"><b>Also considered, not proposed:</b> a hairline progress bar under the chips (no words, no tick, and under Reduce Motion a still line says nothing; with nothing to count it can’t be a real percentage); a progress ring around your pictures (a ring is a story); a pull-to-refresh-style header or a status row at the top of the list (both push the list down and back on every open, so a quick tap lands on the wrong chat); a toast at the bottom (away from where you look, and under the keyboard when searching); a haptic when it’s done (every open would buzz).</p>
+  </section>
+
+  <section id="recommend">
+    <h2>Recommendation<span class="big">A, the status line under the title</span></h2>
+    <p class="lead"><b>It answers your question in words, where you look first, on every open, and then leaves the screen exactly as it is today.</b> It’s the only option that covers nothing, hides nothing that matters in All, and can still say “Still updating Kivo Studio…”. It’s iOS’s own idiom for this, so it won’t read as a notification. And it degrades cleanly: the same view on iOS 18. If after a week you still find yourself counting, B is the louder version of the same thing: same words, same rules, in a pill. C’s spinners stay as they are while an account connects; A doesn’t replace them.</p>
+    <div class="frames" data-cap=".54">
+      <figure class="rec"><div class="dw"><div class="device"><div class="phone" data-f="r1"></div></div></div><figcaption><span class="id">R1 · LIGHT · COLD START</span><b>Placeholders, and words</b><p>The grey rows and the connecting spinners are today’s. The line adds “Updating…”; when the chats come in it ticks, and VoiceOver hears “Chats up to date” once.</p></figcaption></figure>
+      <figure class="rec"><div class="dw"><div class="device"><div class="phone" data-f="r2"></div></div></div><figcaption><span class="id">R2 · DARK · KIVO STUDIO’S SCOPE</span><b>In place of the @handle</b><p>In an account’s scope the line covers that account only, and stands in for “@kivostudio · Primary” for those few seconds.</p></figcaption></figure>
+      <figure class="rec"><div class="dw"><div class="device"><div class="phone" data-f="r3"></div></div></div><figcaption><span class="id">R3 · LIGHT · KIVO STUDIO’S SCOPE</span><b>Settled: the @handle is back</b><p>After the tick, the line is the handle again, as today.</p></figcaption></figure>
+      <figure class="rec"><div class="dw"><div class="device"><div class="phone" data-f="r4"></div></div></div><figcaption><span class="id">R4 · DARK · ONE SIGNED OUT</span><b>“Tamo Veska up to date”</b><p>Kivo Studio is signed out and you said “Later” to its banner. The tick then names what it covers, so it never claims Kivo Studio is current. Kivo Studio’s picture keeps its warning (question 4).</p></figcaption></figure>
+      <figure class="rec"><div class="dw"><div class="device"><div class="phone" data-f="r5"></div></div></div><figcaption><span class="id">R5 · LIGHT · iOS 18</span><b>iOS 18’s stock look</b><p>Plain frosted bars, search on top, compose bottom right. The same title view, so iOS 18 gets the line (and, in a scope, the @handle it lacks today).</p></figcaption></figure>
+      <figure class="rec"><div class="dw"><div class="device"><div class="phone" data-f="r6"></div></div></div><figcaption><span class="id">R6 · DARK · iOS 18</span><b>Up to date, on iOS 18</b><p>The tick and words are the same views; nothing here depends on glass.</p></figcaption></figure>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h3>Questions for you</h3>
+        <ol class="notes" style="padding-left:20px">
+          <li><b>A or B?</b> The quiet line under the title, or the louder pill over the list?</li>
+          <li><b>After the tick, should “Up to date” stay</b> under “Chats” while the app is open (like Mail’s “Updated just now”), or go? I’ve drawn it going: quieter, and the title sits in the middle again.</li>
+          <li><b>Is 2 s enough</b> for the tick?</li>
+          <li><b>One account signed out, banner put off:</b> “Tamo Veska up to date” (R4), rather than a plain “Up to date” that would include an account that isn’t receiving anything. OK?</li>
+          <li><b>When the app comes back on a chat</b> rather than the inbox: nothing there (my pick: new messages appearing in the chat say it), or the same line under the chat’s name?</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>What would change if you pick A</h3>
+        <p>Nothing has been edited.</p>
+        <ul class="notes">
+          <li><b>DESIGN.md:</b> I1 (the states), §4.1 (a chip’s spinner also for an account still updating after 8 s), §7.1–7.2 (the status line as a surface), §9 (the line’s fade, the tick’s draw-in), §11 (the one-announcement rule), §12 (the strings above), §13 (the title as a principal item).</li>
+          <li><b>App:</b> <code>AppModel</code> keeps, per account, when it started updating, set at launch and on return and cleared on <i>Connected</i> plus the inbox read’s answer. The states, timings and words are pure logic in <code>Inbox</code>, with unit tests; the view is one small title item.</li>
+          <li><b>Engine:</b> the one signal described at the top.</li>
+          <li><b>No new colour, token or dependency.</b> One line in the CHANGELOG; <code>specs.md</code>. Android follows (its top bar’s subtitle).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+  <footer class="foot">Ferry Messenger · design v5, 2026-12-11 · saying “updating” and “up to date” on every open. Four options, A recommended. Nothing here is built. Self-contained file: no fonts, images or scripts are fetched.</footer>
+</div>
+
+<script>
+(function(){
+  /* ---------- theme toggle (per-viewer convenience; storage may be unavailable) ---------- */
+  var KEY = 'ferry-design-v5-theme', root = document.documentElement;
+  var buttons = document.querySelectorAll('.seg button');
+  function apply(t){
+    if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === (t || 'auto'))); });
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  apply(saved || 'auto');
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.getAttribute('data-t'); apply(t);
+      try { localStorage.setItem(KEY, t); } catch (e) {}
+    });
+  });
+
+  function I(id, cls){ return '<svg class="i' + (cls ? ' ' + cls : '') + '"><use href="#i-' + id + '"/></svg>'; }
+
+  /* ---------- data: the fictional accounts (the demo's) and contacts ---------- */
+  var ACC = {
+    T: {cls:'a-ocean', mk:'T', name:'Tamo Veska', handle:'tamoveska', av:'own-t'},
+    K: {cls:'a-ember', mk:'K', name:'Kivo Studio', handle:'kivostudio', av:'own-k', pro:true}
+  };
+  var MAYA = {n:'Maya Chen', a:'K', av:'pp pp-maya', t:'9:41', un:1, s:'new', pv:I('reel') + ' Sent a reel by @sample.tidepool'};
+  var THEO = {n:'Theo Park', a:'T', av:'pp pp-theo', t:'9:38', un:1, pv:'North wall at 9? Bring the long rope'};
+  var NORTH = {n:'Northwind Coffee', a:'K', av:'br-north', g:'☕', t:'9:12', un:1, pv:'Could you send the invoice for the menu shoot when you get a sec?'};
+  var OLD = [
+    {n:'Priya Raman', a:'T', av:'pp pp-priya', t:'8:50', s:'seen', pv:'You: see you at 7'},
+    {n:'Ana Lucía', a:'K', av:'pp pp-ana', t:'8:34', s:'seen', pv:I('photo') + ' Photo'},
+    {n:'Jonah Reyes', a:'T', av:'pp pp-jonah', t:'8:31', s:'new', pv:'You: see you there'},
+    {n:'Saturday Climbs', a:'T', grp:['pp-theo','pp-sam'], t:'Yesterday', pv:'Theo: ' + I('mic') + ' Voice message · 0:21'},
+    {n:'Lena Ortiz', a:'K', av:'pp pp-lena', t:'Yesterday', pv:'Booked for the 14th. See you then'},
+    {n:'Dev Patel', a:'T', av:'pp pp-dev', t:'Mon', pv:'You: Here’s the moodboard'},
+    {n:'Sam Okafor', a:'K', av:'pp pp-sam', t:'Sun', pv:'Thanks again, the prints look great'},
+    {n:'Kestrel Books', a:'K', av:'br-kestrel', g:'📚', t:'Sat', pv:'Your order is ready to collect'},
+    {n:'Mira Holm', a:'K', av:'pp pp-priya', t:'Fri', pv:'You: Sending the contact sheet tonight'}
+  ];
+  /* before: what you left; after: up to date; slow: Tamo Veska done, Kivo Studio not yet */
+  function listFor(kind, scope){
+    var l = kind === 'before' ? OLD : kind === 'slow' ? [THEO].concat(OLD) : [MAYA, THEO, NORTH].concat(OLD);
+    return scope && scope !== 'all' ? l.filter(function(c){ return c.a === scope; }) : l;
+  }
+  function counts(list){
+    var c = {all:0, T:0, K:0};
+    list.forEach(function(r){ if (r.un){ c.all++; c[r.a]++; } });
+    return c;
+  }
+
+  /* ---------- pieces ---------- */
+  /* the account badge: centre at 84% of the picture, cut out of the surface */
+  function mk(id, z, m){
+    var a = ACC[id], off = (z * .16 - m / 2).toFixed(1), r = z <= 32 ? 1.5 : 2;
+    return '<span class="mk ' + a.cls + '" style="width:' + m + 'px;height:' + m + 'px;font-size:' + (m * .55).toFixed(1) + 'px;line-height:' + m + 'px;right:' + off + 'px;bottom:' + off + 'px;box-shadow:0 0 0 ' + r + 'px var(--bg)">' + a.mk + '</span>';
+  }
+  function tag(id){ var a = ACC[id];
+    return '<span class="mi s16 ' + a.cls + '">' + a.mk + '</span>'; }
+  function row(c, mark){
+    var m = mark ? mk(c.a, 52, 20) : '';
+    var a = c.grp ? '<div class="grp"><div class="av pp ' + c.grp[0] + '"></div><div class="av pp ' + c.grp[1] + '"></div>' + m + '</div>'
+      : '<div class="av ' + c.av + (c.s ? ' s-' + c.s : '') + '">' + (c.g || '') + m + '</div>';
+    return '<div class="row' + (c.un ? ' un' : '') + '">' + (c.un ? '<span class="dot"></span>' : '') + a +
+      '<div class="tx"><div class="l1"><span class="nm">' + c.n + '</span><span class="tm">' + c.t + '</span></div><div class="pv">' + c.pv + '</div></div></div>';
+  }
+  function phRow(i){
+    var w = [[128,34,236,150],[104,30,214,176],[140,40,226,120],[96,34,240,160]][i % 4];
+    return '<div class="row ph"><span class="phc"></span><div class="tx"><div class="l1"><span class="phb" style="width:' + w[0] + 'px;height:15px"></span><span class="phb" style="width:' + w[1] + 'px"></span></div>' +
+      '<span class="phb" style="width:' + w[2] + 'px;margin-top:9px"></span><span class="phb" style="width:' + w[3] + 'px;margin-top:6px"></span></div></div>';
+  }
+  /* one badge per picture: the account's mark, or its status in the mark's place */
+  function badge(k){
+    var g = k === 'warn' ? '<svg class="i big" style="color:var(--warn)"><use href="#i-warnf"/></svg>'
+      : k === 'ok' ? '<svg class="i big" style="color:var(--ok)"><use href="#i-okc"/></svg>'
+      : '<svg class="i" style="color:var(--label)"><use href="#i-spin"/></svg>';
+    return '<span class="sbg">' + g + '</span>';
+  }
+  function stack(ids, st, cls){
+    st = st || {};
+    var multi = ids.length > 1;
+    var h = ids.map(function(id){ var a = ACC[id];
+      return '<span class="sa"><span class="av ' + a.av + '">' + (st[id] || !multi ? '' : mk(id, 30, 12)) + '</span>' + (st[id] ? badge(st[id]) : '') + '</span>'; }).join('');
+    return '<span class="' + (cls || 'gcap glass') + ' stk4">' + h + '</span>';
+  }
+  function widthNew(n){ var k = Math.min(n, 3); return n <= 1 ? 44 : 14 + k * 30 + (k - 1) * 6; }
+  function fbtn(a){ return '<span class="gb glass"' + (a ? ' style="color:var(--acc-ink)"' : '') + '>' + I('folders') + '</span>'; }
+  function chipStat(k){
+    return k === 'busy' ? I('spin', 'cs') : k === 'ok' ? I('okc', 'cs okg') : k === 'warn' ? I('warnf', 'cs wg') : '';
+  }
+  function chips(ids, top, o){
+    var sel = o.scope || 'all', cs = o.chipSt || {}, ct = o.counts || {};
+    function tail(k){ return chipStat(cs[k]) || (ct[k] ? '<span class="ct">' + ct[k] + '</span>' : ''); }
+    var h = '<span class="chip all' + (sel === 'all' ? ' on-all' : '') + '">All' + tail('all') + '</span>';
+    ids.forEach(function(id){ var a = ACC[id], on = sel === id;
+      h += '<span class="chip ' + a.cls + (on ? ' on-acc' : '') + '"><span class="mi' + (on ? ' inv' : '') + '">' + a.mk + '</span>' + a.name + tail(id) + '</span>'; });
+    return '<div class="scope" style="top:' + top + 'px">' + h + '</div>';
+  }
+  function bottomBar(){ return '<div class="bb"><div class="srch glass">' + I('search') + 'Search</div><span class="gb glass">' + I('compose') + '</span></div>'; }
+  function offline(top){
+    return '<div class="bnr glass" style="top:' + top + 'px"><div><div class="t">' + I('warnf') + 'Can’t reach Instagram</div><div class="d">Retrying. New messages arrive when it’s back.</div></div></div>';
+  }
+  /* A: the line under the title */
+  function sBusy(t){ return I('spin', 'sp') + (t || 'Updating…'); }
+  function sOk(t){ return I('okc', 'ok') + (t || 'Up to date'); }
+  /* D: the title itself */
+  function tBusy(t){ return '<b class="tt">' + I('spin', 'sp') + (t || 'Updating…') + '</b>'; }
+  function tOk(n){ return '<b class="tt">' + n + I('okc', 'ok') + '</b>'; }
+  /* B: the pill */
+  function pill(k, top, acc){
+    var g = k === 'ok' ? I('okc', 'ok') : I('spin', 'sp');
+    var t = k === 'ok' ? 'Up to date' : k === 'slow' ? (acc ? 'Still updating ' + tag(acc) + ' ' + ACC[acc].name : 'Still updating…') : 'Updating…';
+    return '<div class="pill glass" style="top:' + top + 'px">' + g + '<span style="display:inline-flex;align-items:center;gap:5px">' + t + '</span></div>';
+  }
+
+  /* the inbox, iOS 26. o: th, accs, scope, list ('before'|'after'|'slow'), cold, sub (A), title (D), pill [kind, acc] (B),
+     st (stack statuses), chipSt, banner ('offline'), nowifi, extra */
+  function inbox(o){
+    var ids = o.accs || ['T','K'], multi = ids.length > 1, scope = o.scope || 'all', a = scope === 'all' ? null : ACC[scope];
+    var lst = o.cold ? [] : listFor(o.list || 'after', scope);
+    var base = multi ? 160 : 112, bh = o.banner ? 74 : 0, top = base + bh;
+    var n = Math.floor((774 - top) / 76) + 1;
+    var rows = o.cold ? Array.apply(null, Array(n)).map(function(_, i){ return phRow(i); }).join('')
+      : lst.slice(0, n).map(function(c){ return row(c, scope === 'all' && multi); }).join('');
+    var inset = Math.max(widthNew(ids.length) + 10, 56);
+    var title = o.title || ('<b>' + (a ? a.name : 'Chats') + '</b>' +
+      (o.sub ? '<span class="sl">' + o.sub + '</span>' : a ? '<span class="sl">@' + a.handle + (a.pro ? ' · Primary' : '') + '</span>' : ''));
+    var h = '<div class="list" style="top:' + top + 'px">' + rows + '</div>' +
+      '<div class="edge-top" style="--eh:' + (top + 10) + 'px"></div><div class="edge-bot"></div>' + (a ? '<div class="wash"></div>' : '') +
+      '<div class="tb">' + stack(ids, o.st) + '<div class="ntitle" style="left:' + inset + 'px;right:' + inset + 'px">' + title + '</div>' + fbtn(a) + '</div>' +
+      (multi ? chips(ids, 108, {scope: scope, chipSt: o.chipSt, counts: counts(o.cold ? [] : listFor(o.list || 'after', 'all'))}) : '') +
+      (o.banner ? offline(base - 4) : '') +
+      (o.pill ? pill(o.pill[0], top + 8, o.pill[1]) : '') + bottomBar() + (o.extra || '');
+    return {cls: (o.th || '') + (a ? ' ' + a.cls : '') + (o.nowifi ? ' nowifi' : ''), html: h};
+  }
+  /* the inbox on iOS 18: the same views, the stock bars */
+  function inbox18(o){
+    var ids = ['T','K'], lst = listFor(o.list || 'after', 'all'), top = 206;
+    var rows = lst.slice(0, Math.floor((774 - top) / 76) + 1).map(function(c){ return row(c, true); }).join('');
+    var title = '<b>Chats</b>' + (o.sub ? '<span class="sl">' + o.sub + '</span>' : '');
+    var h = '<div class="list" style="top:' + top + 'px">' + rows + '</div>' +
+      '<div class="bar18" style="height:' + (top - 4) + 'px"></div>' +
+      '<div class="tb18">' + stack(ids, o.st, 'cap18') + '<div class="ntitle" style="left:92px;right:92px">' + title + '</div><span class="fb18">' + I('folders') + '</span></div>' +
+      '<div class="srch18" style="top:104px">' + I('search') + 'Search</div>' +
+      chips(ids, 152, {counts: counts(lst)}) +
+      '<div class="bot18">' + I('compose') + '</div>';
+    return {cls: o.th || '', html: h};
+  }
+
+  /* ---------- the frames ---------- */
+  var S = {
+    /* A */
+    a: {
+      busy:  function(th){ return inbox({th:th, list:'before', sub:sBusy()}); },
+      ok:    function(th){ return inbox({th:th, list:'after', sub:sOk()}); },
+      rest:  function(th){ return inbox({th:th, list:'after'}); },
+      slow:  function(th){ return inbox({th:th, list:'slow', sub:sBusy('Still updating Kivo Studio…'), st:{K:'busy'}, chipSt:{K:'busy'}}); },
+      off:   function(th){ return inbox({th:th, list:'before', banner:'offline', nowifi:1}); },
+      scope: function(th){ return inbox({th:th, scope:'K', list:'before', sub:sBusy()}); },
+      one:   function(th){ return inbox({th:th, accs:['T'], list:'after', sub:sOk()}); }
+    },
+    /* B */
+    b: {
+      busy:  function(th){ return inbox({th:th, list:'before', pill:['busy']}); },
+      ok:    function(th){ return inbox({th:th, list:'after', pill:['ok']}); },
+      rest:  function(th){ return inbox({th:th, list:'after'}); },
+      slow:  function(th){ return inbox({th:th, list:'slow', pill:['slow','K'], st:{K:'busy'}, chipSt:{K:'busy'}}); },
+      off:   function(th){ return inbox({th:th, list:'before', banner:'offline', nowifi:1}); },
+      scope: function(th){ return inbox({th:th, scope:'K', list:'before', pill:['busy']}); },
+      one:   function(th){ return inbox({th:th, accs:['T'], list:'after', pill:['ok']}); }
+    },
+    /* C */
+    c: {
+      busy:  function(th){ return inbox({th:th, list:'before', st:{T:'busy', K:'busy'}, chipSt:{all:'busy', T:'busy', K:'busy'}}); },
+      ok:    function(th){ return inbox({th:th, list:'after', st:{T:'ok', K:'ok'}, chipSt:{all:'ok', T:'ok', K:'ok'},
+               extra:'<span class="ring-anno" style="left:71px;top:75px;width:26px;height:26px"></span>'}); },
+      rest:  function(th){ return inbox({th:th, list:'after'}); },
+      slow:  function(th){ return inbox({th:th, list:'slow', st:{K:'busy'}, chipSt:{all:'busy', K:'busy'}}); },
+      off:   function(th){ return inbox({th:th, list:'before', banner:'offline', nowifi:1, st:{T:'busy', K:'busy'}, chipSt:{T:'busy', K:'busy'}}); },
+      scope: function(th){ return inbox({th:th, scope:'K', list:'before', st:{K:'busy'}, chipSt:{all:'busy', K:'busy'}}); },
+      one:   function(th){ return inbox({th:th, accs:['T'], list:'after', st:{T:'ok'}}); }
+    },
+    /* D */
+    d: {
+      busy:  function(th){ return inbox({th:th, list:'before', title:tBusy()}); },
+      ok:    function(th){ return inbox({th:th, list:'after', title:tOk('Chats')}); },
+      rest:  function(th){ return inbox({th:th, list:'after'}); },
+      slow:  function(th){ return inbox({th:th, list:'slow', title:tBusy('Still updating…'), st:{K:'busy'}, chipSt:{K:'busy'}}); },
+      off:   function(th){ return inbox({th:th, list:'before', banner:'offline', nowifi:1}); },
+      scope: function(th){ return inbox({th:th, scope:'K', list:'before', title:tBusy()}); },
+      one:   function(th){ return inbox({th:th, accs:['T'], list:'after', title:tOk('Chats')}); }
+    }
+  };
+  var FR = {
+    r1: function(){ return inbox({th:'fl', cold:1, sub:sBusy(), st:{T:'busy', K:'busy'}, chipSt:{T:'busy', K:'busy'}}); },
+    r2: function(){ return inbox({th:'fd', scope:'K', list:'before', sub:sBusy()}); },
+    r3: function(){ return inbox({th:'fl', scope:'K', list:'after'}); },
+    r4: function(){ return inbox({th:'fd', list:'slow', sub:sOk('Tamo Veska up to date'), st:{K:'warn'}, chipSt:{K:'warn'}}); },
+    r5: function(){ return inbox18({th:'fl', list:'before', sub:sBusy()}); },
+    r6: function(){ return inbox18({th:'fd', list:'after', sub:sOk()}); }
+  };
+  ['a','b','c','d'].forEach(function(k){
+    var s = S[k];
+    FR[k + '1'] = function(){ return s.busy('fl'); };
+    FR[k + '2'] = function(){ return s.ok('fl'); };
+    FR[k + '3'] = function(){ return s.rest('fl'); };
+    FR[k + '4'] = function(){ return s.slow('fd'); };
+    FR[k + '5'] = function(){ return s.off('fd'); };
+    FR[k + '6'] = function(){ return s.one('fd'); };
+  });
+
+  document.querySelectorAll('.phone[data-f]').forEach(function(p){
+    var f = FR[p.getAttribute('data-f')];
+    if (!f) return;
+    var r = f();
+    if (r.cls) r.cls.split(' ').forEach(function(c){ if (c) p.classList.add(c); });
+    p.innerHTML = r.html;
+    var cap = p.closest('figure') && p.closest('figure').querySelector('figcaption b');
+    p.setAttribute('role', 'img');
+    if (cap) p.setAttribute('aria-label', 'iPhone frame: ' + cap.textContent);
+  });
+  document.querySelectorAll('.phone[data-f]').forEach(function(p){
+    var wifi = p.classList.contains('nowifi') ? '' : '<svg width="17" height="12" viewBox="0 0 17 12"><use href="#i-wifi"/></svg>';
+    p.insertAdjacentHTML('beforeend', '<div class="sb" aria-hidden="true"><span class="sb-t">9:41</span><span class="sb-i">' +
+      '<svg width="19" height="12" viewBox="0 0 19 12"><use href="#i-signal"/></svg>' + wifi +
+      '<svg width="27" height="13" viewBox="0 0 27 13"><use href="#i-batt"/></svg></span></div>' +
+      '<div class="island" aria-hidden="true"></div><div class="home" aria-hidden="true"></div>');
+  });
+
+  /* ---------- close-ups: the top of the same phones at 1:1, light and dark ---------- */
+  function crop(r, y, h){
+    return '<div class="crop" style="height:' + h + 'px"><div class="phone ' + r.cls + '" style="top:-' + y + 'px" role="img" aria-label="Close-up">' + r.html + '</div></div>';
+  }
+  var ROWS = [
+    ['busy', 'Updating', 'At once; at least 0.6 s.'],
+    ['ok', 'Up to date', 'For 2 s, then it fades.'],
+    ['rest', 'Settled', 'Today’s inbox.'],
+    ['slow', 'Still updating', 'From 8 s; Kivo Studio behind.'],
+    ['scope', 'Kivo Studio’s scope', 'Updating, that account only.'],
+    ['one', 'One account', 'Up to date.']
+  ];
+  ['a','b','c','d'].forEach(function(k){
+    var el = document.getElementById('board-' + k);
+    if (!el) return;
+    var h = '<div class="sh"></div><div class="sh">Light</div><div class="sh">Dark</div>';
+    ROWS.forEach(function(rw){
+      var y = 50, ht = 166;
+      h += '<div class="lb"><b>' + rw[1] + '</b><span>' + rw[2] + '</span></div>' + crop(S[k][rw[0]]('fl'), y, ht) + crop(S[k][rw[0]]('fd'), y, ht);
+    });
+    el.innerHTML = h;
+  });
+
+  /* ---------- the legend's tags ---------- */
+  function legendTag(id){ var a = ACC[id];
+    return '<span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 4px;border-radius:12px;font-size:13px;font-weight:600;background:var(--' + (id === 'T' ? 'ocean' : 'ember') + ');color:#fff">' +
+      '<span class="mi s16 inv ' + a.cls + '">' + a.mk + '</span>' + a.name + ' <span style="font-weight:400;opacity:.85">· @' + a.handle + (a.pro ? ' · professional' : '') + '</span></span>'; }
+  document.getElementById('lg-t').innerHTML = legendTag('T');
+  document.getElementById('lg-k').innerHTML = legendTag('K');
+
+  /* ---------- the timeline: 0–12 s ---------- */
+  function seg(cls, from, to, html){ return '<i class="' + cls + '" style="width:' + ((to - from) / 12 * 100).toFixed(2) + '%">' + html + '</i>'; }
+  var spin = I('spin'), ok = I('okc', 'gk'), wn = I('warnf', 'wk');
+  var LANES = [
+    ['Usual return', '1–3 s', seg('u', 0, 1.8, spin + 'Updating…') + seg('k', 1.8, 3.8, ok + 'Up to date') + seg('z', 3.8, 12, 'nothing')],
+    ['Very fast return', 'under 0.6 s', seg('u', 0, .6, '') + seg('k', .6, 2.6, ok + 'Up to date') + seg('z', 2.6, 12, '“Updating” held 0.6 s so it doesn’t flicker')],
+    ['Cold start', 'placeholders first', seg('u', 0, 4.2, spin + 'Updating… over the grey rows') + seg('k', 4.2, 6.2, ok + 'Up to date') + seg('z', 6.2, 12, 'VoiceOver: “Chats up to date”, once')],
+    ['Slow', 'one account behind', seg('u', 0, 8, spin + 'Updating…') + seg('u', 8, 10.4, spin + 'Still updating Kivo Studio…') + seg('k', 10.4, 12, ok + 'Up to date')],
+    ['Offline', 'hand-off', seg('u', 0, 1.6, spin + 'Updating…') + seg('b', 1.6, 12, wn + 'The banner: “Can’t reach Instagram”, and nothing else')]
+  ];
+  var tl = '<div></div><div class="axis">' + [0,2,4,6,8,10,12].map(function(s){ return '<span>' + s + ' s</span>'; }).join('') + '</div>';
+  LANES.forEach(function(l){ tl += '<div class="ln">' + l[0] + '<span>' + l[1] + '</span></div><div class="lane">' + l[2] + '</div>'; });
+  document.getElementById('tline').innerHTML = tl;
+
+  /* Frame scale: rows of frames compare side by side on wide screens (data-cap), one per line at phone width. */
+  function fit(){
+    document.querySelectorAll('.frames').forEach(function(f){
+      var w = f.clientWidth, cap = +(f.getAttribute('data-cap') || 1);
+      var s = w < 700 ? Math.min(1, w / 415) : Math.min(cap, w / 415);
+      f.style.setProperty('--s', s.toFixed(4));
+    });
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.querySelector('main'));
+})();
+</script>
+</body>
+</html>

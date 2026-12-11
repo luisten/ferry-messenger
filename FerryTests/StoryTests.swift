@@ -91,7 +91,7 @@ final class StoryTests: XCTestCase {
     /// Bars fill only for what counted: a quick skip stays dim although a later item shows.
     func testBarsFillOnlyForWhatCounted() {
         XCTAssertEqual(Story.barFill(index: 0, current: 2, progress: 0.4, counted: true), 1)
-        XCTAssertEqual(Story.barFill(index: 1, current: 2, progress: 0.4, counted: false), 0)  // skipped in under a second
+        XCTAssertEqual(Story.barFill(index: 1, current: 2, progress: 0.4, counted: false), 0)  // skipped before it loaded
         XCTAssertEqual(Story.barFill(index: 2, current: 2, progress: 0.4, counted: false), 0.4)
         XCTAssertEqual(Story.barFill(index: 2, current: 2, progress: 1.7, counted: true), 1)
         XCTAssertEqual(Story.barFill(index: 3, current: 2, progress: 0.4, counted: true), 0)  // seen before, but after this one

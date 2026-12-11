@@ -26,6 +26,9 @@ final class AppModel {
     private(set) var initialSyncDone = false
     /// Consecutive network failures with no account connected ("Can't reach Instagram" from 2).
     private(set) var syncFailures = 0
+    /// The inbox title while the app catches up (design v5 D): from a launch or a return until every running account's
+    /// socket has said Connected and its inbox read has answered, both since then (`Inbox.syncTitle`).
+    private(set) var syncTitle: Inbox.SyncTitle = .settled
     /// Rooms with a back-pagination request in flight (the thread shows a spinner at the top).
     private(set) var paginating: Set<String> = []
     #if DEBUG
@@ -48,6 +51,9 @@ final class AppModel {
     private(set) var profiles: [String: UserProfile] = [:]
     /// People's stories by account, then user ID: the engine's `Stories` updates, drawn as rings (`storyRing`).
     private(set) var stories: [String: [String: Story.State]] = [:]
+    /// The last story "seen" sent: each waits for the one before. Instagram keeps one seen time per story, and an older
+    /// item's "seen" landing last might pull it back (items show as fast as they're tapped).
+    @ObservationIgnored private var storySeens: Task<Void, Never>?
     /// N1 just opened this room: its thread focuses the composer once (DESIGN N1).
     var focusComposer: String?
     /// The app has been active since it last went to the background (Control Center or a system alert only makes it
@@ -77,6 +83,15 @@ final class AppModel {
     @ObservationIgnored private var running: Set<String> = []
     /// Accounts whose first load this launch has finished, either way.
     @ObservationIgnored private var loaded: Set<String> = []
+    /// The catching up `syncTitle` shows: when it started and finished, each account's last Connected and inbox read
+    /// (the login's, or the return's `InboxRead`), and whether VoiceOver hears "up to date" (after a cold start or
+    /// "Still updating": an ordinary open says nothing).
+    @ObservationIgnored private var syncStarted: Date?
+    @ObservationIgnored private var syncDone: Date?
+    @ObservationIgnored private var connectedAt: [String: Date] = [:]
+    @ObservationIgnored private var inboxAt: [String: Date] = [:]
+    @ObservationIgnored private var announcesSync = false
+    @ObservationIgnored private var syncTick: Task<Void, Never>?
     @ObservationIgnored private var eventTask: Task<Void, Never>?
     /// Accounts a re-login turned out to be (refused): the engine's last updates for them are dropped.
     @ObservationIgnored private var strangers: Set<String> = []
@@ -145,7 +160,8 @@ final class AppModel {
     /// reconnect (`IGUnpause`).
     func startSync() {
         if eventTask == nil { eventTask = Task { await eventLoop() } }
-        if !isOpen {
+        let opening = !isOpen, cold = lifecycle == nil
+        if opening {
             isOpen = true
             lifecycle = Task { [previous = lifecycle] in
                 await previous?.value
@@ -153,6 +169,7 @@ final class AppModel {
             }
         }
         for id in sessions.keys where !running.contains(id) && statuses[id]?.state != "BAD_CREDENTIALS" { connect(id) }  // as restartSync
+        if opening { beginSync(cold: cold) }  // after `connect`: on a cold start nobody was running before it
     }
 
     /// To the background: keeps the Keychain's cookies current (Instagram rotates some) and closes every socket until
@@ -240,6 +257,7 @@ final class AppModel {
                 let login = try await IGCore.resume(id, cookies: cookies)
                 await applied(through: login.seq ?? 0)  // its first page's chats, so the inbox never reads as empty
                 apply(login)
+                inboxAt[id] = .now
                 await saveSession(id)
             } catch {
                 running.remove(id)
@@ -247,6 +265,7 @@ final class AppModel {
             }
             loaded.insert(id)
             updateInitialSync()
+            updateSync()
         }
     }
 
@@ -330,6 +349,52 @@ final class AppModel {
         initialSyncDone = sessions.keys.allSatisfy(loaded.contains)
     }
 
+    /// A launch or a return: the title says "Updating…" until every running account has caught up (`updateSync`).
+    private func beginSync(cold: Bool) {
+        guard !sessions.isEmpty else { return }
+        syncStarted = .now
+        syncDone = nil
+        announcesSync = cold
+        #if DEBUG
+        if DebugFixtures.demo {  // made-up accounts never connect: FERRY_DEBUG_SYNC=<s> finishes it, else nothing shows
+            guard let seconds = DebugFixtures.syncSeconds else { return syncStarted = nil }
+            Task {
+                try? await Task.sleep(for: .seconds(seconds))
+                syncDone = .now
+                updateSync()
+            }
+        }
+        #endif
+        updateSync()
+    }
+
+    /// The title as it stands, and a wake-up for its next change by itself (the 0.6 s, the tick's 2 s, the 8 s).
+    /// An account that failed isn't waited for: the banner says why.
+    private func updateSync() {
+        guard let started = syncStarted else { return }
+        var caughtUp = running.allSatisfy { (connectedAt[$0] ?? .distantPast) > started && (inboxAt[$0] ?? .distantPast) > started }
+        #if DEBUG
+        if DebugFixtures.demo { caughtUp = false }
+        #endif
+        if syncDone == nil, caughtUp { syncDone = .now }
+        let (title, next) = Inbox.syncTitle(started: started, done: syncDone, now: .now)
+        if title == .slow { announcesSync = true }
+        if title == .done, syncTitle != .done, announcesSync {
+            let text = NSAttributedString(string: "Chats up to date",
+                                          attributes: [.accessibilitySpeechAnnouncementPriority: UIAccessibilityPriority.low])
+            UIAccessibility.post(notification: .announcement, argument: text)
+        }
+        if syncTitle != title { syncTitle = title }
+        if title == .settled { syncStarted = nil }
+        syncTick?.cancel()
+        syncTick = next.map { next in
+            Task {
+                try? await Task.sleep(for: .seconds(max(next.timeIntervalSinceNow, 0)))
+                if !Task.isCancelled { updateSync() }
+            }
+        }
+    }
+
     /// Rebuilds `accounts` from the stored profiles and statuses, then the DEBUG stand-ins and default identities.
     private func updateAccounts() {
         var logins = sessions.keys.sorted().map { id in
@@ -402,6 +467,11 @@ final class AppModel {
         case "Connected":
             setStatus(id, "CONNECTED")
             syncFailures = 0
+            connectedAt[id] = .now
+            updateSync()
+        case "InboxRead":  // the return's inbox read answered, or wasn't due
+            inboxAt[id] = .now
+            updateSync()
         case "Disconnected":
             setStatus(id, "TRANSIENT_DISCONNECT", message: update.error)
         case "AuthError":
@@ -411,10 +481,13 @@ final class AppModel {
             running.insert(id)
             loaded.insert(id)
             apply(IG.Login(account: id, viewer: viewer, seq: update.seq))
+            inboxAt[id] = .now
+            updateSync()
             Task { await saveSession(id) }
         case "LoginFailed":  // a retry, or the engine's own re-login after a resnapshot: Try Again may connect it again
             running.remove(id)
             failed(id, IGCore.Failure(message: update.error ?? "Can't reach Instagram.", code: update.code, reason: update.reason))
+            updateSync()
         case "Room":
             apply(update, account: id)
         case "RoomRemoved":
@@ -735,7 +808,7 @@ final class AppModel {
         }
     }
 
-    /// An item has been on screen for about a second: they'll see this chat's account in its viewers. The engine sends
+    /// An item has shown: they'll see this chat's account in its viewers. The engine sends
     /// it once per item; after the newest one the ring turns grey.
     func storySeen(_ item: Story.Item, of target: Story.Target, last: Bool) {
         guard let room = room(target.room) else { return }
@@ -745,7 +818,10 @@ final class AppModel {
         }
         #endif
         guard hasThread(room), (try? checkSend(room)) != nil else { return }
-        Task { try? await IGCore.storySeen(room.id, user: target.user, item: item.id) }
+        storySeens = Task { [previous = storySeens] in  // one at a time, in the order they showed
+            await previous?.value
+            _ = try? await IGCore.storySeen(room.id, user: target.user, item: item.id)
+        }
     }
 
     /// Our like on an item, or taking it back: not a message. False when Instagram didn't take it.

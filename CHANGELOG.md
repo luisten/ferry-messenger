@@ -7,6 +7,27 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+## [1.12] - 2026-12-11
+
+### Added
+
+- When you open Ferry Messenger or come back to it, the title says "Updating…" while it catches up with Instagram,
+  then shows a green tick once your messages, accounts and story rings are up to date.
+
+### Changed
+
+- A story now counts as seen as soon as it shows, as in Instagram's app (it took about a second on screen), so a
+  quick tap past the newest one no longer leaves its ring new.
+
+### Fixed
+
+- In light mode, the warning triangle on an account that needs you (in its chip, the banner, Accounts and New
+  Message) and on a message that wasn't sent is now the app's darker orange, easier to see on white.
+- Opening a chat where someone reacted to your message now marks the reaction as seen on Instagram too. Before, Ferry
+  Messenger showed the chat as read while Instagram's app still had the reaction unread.
+- A story posted while Ferry Messenger was in the background now shows its ring when you come back to the app, not
+  only after the app is closed and opened again.
+
 ## [1.11] - 2026-12-10
 
 ### Changed
@@ -245,7 +266,8 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 - First public release: your Instagram direct messages, from all your accounts in one inbox, talking to Instagram
   straight from your iPhone.
 
-[unreleased]: https://github.com/luisten/ferry-messenger/compare/v1.11...HEAD
+[unreleased]: https://github.com/luisten/ferry-messenger/compare/v1.12...HEAD
+[1.12]: https://github.com/luisten/ferry-messenger/compare/v1.11...v1.12
 [1.11]: https://github.com/luisten/ferry-messenger/compare/v1.10...v1.11
 [1.10]: https://github.com/luisten/ferry-messenger/compare/v1.9...v1.10
 [1.9]: https://github.com/luisten/ferry-messenger/compare/v1.8...v1.9

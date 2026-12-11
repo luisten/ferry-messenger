@@ -4,6 +4,22 @@ import XCTest
 final class InboxTests: XCTestCase {
     private let bothLogins: Set<String> = [Fixture.tamoLogin, Fixture.kivoLogin]
 
+    // MARK: Catching up (design v5 D)
+
+    func testTheSyncTitleSaysUpdatingThenTicksThenSettles() {
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        let at = { (s: Double) in t0.addingTimeInterval(s) }
+        XCTAssertEqual(Inbox.syncTitle(started: nil, done: nil, now: t0).title, .settled)
+        XCTAssertTrue(Inbox.syncTitle(started: t0, done: nil, now: at(1)) == (.updating, at(8)))
+        XCTAssertTrue(Inbox.syncTitle(started: t0, done: nil, now: at(8)) == (.slow, nil))
+        // A quick one still shows "Updating…" for 0.6 s, then the tick for 2 s.
+        XCTAssertTrue(Inbox.syncTitle(started: t0, done: at(0.2), now: at(0.3)) == (.updating, at(0.6)))
+        XCTAssertTrue(Inbox.syncTitle(started: t0, done: at(0.2), now: at(0.6)) == (.done, at(2.6)))
+        XCTAssertTrue(Inbox.syncTitle(started: t0, done: at(0.2), now: at(2.6)) == (.settled, nil))
+        // A slow one ticks the moment it's done.
+        XCTAssertTrue(Inbox.syncTitle(started: t0, done: at(11), now: at(11)) == (.done, at(13)))
+    }
+
     // MARK: Inclusion and account mapping (real sync)
 
     func testRealSyncShowsOnlyThePortals() throws {

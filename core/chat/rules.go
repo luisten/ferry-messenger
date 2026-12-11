@@ -16,6 +16,7 @@ const (
 	typingEvery  = 20_000  // one "typing" per 20 s (Instagram holds it for 22)
 	editMaxAge   = 900_000 // edits within 15 minutes (`Timeline.editMaxAge`)
 	editMaxCount = 5       // at most 5 (`Timeline.editMaxCount`)
+	ringsEvery   = 60_000  // back on screen, the inbox's first page is read again for its story rings at most once a minute
 	// MaxPages is how many pages of each mailbox folder load after a login.
 	// ponytail: at most 20 a folder per launch; page on scroll if real inboxes outgrow that.
 	MaxPages = 20
@@ -55,12 +56,25 @@ func (c *Chats) Open(id string, now int64) (read bool, err error) {
 	return true, nil
 }
 
+// Back is the app on screen again (or the launch's inbox, which counts): `read` says to read the inbox's first page
+// again for its people's story rings (`Rings`), at most once a minute. No live event tells of a story, so one posted
+// while the app was away showed only after a relaunch (2026-12-11).
+func (c *Chats) Back(now int64) (read bool) {
+	if now-c.ringsAt < ringsEvery {
+		return false
+	}
+	c.ringsAt = now
+	return true
+}
+
 // Reading is a read made for another reason (fresh media links after a failed download): the next open counts from it.
 func (c *Chats) Reading(id string, now int64) { c.readAt[id] = now }
 
 // MarkRead is "Seen" on the newest incoming message, only where the other person may see it (not a request) and only
 // when the chat is unread (Instagram has our read otherwise: a reopen sent a needless "Seen" in P4). The chat reads at
-// once, with our m.read there. `long` "" means nothing to send.
+// once, with our m.read there. `long` "" means nothing to send. `message` is Instagram's ID: a live reaction's log
+// entry is ours (`~log`), and Instagram answered "Seen" on that one with a validation of false and left the reaction
+// unread (live 2026-12-11).
 func (c *Chats) MarkRead(id string) (out []Envelope, long, message string, ms int64, err error) {
 	r, err := c.room(id)
 	if err != nil {
@@ -73,7 +87,7 @@ func (c *Chats) MarkRead(id string) (out []Envelope, long, message string, ms in
 	if target == nil {
 		return nil, "", "", 0, nil
 	}
-	return []Envelope{c.put(id, r, readUpdate(target.EventID, target.OriginServerTS))}, r.long, target.EventID, target.OriginServerTS, nil
+	return []Envelope{c.put(id, r, readUpdate(target.EventID, target.OriginServerTS))}, r.long, strings.TrimSuffix(target.EventID, logSuffix), target.OriginServerTS, nil
 }
 
 // SetTyping is the composer's typing state: "typing" at most once per 20 s, "stopped" only after a "typing", never in

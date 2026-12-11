@@ -612,6 +612,19 @@ final class SmokeUITests: XCTestCase {
         try XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(folder)/v4-\(name)\(suffix).png"))
     }
 
+    /// Design v5 D: on an open the title says "Updating…", then the title with a tick for 2 s, then the plain title.
+    @MainActor
+    func testTheTitleSaysUpdatingThenUpToDate() throws {
+        let app = launch(["FERRY_DEBUG_SYNC": "4"])
+        let sync = app.descendants(matching: .any)["inbox.sync"]
+        XCTAssertTrue(sync.waitForExistence(timeout: 10))
+        XCTAssertEqual(sync.label, "Updating")
+        let upToDate = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Chats, up to date'"), object: sync)
+        XCTAssertEqual(XCTWaiter().wait(for: [upToDate], timeout: 6), .completed, sync.label)
+        XCTAssertTrue(sync.waitForNonExistence(timeout: 4))
+        XCTAssertTrue(app.navigationBars["Chats"].exists)
+    }
+
     /// The picture of an inbox row: the row is one element, so its second target is found by where it is.
     @MainActor
     private func picture(of row: XCUIElement) -> XCUICoordinate {
@@ -667,7 +680,7 @@ final class SmokeUITests: XCTestCase {
         stage.tap()
         stage.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, photo, 3 of 3")], timeout: 3), .completed, item.label)
-        Thread.sleep(forTimeInterval: 1.6)  // seen after about a second
+        Thread.sleep(forTimeInterval: 0.5)  // seen as soon as it shows
         app.buttons["story.close"].tap()
         XCTAssertTrue(noor.waitForExistence(timeout: 5))
         XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS ', story seen,'"), object: noor)],

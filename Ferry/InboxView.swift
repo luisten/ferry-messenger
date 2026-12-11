@@ -99,6 +99,10 @@ struct InboxView: View {
                 AccountStackButton { showingAccounts = true }
             }
             .ownBackground()  // the stack has its own capsule
+            if model.syncTitle != .settled, banner == nil {  // the banner says it when something's wrong
+                ToolbarItem(placement: .principal) { SyncTitle(state: model.syncTitle, title: scopedAccount?.identity?.name ?? "Chats") }
+                    .ownBackground()
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 FoldersMenu(menu: Inbox.foldersMenu(model.rooms.values, scope: scope, accounts: model.accounts, logins: model.loginIDs,
                                                     seen: model.requestsSeen)) { path.append(.folder($0, scope)) }
@@ -199,6 +203,31 @@ struct InboxView: View {
 
 // MARK: - Scope bar (DESIGN §4.1)
 
+/// The title while the app catches up (design v5 D): "Updating…" with the spinner, then the title with the tick that
+/// means "Connected" in Accounts. Settled, the system's own title is back.
+private struct SyncTitle: View {
+    let state: Inbox.SyncTitle
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if state == .done {
+                Text(title)
+                Image(systemName: "checkmark.circle.fill").imageScale(.small).foregroundStyle(.statusOK)
+            } else {
+                ProgressView().controlSize(.small)
+                Text(state == .slow ? "Still updating…" : "Updating…")
+            }
+        }
+        .font(.headline)
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(state == .done ? "\(title), up to date" : state == .slow ? "Still updating" : "Updating")
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("inbox.sync")
+    }
+}
+
 private struct ScopeBar: View {
     @Environment(AppModel.self) private var model
     @Binding var scopeID: String
@@ -249,7 +278,7 @@ private struct ScopeBar: View {
                 if let identity { AccountMark(identity: identity, size: 18, inverted: selected) }
                 Text(label).lineLimit(1)
                 if let health, health.needsUser {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.statusWarn)
                 } else if let health, health.isBusy {
                     ProgressView().controlSize(.mini).tint(text)
                 } else if count > 0 {

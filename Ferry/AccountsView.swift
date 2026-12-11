@@ -284,7 +284,7 @@ struct ReloginSheet: View {
         VStack(spacing: 14) {
             AccountAvatar(identity: identity, avatarURL: login?.profile?.avatar, initial: login?.displayName ?? name, size: 64, showsMark: false)
                 .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(.statusWarn)
                         .padding(3).background(Color(.systemBackground), in: .circle).offset(x: 8, y: 8)
                 }
                 .padding(.top, 8)

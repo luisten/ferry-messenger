@@ -29,6 +29,8 @@ type Chats struct {
 
 	// The rules' state (rules.go), by room: when each was last read in full, when we last said "typing".
 	readAt, typingAt map[string]int64
+	// When the inbox's first page was last read for its story rings (`Back`).
+	ringsAt int64
 	// New Message's drafts: room ID → whom it's for.
 	drafts map[string]string
 	// DEBUG: a real chat shown as a request (`FERRY_DEBUG_AS_REQUEST`), so every request rule applies to it.
