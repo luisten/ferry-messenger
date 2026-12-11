@@ -667,7 +667,7 @@ final class SmokeUITests: XCTestCase {
         stage.tap()
         stage.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [labelled("Noor Haddad's story, photo, 3 of 3")], timeout: 3), .completed, item.label)
-        Thread.sleep(forTimeInterval: 1.6)  // seen after about a second
+        Thread.sleep(forTimeInterval: 0.5)  // seen as soon as it shows
         app.buttons["story.close"].tap()
         XCTAssertTrue(noor.waitForExistence(timeout: 5))
         XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS ', story seen,'"), object: noor)],

@@ -71,7 +71,7 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   messages is one ("Seen"), so is each typing burst. Count them (C6, Commands) and report them. The engine decides
   them (`core/chat/rules.go`, stage 2): "Seen" (`IGMarkRead`) only when the chat is unread, typing at most once per
   20 s, neither ever in a request; a chat opened is read again at most every 30 s. **Stories** (1.10,
-  `core/chat/stories.go`): the rings cost nothing; opening one is a read; each item on screen for about a second is a
+  `core/chat/stories.go`): the rings cost nothing; opening one is a read; each item that shows (loaded) is a
   write the other person sees (this account in the item's viewers, which can't be taken back), and so are a like and a
   reply. A check needs a story that's up (they last 24 hours): ask the user for one first.
 - **Remove Account** forgets the account here (Keychain, client, chats) and tells Instagram nothing; adding it back

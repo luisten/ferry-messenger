@@ -6,8 +6,7 @@ import SwiftUI
 /// field and a heart at the bottom. There is no next person and no tray.
 ///
 /// What Instagram is asked: one read when it opens (after the notice, the first time ever), nothing by itself after
-/// a failure, "seen" for an item once it has been on screen for about a second, and what the heart and the field
-/// send. All of it goes through the engine's rules (`AppModel.loadStory` and its neighbours).
+/// a failure, "seen" for an item as soon as it shows, as in Instagram's app, and what the heart and the field send. All of it goes through the engine's rules (`AppModel.loadStory` and its neighbours).
 struct StoryViewer: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -23,8 +22,8 @@ struct StoryViewer: View {
     @State private var attempt = 0
     @State private var load: Story.Load?
     @State private var index = 0
-    /// Items that count as seen: Instagram's when the story was read, then each one shown for a second, liked or
-    /// replied to. Their bars fill; a quick skip's stays dim.
+    /// Items that count as seen: Instagram's when the story was read, then each one shown, liked or replied to. Their
+    /// bars fill; one skipped before it loaded stays dim.
     @State private var counted: Set<String> = []
     @State private var liked: [String: Bool] = [:]
     @State private var media: [String: Media] = [:]
@@ -119,7 +118,7 @@ struct StoryViewer: View {
         .sensoryFeedback(.impact(flexibility: .soft), trigger: abs(drag) > Self.dismissDistance) { _, past in past }
         .task(id: "\(noticed) \(attempt)") { await open() }
         .task(id: item?.id) { await show() }
-        .task(id: "\(item?.id ?? "") \(isReady) \(scenePhase == .active)") { await countAfterASecond() }
+        .task(id: "\(item?.id ?? "") \(isReady) \(scenePhase == .active)") { await countWhenShown() }
         .task { await tick() }
         .onChange(of: isPaused) { _, paused in playback.setPaused(paused) }
         // A touch the system took never ends the gesture: nothing stays held. A turn later, after `onEnded` has read
@@ -563,11 +562,11 @@ struct StoryViewer: View {
         }
     }
 
-    /// Seen: the item has been on screen, loaded, for about a second (paused still counts). A quicker skip isn't.
-    private func countAfterASecond() async {
+    /// Seen as soon as the item shows, loaded (Instagram's app counts a view at once: a second's wait left a quick skip
+    /// past the newest item new on both sides, 2026-12-11). Fetched ahead, behind the notice or a failure isn't shown.
+    private func countWhenShown() async {
         guard noticed, isReady, scenePhase == .active, let item else { return }
-        try? await Task.sleep(for: Story.seenAfter)
-        if !Task.isCancelled, self.item?.id == item.id { count(item) }
+        count(item)
     }
 
     private func count(_ item: Story.Item) {

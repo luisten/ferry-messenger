@@ -7,6 +7,11 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+### Changed
+
+- A story now counts as seen as soon as it shows, as in Instagram's app (it took about a second on screen), so a
+  quick tap past the newest one no longer leaves its ring new.
+
 ### Fixed
 
 - Opening a chat where someone reacted to your message now marks the reaction as seen on Instagram too. Before, Ferry

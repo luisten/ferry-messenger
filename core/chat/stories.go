@@ -291,7 +291,7 @@ type StoryMark struct {
 	TakenAt int64 // Unix seconds
 }
 
-// StorySeen is an item that counted as seen (a second on screen; a like or a reply, at once): what to tell Instagram,
+// StorySeen is an item that counted as seen (shown, liked or replied to): what to tell Instagram,
 // nil when there's nothing to. Once per item, and only for an item past the seen time: Instagram keeps one seen time
 // per story, not one per item, so an older item is seen already as far as it tells.
 // ponytail: an item skipped and watched later isn't sent, so we're missing from its viewers; whether a "seen" for an

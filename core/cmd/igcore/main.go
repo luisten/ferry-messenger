@@ -1109,8 +1109,7 @@ func IGStory(room, user *C.char) *C.char {
 	})
 }
 
-// An item of the story just read has been on screen for about a second (the app's clock): "seen", when the rule says
-// to. `{seq}`.
+// An item of the story just read has shown (the app says when): "seen", when the rule says to. `{seq}`.
 //
 //export IGStorySeen
 func IGStorySeen(room, user, item *C.char) *C.char {

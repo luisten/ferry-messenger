@@ -48,6 +48,9 @@ final class AppModel {
     private(set) var profiles: [String: UserProfile] = [:]
     /// People's stories by account, then user ID: the engine's `Stories` updates, drawn as rings (`storyRing`).
     private(set) var stories: [String: [String: Story.State]] = [:]
+    /// The last story "seen" sent: each waits for the one before. Instagram keeps one seen time per story, and an older
+    /// item's "seen" landing last might pull it back (items show as fast as they're tapped).
+    @ObservationIgnored private var storySeens: Task<Void, Never>?
     /// N1 just opened this room: its thread focuses the composer once (DESIGN N1).
     var focusComposer: String?
     /// The app has been active since it last went to the background (Control Center or a system alert only makes it
@@ -735,7 +738,7 @@ final class AppModel {
         }
     }
 
-    /// An item has been on screen for about a second: they'll see this chat's account in its viewers. The engine sends
+    /// An item has shown: they'll see this chat's account in its viewers. The engine sends
     /// it once per item; after the newest one the ring turns grey.
     func storySeen(_ item: Story.Item, of target: Story.Target, last: Bool) {
         guard let room = room(target.room) else { return }
@@ -745,7 +748,10 @@ final class AppModel {
         }
         #endif
         guard hasThread(room), (try? checkSend(room)) != nil else { return }
-        Task { try? await IGCore.storySeen(room.id, user: target.user, item: item.id) }
+        storySeens = Task { [previous = storySeens] in  // one at a time, in the order they showed
+            await previous?.value
+            _ = try? await IGCore.storySeen(room.id, user: target.user, item: item.id)
+        }
     }
 
     /// Our like on an item, or taking it back: not a message. False when Instagram didn't take it.

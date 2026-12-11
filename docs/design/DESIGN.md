@@ -346,8 +346,8 @@ it), search results, New Message, or your own pictures.
 | Person card | "View Story" (and the picture), with "Opens as [S Studio]" under it | |
 | T1's ⋯ menu | "View Story" on top, "as Studio" under it, while a story is up | For Switch Control, keyboards and anyone who'd rather not aim at the picture |
 
-Seen rings are buttons too: opening a story again tells them nothing new. A mistaken tap costs a view once the item
-has been up for about a second; ✕ or a swipe before that sends nothing.
+Seen rings are buttons too: opening a story again tells them nothing new. A mistaken tap costs a view as soon as the item
+shows, as in Instagram's app; ✕ or a swipe while it's still loading sends nothing.
 
 **The green.** `StoryColor.closeFriends` (§8.1) colors the star and nothing else: never a ring, text, a button, a tint
 or a filled badge; only while new; one star, top right. It is built the opposite way round from a mark (green on
@@ -765,9 +765,9 @@ tray.
   moves on by itself. A keyboard: arrows, space, Escape.
 - **Timing:** a photo stays 5 seconds; a video plays once, with sound, for its length. Leaving the app pauses; coming
   back resumes on the same item.
-- **Seen:** an item counts once it has been on screen, loaded, for about a second (paused still counts), or at once on
-  a like or a reply. Then that person sees the chat's account in the item's viewers; it can't be taken back. A quicker
-  skip isn't sent and its bar stays dim. Instagram keeps one "seen" time per story, not one per item, so it opens on
+- **Seen:** an item counts as soon as it shows, loaded, as in Instagram's app (a second's wait until 2026-12-11 left a
+  quick skip past the newest item new on both sides), or on a like or a reply. Then that person sees the chat's account in the item's viewers; it can't be taken back. One skipped
+  before it loaded isn't sent and its bar stays dim. The "seen"s go out one at a time, in order. Instagram keeps one "seen" time per story, not one per item, so it opens on
   the first item past that time (or the first, when all are), and the ring turns grey once the newest item has
   counted, whatever was skipped before it.
 - **The notice:** the first time a story is opened, ever, on any account: a card on black, before anything is fetched.
