@@ -235,6 +235,7 @@ to the launch line above. They live in `Ferry/DebugFixtures.swift` and `Ferry/Ap
 | `FERRY_DEBUG_STORY=ended\|offline\|failed\|noreplies` | How the demo's made-up stories open (default: three drawn photos; Noor's is new, Jonas's for close friends, Elena's seen, Maya's and Theo's in the group): ended, offline, failed, or with replies turned off. Nothing is read from Instagram or sent to it |
 | `FERRY_DEBUG_STORY_VIDEO=<host path to an .mp4>` | The made-up story's second item is that video (`avconvert -s in.mov -o story.mp4 -p Preset640x480` makes a small one) |
 | `FERRY_DEBUG_STORY_SECONDS=<n>` | A story's photo stays n seconds instead of 5, so a UI test's taps don't race it |
+| `FERRY_DEBUG_SYNC=<s>` | With `FERRY_DEBUG_DEMO`: the inbox title says "Updating…" for s seconds on each open, then ticks (design v5 D). Without it nothing shows there, as the made-up accounts never connect |
 | `FERRY_DEBUG_LATEST=<tag>` | Accounts says that release (`v9.9`) is out, as if GitHub had named it; the app doesn't ask GitHub |
 | `FERRY_DEBUG_EXPIRY=<days>` | Accounts' "Opens until" line as if the provisioning profile expired that many days from now (`1.5`: with the renewal command); the simulator has no profile |
 | `FERRY_DEBUG_CAPTURE=<host dir>` | Writes Instagram's answers (as `core/chat` reads them) and every live event to that folder, per account (cookies never), for fixtures. Scrub before committing ([CLAUDE.md](../CLAUDE.md) "Invariants") |

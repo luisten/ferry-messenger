@@ -143,7 +143,8 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   every send and upload blocked (`FERRY_DEBUG_BLOCK_SENDS`), a voice file standing in for the microphone
   (`FERRY_DEBUG_VOICE_FILE`), stand-in accounts in the toolbar stack only (`FERRY_DEBUG_STACK_EXTRA`), failing
   playback (`FERRY_DEBUG_PLAYER_FAILS`), how a made-up story opens (`FERRY_DEBUG_STORY=ended|offline|failed|noreplies`,
-  `…_STORY_VIDEO=<host .mp4>` for a video item, `…_STORY_SECONDS=<n>` for how long a photo stays), a newer release and the profile's expiry in Accounts (`FERRY_DEBUG_LATEST`,
+  `…_STORY_VIDEO=<host .mp4>` for a video item, `…_STORY_SECONDS=<n>` for how long a photo stays), the inbox title's
+  "Updating…" for s seconds on the made-up data (`FERRY_DEBUG_SYNC=<s>`), a newer release and the profile's expiry in Accounts (`FERRY_DEBUG_LATEST`,
   `FERRY_DEBUG_EXPIRY`), the fixture capture (`FERRY_DEBUG_CAPTURE`) and a session Instagram ends for
   one launch (`FERRY_DEBUG_ENDED_SESSION`: a broken `sessionid`, never saved; Instagram wouldn't let the dummies' new
   web sessions be removed from "Where you're logged in").

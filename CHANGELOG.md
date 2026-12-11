@@ -7,6 +7,11 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ## [Unreleased]
 
+### Added
+
+- When you open Ferry Messenger or come back to it, the title says "Updating…" while it catches up with Instagram,
+  then shows a green tick once your messages, accounts and story rings are up to date.
+
 ### Changed
 
 - A story now counts as seen as soon as it shows, as in Instagram's app (it took about a second on screen), so a

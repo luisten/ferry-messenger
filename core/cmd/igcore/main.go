@@ -1381,7 +1381,9 @@ func IGUnpause() {
 // readRings reads the inbox's first page again for its people's story rings, when the rule says to (chat.Back: at
 // most once a minute): no live event tells of a story, so one posted while the app was away showed only after a
 // relaunch. One read, the launch's own (`PolarisDirectInboxQuery`); only the rings are taken from it (chat.Rings).
+// Then `InboxRead`, read or not: the app's "Updating…" waits for it (design v5 D).
 func (a *account) readRings() {
+	defer push(map[string]any{"account": a.id, "kind": "InboxRead"})
 	a.chats.Lock()
 	due := a.chats.Back(now())
 	a.chats.Unlock()

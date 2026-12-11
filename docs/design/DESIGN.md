@@ -582,6 +582,12 @@ Ferry's sign-in to its Matrix server. Ferry Messenger has no server, so there's 
     attention, a small spinner badge on one that's connecting. *(v3.)*
   - Trailing: the Folders menu with its badge (§4.2). *(v2; the v1 filter menu was cut in M3.)*
   - Inline title: "Chats" (All) or account name + subtitle `@handle` (account scope). *(v2: inline, not large.)*
+  - Catching up *(v5 D, the user's pick 2026-12-11; options in `mockups-v5-sync.html`)*: on a launch and on every return
+    from the background the title is "Updating…" with the spinner until every running account's socket has said
+    Connected and its inbox read has answered (the engine's `InboxRead` on a return), held at least 0.6 s; then the
+    title with `checkmark.circle.fill` in `.statusOK` for 2 s; then the plain title. "Still updating…" from 8 s. A
+    banner replaces it. VoiceOver hears "Chats up to date" (low priority) only after a cold start or "Still
+    updating…". Timing: `Inbox.syncTitle`.
 - **Scope bar:** §4.1, pinned under the title in `safeAreaBar(edge: .top)` (rows pass under it with the scroll-edge
   effect).
 - **Connection banner:** below the scope bar when an account needs action (§7.2).
