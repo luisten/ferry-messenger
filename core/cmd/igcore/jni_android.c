@@ -147,6 +147,8 @@ JNIEXPORT void FN(pause)(JNIEnv *env, jclass c) { IGPause(); }
 
 JNIEXPORT void FN(unpause)(JNIEnv *env, jclass c) { IGUnpause(); }
 
+JNIEXPORT void FN(back)(JNIEnv *env, jclass c) { IGBack(); }
+
 JNIEXPORT jbyteArray FN(counts)(JNIEnv *env, jclass c) { return out(env, IGCounts()); }
 
 JNIEXPORT void FN(stop)(JNIEnv *env, jclass c, jbyteArray acct) {

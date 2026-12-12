@@ -1378,6 +1378,20 @@ func IGUnpause() {
 	}
 }
 
+// The app is on screen again where it never paused (Android keeps its sockets open, E8): only IGUnpause's rings read,
+// for each connected account. One still logging in is skipped: its login reads the page. `InboxRead` follows each.
+//
+//export IGBack
+func IGBack() {
+	mu.Lock()
+	defer mu.Unlock()
+	for _, a := range accounts {
+		if !a.stale && a.stop != nil {
+			go a.readRings()
+		}
+	}
+}
+
 // readRings reads the inbox's first page again for its people's story rings, when the rule says to (chat.Back: at
 // most once a minute): no live event tells of a story, so one posted while the app was away showed only after a
 // relaunch. One read, the launch's own (`PolarisDirectInboxQuery`); only the rings are taken from it (chat.Rings).
