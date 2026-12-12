@@ -147,6 +147,19 @@ count before each run; the baseline costs the same actions once more.
 
 When Android moves its pin past one of these, the Kotlin side changes in the same step. Newest first.
 
+- **Rings on return, "Seen" on a reaction, `InboxRead` (iOS 1.12).** Nothing breaks if Android ignores them, as long
+  as an unknown update kind is skipped.
+  - **`IGBack()`** (Android's alone, with its JNI function `back`): the app is on screen again. iOS's `IGUnpause` reads
+    each account's inbox first page again for its story rings (`readRings`: `chat.Back`, at most once a minute, the
+    launch's included; `chat.Rings` takes only the rings); Android never pauses, so it calls `IGBack` from
+    `onStart` for the same read. Connected accounts only: one still logging in reads the page anyway.
+  - **A new update kind, `InboxRead`** (`{"kind": "InboxRead", "account"}`, no room): that read answered, or wasn't
+    due. iOS's "Updating…" title waits for it (design v5 D, `Inbox.syncTitle`).
+  - **"Seen" after a reaction** names Instagram's `log_message_id`, not our `~log` one, and a validation of `false` now
+    fails `IGMarkRead` (the chat is unread again): no Kotlin change.
+  - Not the engine's: an item counts as seen as soon as it shows (no second's wait), and the "seen"s go out one at a
+    time, in order (iOS `AppModel.storySeen`).
+
 - **Stories (iOS 1.10, design v4, proven live 2026-12-02).** The engine now says who has a story up. Nothing breaks
   if Android ignores it: moving the pin needs **no Kotlin change**, as long as an unknown update kind is skipped.
   - **A new update kind, `Stories`** (no room): `{"kind": "Stories", "account", "stories": {"<user ID>": {"seen",
