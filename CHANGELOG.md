@@ -13,6 +13,11 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
   follow. Before, only the chats at the top were checked again, so a new story further down didn't show, and one you
   had already watched on Instagram still looked new.
 
+### Security
+
+- The app's connection to Instagram now uses klauspost/compress 1.20.2, which fixes a known issue: malformed
+  compressed data from the network could make the app quit (CVE-2026-116591).
+
 ## [1.12] - 2026-12-11
 
 ### Added
