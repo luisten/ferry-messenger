@@ -148,6 +148,39 @@ These skip unless you opt in:
 The README's screenshots (`docs/screenshots/`) come from `FERRY_DEBUG_DEMO=1` too, with the status bar set to
 `xcrun simctl status_bar $SIM override --time 9:41 --batteryState charged --batteryLevel 100`, scaled to 540 px wide.
 
+### Instagram's own app, for live checks
+
+A story or a message from the other side no longer needs the user. The Android emulator `ig_kivo` (Google's Play Store
+image `system-images;android-36;google_apis_playstore;arm64-v8a`, a Pixel 8 with 3 GB) runs Instagram's own app logged
+in as `kivostudio`, and Claude drives it with `adb`. It may post stories (and delete them afterwards), send messages
+and react, only to the two dummies, without asking (the user's call 2026-12-22). The user did the Google sign-in and
+the Instagram login by hand in the emulator's window; nothing there is ever typed by Claude, and a login Instagram
+asks for again is the user's too. `tamoveska` follows `kivostudio`.
+
+```sh
+A=~/Library/Android/sdk/platform-tools/adb
+~/Library/Android/sdk/emulator/emulator -avd ig_kivo -no-boot-anim &   # its window is only needed for a login
+$A wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+$A shell monkey -p com.instagram.android -c android.intent.category.LAUNCHER 1
+$A shell uiautomator dump /sdcard/u.xml && $A exec-out cat /sdcard/u.xml   # what's on screen: text, IDs, bounds
+$A shell input tap <x> <y>                                                 # the middle of a node's bounds
+$A exec-out screencap -p > shot.png
+$A emu kill                                                                # when done: it takes 3 GB of this Mac's 8
+```
+
+- **A photo for a story:** any image as a 1080 × 1920 JPEG (`sips -s format jpeg -Z 1920 <image> --out story.jpg`,
+  then `sips -c 1920 1080 story.jpg`), `$A push story.jpg /sdcard/Pictures/`, then `$A shell am broadcast -a
+  android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/story.jpg` so the gallery lists it.
+- **Post it:** the Profile tab, "Add to story" on the picture, the photo's thumbnail, then "Your story"
+  (`your_story_share_shortcut_button`; "Close Friends" is beside it). Up in about ten seconds.
+- **Who saw it, and deleting it:** tap "Your story" on the Home tab and swipe up at once (a photo closes after 5 s):
+  the viewers are listed there, and the bin (`delete_button`), then Delete, removes it. Delete it after every check.
+- Read the screen before every tap: Instagram moves things between versions, and its notices come up unasked.
+- Instagram's app makes many requests of its own that the app's C6 counts never see. Report what was done in it
+  (posts, messages, reactions, deletes) beside the counts.
+- The story tray (`PolarisStoriesV3TrayContainerQuery`) only lists people the account follows: a check of it needs
+  that follow to still be there (the account's followers list shows it).
+
 ### App icon and launch screen
 
 The app icon and the launch mark are drawn from the designer's SVGs (`docs/design/ferry-icon-color*.svg`) by

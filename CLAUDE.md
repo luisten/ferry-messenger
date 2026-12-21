@@ -73,7 +73,11 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   20 s, neither ever in a request; a chat opened is read again at most every 30 s. **Stories** (1.10,
   `core/chat/stories.go`): the rings cost nothing; opening one is a read; each item that shows (loaded) is a
   write the other person sees (this account in the item's viewers, which can't be taken back), and so are a like and a
-  reply. A check needs a story that's up (they last 24 hours): ask the user for one first.
+  reply. A check needs a story that's up (they last 24 hours): Claude posts one itself as `kivostudio`, in Instagram's
+  own app on the `ig_kivo` Android emulator, and deletes it afterwards. It may also send messages and react from
+  there, only to the two dummies, without asking (the user's call 2026-12-22;
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) "Instagram's own app"). What it does there is counted by hand: C6
+  doesn't see that app.
 - **Remove Account** forgets the account here (Keychain, client, chats) and tells Instagram nothing; adding it back
   takes a new login by the user. Never remove an account without the user, and never a real one. A3's re-login must
   finish as the same account (`AppModel.connect(cookies:reloginID:)` refuses another and stops a stranger's client).
