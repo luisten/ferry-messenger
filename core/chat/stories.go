@@ -93,6 +93,46 @@ func (c *Chats) Rings(threads []Thread) (out []Envelope) {
 	return out
 }
 
+// TrayRings reads the story tray's answer (`PolarisStoriesV3TrayContainerQuery`, the web home page's: live
+// 2026-12-22): the rings of the people this account follows who have a story up, those that changed, for people in a
+// chat already here that isn't a request. One read for every chat, where a mailbox page (`Rings`) only has its own:
+// below the inbox's first page a ring was as old as the launch. It knows nothing of people we don't follow, and
+// someone missing from it may be just that, so no ring goes by it (the 24 hours end it, or a read of their chat).
+// The account's own story is in its own tray (live): never a ring.
+func (c *Chats) TrayRings(answer []byte) (out []Envelope, err error) {
+	var a struct {
+		Data struct {
+			Feed struct {
+				Tray []struct {
+					ID      string  `json:"id"` // the person's Instagram user ID
+					Latest  seconds `json:"latest_reel_media"`
+					Besties seconds `json:"latest_besties_reel_media"`
+					Seen    seconds `json:"seen"`
+				} `json:"tray"`
+			} `json:"xdt_api__v1__feed__reels_tray"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(answer, &a); err != nil {
+		return nil, err
+	}
+	for _, t := range a.Data.Feed.Tray {
+		if fbid := c.fbidByUserID[t.ID]; fbid != "" && fbid != c.Account && c.inAChat(fbid) {
+			out = append(out, c.sawStory(fbid, story{int64(t.Latest), int64(t.Besties), int64(t.Seen)})...)
+		}
+	}
+	return out, nil
+}
+
+// inAChat says whether someone is in a chat of ours that isn't a request.
+func (c *Chats) inAChat(fbid string) bool {
+	for _, r := range c.rooms {
+		if _, member := r.state["m.room.member"][User(fbid)]; member && !r.isRequest() {
+			return true
+		}
+	}
+	return false
+}
+
 // storyOf is whose story `user` (a room's user ID) names in `room`: someone else in a chat this engine made. Never in
 // a request: watching tells them we were there, and a request promises they can't tell we've read it until we accept.
 func (c *Chats) storyOf(room, user string) (fbid string, err error) {

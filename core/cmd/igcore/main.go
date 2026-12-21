@@ -1020,8 +1020,9 @@ func IGResolveMedia(room, message *C.char) *C.char {
 
 // MARK: Stories (core/chat/stories.go; docs/spikes/2026-11-26-stories.md)
 
-// Instagram's web documents for stories, read from its public scripts on 2026-12-02 and proven live that day. The
-// library has none of them; its own table is the same kind of pin, and a stale one shows as that request failing.
+// Instagram's web documents for stories, read from its public scripts on 2026-12-02 and proven live that day (the
+// tray's on 2026-12-22). The library has none of them; its own table is the same kind of pin, and a stale one shows as
+// that request failing.
 func init() {
 	for name, id := range map[string]string{
 		"PolarisStoriesV3ReelPageStandaloneQuery": "39989351314045574",
@@ -1029,6 +1030,7 @@ func init() {
 		"usePolarisStoryLikesLikeMutation":        "27194476610243621",
 		"usePolarisStoryLikesUnlikeMutation":      "28216363747963539",
 		"IGDirectStoryShareReplyMutation":         "29327482173525974",
+		"PolarisStoriesV3TrayContainerQuery":      "38657722893875056",
 	} {
 		graphql.GraphQLDocs[name] = graphql.GraphQLDoc{DocID: id, FriendlyName: name}
 	}
@@ -1395,7 +1397,8 @@ func IGBack() {
 // readRings reads the inbox's first page again for its people's story rings, when the rule says to (chat.Back: at
 // most once a minute): no live event tells of a story, so one posted while the app was away showed only after a
 // relaunch. One read, the launch's own (`PolarisDirectInboxQuery`); only the rings are taken from it (chat.Rings).
-// Then `InboxRead`, read or not: the app's "Updating…" waits for it (design v5 D).
+// Then `InboxRead`, read or not: the app's "Updating…" waits for it (design v5 D). After a page that came, the story
+// tray too (readTray), which "Updating…" doesn't wait for.
 func (a *account) readRings() {
 	defer push(map[string]any{"account": a.id, "kind": "InboxRead"})
 	a.chats.Lock()
@@ -1412,6 +1415,19 @@ func (a *account) readRings() {
 	threads, _, err := chat.Mailbox(must(wire(a.id, "inbox-rings", resp.Mailbox, nil)))
 	if err == nil {
 		a.do(func(c *chat.Chats) []chat.Envelope { return c.Rings(threads) })
+	}
+	go a.readTray()
+}
+
+// readTray reads the story tray, as Instagram's web home page does: one read for the rings of everyone this account
+// follows (chat.TrayRings), so the chats below the inbox's first page aren't left as the launch read them. A failure
+// leaves the rings as they were.
+func (a *account) readTray() {
+	body, err := a.gql("PolarisStoriesV3TrayContainerQuery", "story-tray", map[string]any{
+		"data": map[string]any{"is_following_feed": false, "reason": "web_home"},
+	})
+	if err == nil {
+		a.do(func(c *chat.Chats) []chat.Envelope { out, _ := c.TrayRings(body); return out })
 	}
 }
 

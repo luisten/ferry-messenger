@@ -67,13 +67,17 @@ so UI fixes cherry-pick between the two repos. Only the display name ("Ferry Mes
   (professional), `sample.*` for third parties. `git grep` for the real names must stay empty.
 - **Live checks cost Instagram actions** (ban risk on the dummies): every login, every launch (an index and mailbox
   load per account, then the rest of the inbox page by page), every return to the app a minute or more after the last
-  inbox read (one mailbox load per account, for story rings), send, search. Opening a chat with unread incoming
+  inbox read (one mailbox load and one story tray read per account, for story rings), send, search. Opening a chat with unread incoming
   messages is one ("Seen"), so is each typing burst. Count them (C6, Commands) and report them. The engine decides
   them (`core/chat/rules.go`, stage 2): "Seen" (`IGMarkRead`) only when the chat is unread, typing at most once per
   20 s, neither ever in a request; a chat opened is read again at most every 30 s. **Stories** (1.10,
   `core/chat/stories.go`): the rings cost nothing; opening one is a read; each item that shows (loaded) is a
   write the other person sees (this account in the item's viewers, which can't be taken back), and so are a like and a
-  reply. A check needs a story that's up (they last 24 hours): ask the user for one first.
+  reply. A check needs a story that's up (they last 24 hours): Claude posts one itself as `kivostudio`, in Instagram's
+  own app on the `ig_kivo` Android emulator, and deletes it afterwards. It may also send messages and react from
+  there, only to the two dummies, without asking (the user's call 2026-12-22;
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) "Instagram's own app"). What it does there is counted by hand: C6
+  doesn't see that app.
 - **Remove Account** forgets the account here (Keychain, client, chats) and tells Instagram nothing; adding it back
   takes a new login by the user. Never remove an account without the user, and never a real one. A3's re-login must
   finish as the same account (`AppModel.connect(cookies:reloginID:)` refuses another and stops a stranger's client).
@@ -282,7 +286,15 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   for close friends while the besties time is past the seen time too (it can stay under a newer ordinary story).
   Instagram keeps **one seen time per story, not one per item**, and no live event tells of a story: the ring is as
   fresh as the last read, so a return to the app reads the inbox's first page again for the rings alone (`chat.Back`,
-  at most once a minute; `chat.Rings`, which leaves the chats as they were). A person's reel ID is their Instagram user `id` (the mailbox's `pk` is empty). The library's
+  at most once a minute; `chat.Rings`, which leaves the chats as they were), and then the web home page's story tray
+  (`PolarisStoriesV3TrayContainerQuery`, live 2026-12-22; `chat.TrayRings`): one read that lists everyone the
+  account follows with a story up (`id`, `latest_reel_media`, `seen`, `latest_besties_reel_media`), so the chats
+  below the first page aren't left as the launch read them. The tray has the account's own story too (never a
+  ring), and nothing of people the account doesn't follow: below the first page their rings stay as old as the
+  launch or their chat's last read. Someone missing from it may just not be followed, so no ring goes by it. The
+  mailbox's `friendship_status.following` said false for someone followed: don't go by it. Never tried: a tray of
+  hundreds, and what it says once a story is deleted. A person's reel ID is their Instagram user `id` (the
+  mailbox's `pk` is empty). The library's
   `FetchReel` (`GET /api/v1/feed/reels_media`) answers 500, six times with its retries, so stories are read with the
   web's `PolarisStoriesV3ReelPageStandaloneQuery` (items oldest first; `seen`; per item `has_liked`, `can_reply`,
   `audience: "besties"`), and "Load video" on a shared story uses it too. "Seen" is `PolarisAPIReelSeenMutation` with
@@ -291,7 +303,7 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   seen, so the engine sends "seen" after it. A reply (`IGDirectStoryShareReplyMutation`, the thread's `id`, an
   offline threading ID) comes back over the socket as a `MONTAGE_SHARE_XMA` new message with that ID, which clears the
   local echo; in that live copy `eyebrow_text` is null and the link's IDs aren't the story's. `can_reply` follows the
-  account's "Allow message replies", so it's the same on every item and can change between two reads. The five
+  account's "Allow message replies", so it's the same on every item and can change between two reads. The six
   document IDs are pinned in `core/cmd/igcore/main.go` (read from Instagram's public scripts): a stale one shows as
   that request failing. They go through the library's `MakeGraphQLRequest`, which sends a request again after a
   network failure, a 5xx or a 429, up to five times with the same payload.
