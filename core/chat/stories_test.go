@@ -11,6 +11,7 @@ import (
 type storiesCapture struct {
 	Ring        map[string]IGUser          `json:"ring"`
 	Reel        map[string]json.RawMessage `json:"reel"`
+	Tray        map[string]json.RawMessage `json:"tray"` // the story tray, live 2026-12-22: as tamoveska (new, seen), and kivostudio's own
 	ReplyEvents map[string]struct {
 		Delta json.RawMessage `json:"delta"`
 	} `json:"reply_events"`
@@ -123,6 +124,49 @@ func TestRingsAreReadAgainOnReturn(t *testing.T) {
 	c.Load(request)
 	if _, ok := ringOf(c.Rings([]Thread{withRing(t, "partly_seen")})); ok {
 		t.Error("a ring from a request")
+	}
+}
+
+// Back on screen, the story tray is read too: one read with the rings of everyone the account follows, so a chat
+// below the inbox's first page isn't left as the launch read it. Never a ring from a request, for someone we have no
+// chat with, or for the account's own story (which its own tray lists).
+func TestTheTrayBringsRingsForEveryChat(t *testing.T) {
+	const day = 24 * 3600 * 1000
+	tray := stories(t).Tray
+	c := New(tamo)
+	c.Load(withRing(t, "seen"))          // as the launch read it
+	out, err := c.TrayRings(tray["new"]) // a story posted since
+	if s, _ := ringOf(out); err != nil || s == nil || *s != (Story{Until: 1797882775000 + day}) {
+		t.Errorf("a new story in the tray: %+v (%v)", s, err)
+	}
+	if out, _ := c.TrayRings(tray["new"]); len(out) != 0 {
+		t.Error("the same ring told twice")
+	}
+	out, _ = c.TrayRings(tray["seen"]) // watched in Instagram's app
+	if s, _ := ringOf(out); s == nil || !s.Seen {
+		t.Errorf("seen elsewhere, still new here: %+v", s)
+	}
+	if out, _ := c.TrayRings(tray["new"]); len(out) != 0 { // a copy that's behind: the seen time never goes back
+		t.Error("seen, then new again")
+	}
+
+	request := withRing(t, "seen")
+	request.SystemFolder = "PENDING"
+	c = New(tamo)
+	c.Load(request)
+	if out, _ := c.TrayRings(tray["new"]); len(out) != 0 {
+		t.Error("a ring from a request")
+	}
+	if out, _ := New(tamo).TrayRings(tray["new"]); len(out) != 0 {
+		t.Error("a ring for someone we have no chat with")
+	}
+	c = New(kivo)
+	c.Load(withRing(t, "seen")) // a thread that lists the account itself
+	if out, _ := c.TrayRings(tray["own"]); len(out) != 0 {
+		t.Error("a ring for the account's own story")
+	}
+	if _, err := c.TrayRings([]byte("<html>")); err == nil {
+		t.Error("a page instead of the tray, and no error")
 	}
 }
 

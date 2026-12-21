@@ -147,6 +147,10 @@ count before each run; the baseline costs the same actions once more.
 
 When Android moves its pin past one of these, the Kotlin side changes in the same step. Newest first.
 
+- **The story tray on return (2026-12-22).** No Kotlin change: after the first page's rings, `readRings` reads the
+  story tray too (`readTray`, `chat.TrayRings`), and its rings come as the `Stories` updates Android already takes.
+  A return now costs two reads per account, not one (Android's CLAUDE.md says one), and `ig_stories_tamo.json` has a
+  `tray` part: copy the fixture again.
 - **Rings on return, "Seen" on a reaction, `InboxRead` (iOS 1.12).** Nothing breaks if Android ignores them, as long
   as an unknown update kind is skipped.
   - **`IGBack()`** (Android's alone, with its JNI function `back`): the app is on screen again. iOS's `IGUnpause` reads

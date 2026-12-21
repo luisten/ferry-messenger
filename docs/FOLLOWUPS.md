@@ -1,7 +1,7 @@
 # Follow-ups and code smells
 
 What's left to do, found along the way. The numbers are stable: code, CLAUDE.md and the Android repo cite them as
-"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (70). Items 1–58 were
+"FOLLOWUPS #N", so a closed item keeps a line below and a new one takes the next free number (73). Items 1–58 were
 collected for Ferry (on its Matrix server); those that only applied to the server and its bridge are gone, and their
 text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a day to 2 days, **L** more.
 
@@ -45,6 +45,8 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 51 | The player's failed state for a **share** (Try Again beside Open in Instagram) never seen on screen | Built in design v3, seen only for a plain video | Look once by hand with `FERRY_DEBUG_PLAYER_FAILS=1` on a reel | S |
 | 54 | Not yet recorded on a phone: the launch screen's white status bar (`UIStatusBarStyleLightContent`, DESIGN §18.2 "verify on device"), the icon among real wallpapers, Low Power Mode holding Welcome still (unit-tested rule; the simulator has no Low Power switch) | Device-only behaviour | One cold launch on the iPhone in light and dark; Welcome with Low Power on | S |
 | 69 | iOS 18 (D24) on the iOS 18.6 simulator (installed by hand: Xcode 27.2's download list has none): the unit tests and every UI test pass but one. Held on the "New messages" line while messages arrive, a tap on the jump button within about 0.7 s of a new one is lost (the line's re-pin, 3 of 3; 1.4 s later it works; iOS 27.2 never), so `testUnreadOverflowOpensOnTheLineOrAtTheEnd` fails there. Also on 18: rows keep their chevron (`navigationLinkIndicatorVisibility` does nothing there), the bottom bar of Welcome and Onboarding is always frosted, no subtitle under the inbox title | Nothing has run on an iPhone on iOS 18 yet, and no login has gone through the new `WKWebView` on any version | A debug build on an iPhone on iOS 18 with `FERRY_DEBUG_DEMO=1`, then one login on a dummy (the user, by hand); if the lost tap matters, the jump button outside the scroll view | S |
+| 70 | The story tray (`chat.TrayRings`) was only seen with one person in it: an account that follows hundreds may get a long answer, a first part only, or another order | Rings below the first page rest on it. A tray cut short only leaves some rings as old as before; nothing is removed by it | Read it once on an account that follows many, when a test account does; count the entries and the bytes | S |
+| 71 | What the tray says once a story is deleted (or ended) wasn't tried: a person missing from it may just not be followed, so their ring stays until its 24 hours end or their chat is read | A deleted story keeps its ring for up to a day; a tap says "This story has ended." | Delete a dummy's story and read the tray again; if the person is simply gone, drop the ring of anyone a tray has listed before | S |
 
 ## Deferred by decision
 
@@ -56,6 +58,7 @@ text is in the repo at tag v1.8. Effort: **S** under half a day, **M** half a da
 | 28 | Not built: mute, pin, message search, new groups (DESIGN T1, I1) | — | Pick from here when wanted | — |
 | 31 | Moving a chat to Primary or General from the app (DESIGN I1/I3) | Only Instagram moves chats; the app follows | Capture Instagram's web request for it first | M |
 | 32 | "Business" or "Creator" in Accounts (DESIGN §4.4) | Accounts says "Professional · Primary and General"; Instagram's viewer says nothing finer | Find a field that tells them apart (e.g. `is_business_account`) in a capture | S |
+| 72 | Rings of people the account doesn't follow, in chats below the inbox's first page | The story tray (2026-12-22) only lists people the account follows, so these rings stay as old as the launch or their chat's last read | Read a page again when it's scrolled to and its rings are over a minute old: one read per page looked at. Instagram's page cursors may not last that long: try it first | M |
 
 ## Closed (kept so their numbers resolve)
 
