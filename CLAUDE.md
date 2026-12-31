@@ -410,13 +410,13 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   `.sizeChanges` roles (same logged geometry). So the thread stays at opacity 0 until `ScrollEdge.restsAtEnd` (insets in
   place, within 20 pt of the end) has held for 100 ms with no page loading (1 s cap; a touch shows it), and only the
   last message ID animates. Logged with a temporary `os.Logger` in the geometry action: the fastest way to see this.
-- **A push over the keyboard strands the composer** (iOS 27.2, every time, 2026-12-31): with the field focused, Chat Info
+- **A push over the keyboard strands the composer** (iOS 26.5 and 27.2, every time, 2026-12-31): with the field focused, Chat Info
   and back brought the keyboard back but not SwiftUI's inset for it (Apple's forum thread 847540, "sounds like a bug"),
   so the composer stayed under it until the keyboard's height changed (emoji, not another language's letters), a drag
   moved it or the app was left. iOS 18 doesn't bring it back. So the field lets go *before* the push
   (`ThreadView.showInfo`; in `onDisappear` it's too late): a new push from a thread goes through it too. Sheets,
-  covers, a cancelled swipe back and Control Center are fine. A friend's video had only the lowest 65 pt hidden, which
-  never came up here (FOLLOWUPS #73). `testComposerIsAboveTheKeyboardAfterChatInfo`.
+  covers, a cancelled swipe back and Control Center are fine. A friend's video (iOS 26.6.1) had only the lowest 68 pt
+  hidden, which never came up here (FOLLOWUPS #73). `testComposerIsAboveTheKeyboardAfterChatInfo`.
 - **An older page doesn't keep the user's place** (2026-11-04): `.defaultScrollAnchor(.bottom, for: .sizeChanges)`
   leaves the offset where it was, so the thread showed the page's start, the top spinner stayed in view, and its
   `.task(id: prevBatch)` loaded the next page, and the next, to the start of the chat. `ThreadView` holds a page back

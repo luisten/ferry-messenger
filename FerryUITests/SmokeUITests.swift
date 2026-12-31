@@ -107,7 +107,8 @@ final class SmokeUITests: XCTestCase {
     }
 
     /// Into Chat Info with the keyboard up and back, by the button and by the swipe: the composer is above the keyboard,
-    /// if it's there. iOS 27 brought the keyboard back without its inset, so the field stayed under it (2026-12-31).
+    /// if it's there. iOS 26 and 27 brought the keyboard back without its inset, so the field stayed under it
+    /// (2026-12-31).
     @MainActor
     func testComposerIsAboveTheKeyboardAfterChatInfo() throws {
         let app = launch()

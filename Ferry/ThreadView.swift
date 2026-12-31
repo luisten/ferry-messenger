@@ -425,9 +425,9 @@ struct ThreadView: View {
         }
     }
 
-    /// The field lets go before the push, as iOS 18 does by itself: iOS 27 brought the keyboard back with the chat but not
-    /// its inset, so the composer stayed under it until the app was left (2026-12-31). `onDisappear` is too late: the
-    /// keyboard's return is settled by then.
+    /// The field lets go before the push, as iOS 18 does by itself: iOS 26 and 27 brought the keyboard back with the
+    /// chat but not its inset, so the composer stayed under it until the app was left (2026-12-31). `onDisappear` is
+    /// too late: the keyboard's return is settled by then.
     private func showInfo(_ room: Room) {
         composerFocused = false
         path.append(.chatInfo(room.id))
