@@ -248,6 +248,10 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   or 2 (keep in chat) (live 2026-10-24, `ig_camera_media_tamo`). Kept, it carries the camera roll's attachment shape
   and is the same card; otherwise it has no attachment and is the view-once line. Arriving live it's
   `SlideUQPPNewRavenMessage`, a new message like `SlideUQPPNewMessage` (Meta AI's `…NewGenieMessage` too).
+- **An account Instagram is checking** (a friend's, 2026-12-31): its answer to everything is error 1357031 ("The content
+  you requested cannot be displayed right now"), not a checkpoint or a logout, even right after a new login, and its
+  own app couldn't send either. Only the mailbox had loaded, whose copies have no media (`null`): photos were empty
+  200 pt cards and shares "… sent an attachment.". `classify` calls it `refused`; the account isn't shown as signed out.
 - **Instagram's web push isn't dependable** (1.6–1.6.2, [docs/PLAN-push.md](docs/PLAN-push.md)): it reached Mozilla
   for the dummies in tests, but on the phone one account's registration got a web page instead of "ok" every time and
   the other's, accepted, brought no push for a text an hour later, while iOS woke the app every 15–25 minutes. The
@@ -406,6 +410,13 @@ the engine already had it read that far). A thread read weighs it too (`readUpTo
   `.sizeChanges` roles (same logged geometry). So the thread stays at opacity 0 until `ScrollEdge.restsAtEnd` (insets in
   place, within 20 pt of the end) has held for 100 ms with no page loading (1 s cap; a touch shows it), and only the
   last message ID animates. Logged with a temporary `os.Logger` in the geometry action: the fastest way to see this.
+- **A push over the keyboard strands the composer** (iOS 27.2, every time, 2026-12-31): with the field focused, Chat Info
+  and back brought the keyboard back but not SwiftUI's inset for it (Apple's forum thread 847540, "sounds like a bug"),
+  so the composer stayed under it until the keyboard's height changed (emoji, not another language's letters), a drag
+  moved it or the app was left. iOS 18 doesn't bring it back. So the field lets go *before* the push
+  (`ThreadView.showInfo`; in `onDisappear` it's too late): a new push from a thread goes through it too. Sheets,
+  covers, a cancelled swipe back and Control Center are fine. A friend's video had only the lowest 65 pt hidden, which
+  never came up here (FOLLOWUPS #73). `testComposerIsAboveTheKeyboardAfterChatInfo`.
 - **An older page doesn't keep the user's place** (2026-11-04): `.defaultScrollAnchor(.bottom, for: .sizeChanges)`
   leaves the offset where it was, so the thread showed the page's start, the top spinner stayed in view, and its
   `.task(id: prevBatch)` loaded the next page, and the next, to the start of the chat. `ThreadView` holds a page back

@@ -8,13 +8,15 @@ import IGCore
 nonisolated enum IGCore {
     /// A failure from `core/`. `code` uses the bridge's state names, so `BridgeAPI.Login.Health` reads it as before:
     /// `BAD_CREDENTIALS` (Instagram wants a new login; `reason` says why: `logged_out`, `challenge`, `checkpoint`,
-    /// `consent`, `suspended`), `TRANSIENT_DISCONNECT` (the network), or `UNKNOWN_ERROR`.
+    /// `consent`, `suspended`), `TRANSIENT_DISCONNECT` (the network), or `UNKNOWN_ERROR` (`refused`: Instagram answers
+    /// none of the account's requests for now).
     struct Failure: LocalizedError, Equatable, Sendable {
         var message: String
         var code: String?
         var reason: String?
 
-        var errorDescription: String? { message }
+        /// Plain words where there are some, so no screen shows Instagram's codes.
+        var errorDescription: String? { InstagramLogin.message(reason: reason) ?? message }
     }
 
     /// Logs in with the cookies from the web view: Instagram's index and first mailbox page, the live socket, then the
