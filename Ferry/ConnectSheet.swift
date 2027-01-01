@@ -137,7 +137,7 @@ struct ConnectSheet: View {
             onConnected?(id)
             dismiss()
         } catch {
-            self.error = (error as? IGCore.Failure).flatMap { InstagramLogin.message(reason: $0.reason) } ?? error.localizedDescription
+            self.error = error.localizedDescription
         }
     }
 }

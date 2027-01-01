@@ -9,6 +9,10 @@ only), and each release is a signed tag `v` and its version ([docs/DEVELOPMENT.m
 
 ### Fixed
 
+- The message field no longer hides behind the keyboard after you open Chat Info while typing and come back.
+- When Instagram stops answering for an account, for example while it checks that it's really you, Ferry Messenger now
+  says so in plain words and what to do. Before, photos stayed grey with no explanation, and logging in again showed
+  an error code. Tapping a photo that didn't load now tries again.
 - Story rings further down your chat list are now up to date when you come back to the app, for the people you
   follow. Before, only the chats at the top were checked again, so a new story further down didn't show, and one you
   had already watched on Instagram still looked new.

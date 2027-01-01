@@ -106,6 +106,37 @@ final class SmokeUITests: XCTestCase {
         XCTAssertLessThanOrEqual(threadBottom(app), app.descendants(matching: .any)["composer.field"].frame.minY)
     }
 
+    /// Into Chat Info with the keyboard up and back, by the button and by the swipe: the composer is above the keyboard,
+    /// if it's there. iOS 26 and 27 brought the keyboard back without its inset, so the field stayed under it
+    /// (2026-12-31).
+    @MainActor
+    func testComposerIsAboveTheKeyboardAfterChatInfo() throws {
+        let app = launch()
+        try openReadChat(app, named: "Jonas Berg,")
+        let field = app.descendants(matching: .any)["composer.field"]
+        let keyboard = app.keyboards.firstMatch
+        for back in ["button", "swipe"] {
+            field.tap()
+            guard keyboard.waitForExistence(timeout: 5) else { throw XCTSkip("No on-screen keyboard (a hardware one is connected).") }
+            app.descendants(matching: .any)["thread.header"].firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Chat Info"].waitForExistence(timeout: 5))
+            if back == "button" {
+                app.navigationBars["Chat Info"].buttons.firstMatch.tap()
+            } else {
+                let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
+                edge.press(forDuration: 0.05, thenDragTo: edge.withOffset(CGVector(dx: 330, dy: 0)))
+            }
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 1.5)  // past the pop and the keyboard's way back, if it comes
+            attachScreenshot(app, "after-chat-info-\(back)")
+            if keyboard.exists { XCTAssertLessThan(field.frame.maxY, keyboard.frame.minY, "\(back): the composer is under the keyboard") }
+            // Typing again works as before.
+            field.tap()
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+            XCTAssertTrue(poll(3) { field.frame.maxY < keyboard.frame.minY }, "\(back): the composer is under the keyboard once tapped")
+        }
+    }
+
     /// The mic (DESIGN §6.9), with every send and upload blocked in the app (`FERRY_DEBUG_BLOCK_SENDS`) and a voice file
     /// that doesn't exist standing in for the microphone (`FERRY_DEBUG_VOICE_FILE`), so even a misfire sends nothing: a
     /// tap only says "Hold to record" (the field's placeholder for 2 s); holding records, and sliding left cancels.

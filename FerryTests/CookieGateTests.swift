@@ -108,7 +108,12 @@ final class CookieGateTests: XCTestCase {
         XCTAssertEqual(InstagramLogin.message(reason: "checkpoint"), InstagramLogin.message(reason: "challenge"))
         XCTAssertTrue(InstagramLogin.message(reason: "consent")?.contains("accept the update") == true)
         XCTAssertTrue(InstagramLogin.message(reason: "logged_out")?.contains("Log in again") == true)
+        XCTAssertTrue(InstagramLogin.message(reason: "refused")?.contains("Open the Instagram app") == true)
         XCTAssertNil(InstagramLogin.message(reason: "network"))
         XCTAssertNil(InstagramLogin.message(reason: nil))
+        // Every screen shows `localizedDescription`: plain words for a known reason, core's message otherwise.
+        let raw = "failed to get mailbox: 1357031: The content you requested cannot be displayed right now."
+        XCTAssertEqual(IGCore.Failure(message: raw, code: "UNKNOWN_ERROR", reason: "refused").localizedDescription, InstagramLogin.message(reason: "refused"))
+        XCTAssertEqual(IGCore.Failure(message: raw).localizedDescription, raw)
     }
 }

@@ -91,6 +91,8 @@ nonisolated enum InstagramLogin {
             "Instagram suspended this account. Check the Instagram app for details."
         case "logged_out":
             "Instagram ended the session. Log in again."
+        case "refused":
+            "Instagram isn't answering for this account right now. Open the Instagram app and see if it wants you to confirm it's you, then wait a while before you try again."
         default:
             nil
         }

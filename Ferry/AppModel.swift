@@ -322,7 +322,7 @@ final class AppModel {
     private func failed(_ id: String, _ error: any Error) {
         let failure = error as? IGCore.Failure
         let state = failure?.code ?? "UNKNOWN_ERROR"
-        setStatus(id, state, message: InstagramLogin.message(reason: failure?.reason) ?? error.localizedDescription)
+        setStatus(id, state, message: error.localizedDescription)
         if state == "TRANSIENT_DISCONNECT", !statuses.values.contains(where: { $0.state == "CONNECTED" }) { syncFailures += 1 }
     }
 
@@ -513,10 +513,16 @@ final class AppModel {
     // MARK: Thread (read side)
 
     /// A chat opened: the engine reads it in full (the mailbox's copy of a message has no reactions or edit history,
-    /// P1), at most every 30 s. A read; it sends nothing.
+    /// P1), at most every 30 s. A read; it sends nothing. Refused, it says so: the mailbox's copy has photos as empty cards
+    /// and shares as "… sent an attachment.", with nothing to tell why (2026-12-31).
     func openThread(_ room: Room) {
         guard hasThread(room) else { return }
-        Task { try? await IGCore.openChat(room.id) }
+        Task { do { try await IGCore.openChat(room.id) } catch { readFailed(error) } }
+    }
+
+    /// Only a refusal is worth an alert; a passing failure (the network) has the title and the account's status.
+    private func readFailed(_ error: any Error) {
+        if (error as? IGCore.Failure)?.reason == "refused" { actionError = error.localizedDescription }
     }
 
     /// The chat opened, or a new message in it while it shows: "Seen" on their newest message, which the engine sends
@@ -700,10 +706,11 @@ final class AppModel {
         }
     }
 
-    /// A download failed: Instagram's links expire (33 h to 30 days, P0), so the thread is read again for fresh ones.
+    /// A download failed: Instagram's links expire (33 h to 30 days, P0), so the thread is read again for fresh ones. Also
+    /// for a tap on a card whose link never came (the mailbox's copy has none).
     func refreshMedia(in room: Room) {
         guard hasThread(room) else { return }
-        Task { try? await IGCore.readChat(room.id) }
+        Task { do { try await IGCore.readChat(room.id) } catch { readFailed(error) } }
     }
 
     /// Instagram keeps one reaction per person: the same emoji again removes ours, another one replaces it. Never in a

@@ -334,7 +334,7 @@ Instagram to see it."
   `ds_user_id` exist on instagram.com and the URL is the home page or the inbox (the bridge's pattern), the app logs
   in with them; with cookies but no matching URL (e.g. "Save login info?") a "Logged in. Continue" button appears.
   Navigation to Instagram logout is blocked. Instagram's refusals map to plain copy (checkpoint, consent, suspended,
-  ended session).
+  ended session, an account it isn't answering for), in every place a failure shows (`IGCore.Failure`).
 
 ## DEBUG builds only
 

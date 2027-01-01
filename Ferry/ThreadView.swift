@@ -347,7 +347,7 @@ struct ThreadView: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                ThreadHeader(room: room, identity: label) { path.append(.chatInfo(room.id)) }
+                ThreadHeader(room: room, identity: label) { showInfo(room) }
                     .glassSurface(in: .capsule, interactive: true)
             }
             .ownBackground()  // the header is its own capsule
@@ -425,6 +425,14 @@ struct ThreadView: View {
         }
     }
 
+    /// The field lets go before the push, as iOS 18 does by itself: iOS 26 and 27 brought the keyboard back with the
+    /// chat but not its inset, so the composer stayed under it until the app was left (2026-12-31). `onDisappear` is
+    /// too late: the keyboard's return is settled by then.
+    private func showInfo(_ room: Room) {
+        composerFocused = false
+        path.append(.chatInfo(room.id))
+    }
+
     /// DESIGN T1's trailing ⋯ menu, v1 subset: Chat Info, Open in Instagram (when the handle is known) and Archive
     /// (no mute or search in chat).
     private func menu(_ room: Room) -> some View {
@@ -438,7 +446,7 @@ struct ThreadView: View {
                 }
                 .accessibilityIdentifier("thread.viewStory")
             }
-            Button("Chat Info", systemImage: "info.circle") { path.append(.chatInfo(room.id)) }
+            Button("Chat Info", systemImage: "info.circle") { showInfo(room) }
             if let url = model.contactHandle(of: room).flatMap({ URL(string: "https://www.instagram.com/\($0)/") }) {
                 Link(destination: url) { Label("Open in Instagram", systemImage: "arrow.up.forward.app") }
             }
@@ -520,7 +528,8 @@ struct ThreadView: View {
     private func open(_ message: Message, in room: Room) {
         let info = MediaInfo(content: message.content)
         if let txnID = message.txnID, model.uploads[txnID] != nil { return model.cancelUpload(txnID, in: room) }
-        guard let mxc = info.url, !PhotoMessage.isLocal(mxc) else { return }  // a photo still on its way up
+        guard let mxc = info.url else { return model.refreshMedia(in: room) }  // the mailbox's copy: the chat wasn't read
+        guard !PhotoMessage.isLocal(mxc) else { return }  // a photo still on its way up
         if model.media.progress[mxc] != nil { return model.media.cancel(mxc) }
         let sender = Self.firstName(message.sender, in: room, me: model.me, profile: model.profiles[message.sender])
         Task {

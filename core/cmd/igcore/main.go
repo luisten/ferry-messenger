@@ -311,7 +311,8 @@ func fail(err error) *C.char {
 }
 
 // An error as the bridge's state names, so the app's Health reads it as before (igconnector client.go:172):
-// BAD_CREDENTIALS when Instagram wants a new login (and why), TRANSIENT_DISCONNECT for the network, else UNKNOWN_ERROR.
+// BAD_CREDENTIALS when Instagram wants a new login (and why), TRANSIENT_DISCONNECT for the network, else UNKNOWN_ERROR
+// (`refused`: the session may be fine, but Instagram answers none of this account's requests).
 func classify(err error) (state, reason string) {
 	for _, c := range []struct {
 		err    error
@@ -329,8 +330,15 @@ func classify(err error) (state, reason string) {
 	if errors.As(err, &netErr) || errors.Is(err, context.DeadlineExceeded) {
 		return "TRANSIENT_DISCONNECT", "network"
 	}
+	if errors.Is(err, errRefused) {
+		return "UNKNOWN_ERROR", "refused"
+	}
 	return "UNKNOWN_ERROR", ""
 }
+
+// "The content you requested cannot be displayed right now…": Instagram's answer to an account it was checking for a
+// break-in (2026-12-31): the inbox, chats and sends, and a new login's inbox, while its own app couldn't send either.
+var errRefused = &types.ErrorResponse{ErrorCode: 1357031}
 
 func get(acct string) (*account, error) {
 	mu.Lock()
